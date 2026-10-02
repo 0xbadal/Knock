@@ -1,0 +1,36 @@
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+
+export default function Page() {
+  return (
+    <>
+      <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem className="hidden md:block">
+              <BreadcrumbLink href="#">All Inboxes</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden md:block" />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Inbox</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        {Array.from({ length: 24 }).map((_, index) => (
+          <div
+            key={index}
+            className="aspect-video h-12 w-full rounded-lg bg-muted/50"
+          />
+        ))}
+      </div>
+    </>
+  )
+}
