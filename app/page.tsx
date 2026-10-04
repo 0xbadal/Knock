@@ -3,7 +3,8 @@ import { Route } from "lucide-react";
 export default function Home() {
   return (
     <>
-      <main className="">
+      <main className="homePage">
+        
       </main>
     </>
   );

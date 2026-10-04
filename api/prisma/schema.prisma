@@ -6,6 +6,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  importFileExtension = "ts"
 }
 
 datasource db {
@@ -13,9 +14,28 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(uuid())
-  name       String   @unique
-  email      String   @unique
-  password   String  
-  created_At DateTime @default(now())
+  id        String    @id @default(uuid())
+  name      String    @unique
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  messages  Message[]          
+  profile   Profile?           
+}
+
+model Message {
+  id        String   @id @default(uuid())  
+  content   String                       
+  room      String                       
+  time      DateTime @default(now())
+  seen      Boolean  @default(false)
+  userId    String                       
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Profile {
+  id     String @id @default(uuid())
+  avatar String
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
 }

@@ -9,4 +9,6 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.ts'
+export type * from './models/Message.ts'
+export type * from './models/Profile.ts'
 export type * from './commonInputTypes.ts'

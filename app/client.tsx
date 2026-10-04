@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 
-function Client() {
+export function Client() {
     const [username, setUsername] = useState("")
     const [roomName, setRoomName] = useState("")
     const [message, setMessage] = useState("")
@@ -62,40 +62,6 @@ function Client() {
         wsRef.current.send(JSON.stringify({ type: 'message', to: username, text: message }))
         setMessage("")
     }
-
-    return (
-        <>
-            <form onSubmit={handleJoin}>
-                <input type="text" value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Enter your username" />
-                <input type="text" value={roomName}
-                    onChange={(e) => setRoomName(e.target.value)}
-                    placeholder="Enter room name" />
-                <button type="submit">Join Room</button>
-            </form>
-
-            <div>
-                <h3>Online:</h3>
-                {Object.entries(statuses).map(([user, status]) => (
-                    <p key={user}>{user} is {status}</p>
-                ))}
-            </div>
-
-            <form onSubmit={handleSend}>
-                <input type="text" value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Type your message..." />
-                <button type="submit">Send</button>
-            </form>
-
-            <div>
-                {messages.map((m, i) => (
-                    <p key={i}><strong>{m.from}:</strong> {m.text}</p>
-                ))}
-            </div>
-        </>
-    )
 }
 
 export default Client

@@ -1,0 +1,182 @@
+
+import {
+    Avatar,
+    AvatarFallback,
+    AvatarImage,
+} from "@/components/ui/avatar"
+import {
+    Bubble,
+    BubbleContent,
+    BubbleGroup,
+    BubbleReactions,
+} from "@/components/ui/bubble"
+import { Marker, MarkerContent } from "@/components/ui/marker"
+import {
+    Message,
+    MessageAvatar,
+    MessageContent,
+    MessageFooter,
+} from "@/components/ui/message"
+import {
+    Field,
+    FieldDescription,
+    FieldLabel,
+} from "@/components/ui/field"
+import { Textarea } from "@/components/ui/textarea"
+import { useEffect, useRef, useState } from "react"
+import { useUserData } from "../../app/apis/handlers"
+import type { UserInfo } from "../../app/apis/users"
+import { SendHorizontal } from "lucide-react"
+import { ChatInput } from "./input-layout"
+
+interface User {
+    username: string;
+    date: Date;
+    status: boolean;
+    avatar?: string;
+}
+
+interface MessageContent {
+    from: User;
+    to: User;
+    message: string;
+}
+
+export function MessageDemo() {
+    const [messages, setMessages] = useState<MessageContent[]>([]);
+    const [statuses, setStatuses] = useState<Record<string, string>>({})
+    const [data, setData] = useState<UserInfo | null>(null)
+    const wsRef = useRef<WebSocket | null>(null)
+    const connectedRef = useRef(false)
+    const textareaRef = useRef<HTMLTextAreaElement>(null)
+    const pendingRef = useRef<string[]>([])
+
+    const { handleUserData } = useUserData()
+
+    useEffect(() => {
+        handleUserData().then((d) => {
+            if (d) setData(d)
+        }).catch(console.error)
+    }, [])
+
+    const connect = () => {
+        if (wsRef.current) return
+        const ws = new WebSocket('ws://localhost:3000')
+        wsRef.current = ws
+
+        ws.onopen = () => {
+            connectedRef.current = true
+            if (data?.username && data?.room) {
+                ws.send(JSON.stringify({ type: 'join', name: data.username, room: data.room }))
+            }
+            const queued = pendingRef.current
+            pendingRef.current = []
+            queued.forEach((text) => sendMessage(text))
+        }
+
+        ws.onmessage = (event) => {
+            const msg = JSON.parse(event.data)
+            if (msg.type === 'status') {
+                setStatuses(prev => ({ ...prev, [msg.user]: msg.status }))
+            }
+            if (msg.type === 'message') {
+                setMessages(prev => [...prev, { from: msg.username, to: msg.To, message: msg.message }])
+            }
+        }
+
+        ws.onclose = () => {
+            connectedRef.current = false
+            wsRef.current = null
+        }
+
+        ws.onerror = () => {
+            connectedRef.current = false
+            wsRef.current = null
+        }
+    }
+
+    useEffect(() => {
+        if (!data?.username || !data.room) return
+        connect()
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({ type: 'join', name: data.username, room: data.room }))
+        }
+    }, [data])
+
+    const sendMessage = (text: string) => {
+        if (!text || !data?.username || !data.room) return
+        console.log(text)
+        if (wsRef.current?.readyState !== WebSocket.OPEN) {
+            pendingRef.current.push(text)
+            return
+        }
+        wsRef.current.send(JSON.stringify({ type: 'message', to: data.username, room: data.room, text }))
+        setMessages((prev) => [
+            ...prev,
+            {
+                from: { username: data.username, date: new Date(), status: true },
+                to: { username: data.username, date: new Date(), status: true },
+                message: text,
+            },
+        ])
+    }
+
+    const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+        try {
+            e.preventDefault()
+            const el = textareaRef.current
+            const text = el?.value.trim()
+            if (!el || !text) return
+            sendMessage(text)
+            el.value = ""
+        } catch (error) {
+            console.log("Error on handleSubmit()", error)
+        }
+    }
+
+    const handleSend = (text: string, files?: File[]) => {
+        handleSubmit
+        // your logic
+    };
+
+    const handleVoice = () => {
+        // your recording logic
+    };
+
+    const handleFiles = (files: File[]) => {
+        // your upload logic
+    };
+
+    return (
+        <div className="flex min-h-0 w-full max-w-sm flex-1 flex-col gap-6 p-4">
+            {/* scrollable message list */}
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+                {messages.map((msg, i) => (
+                    <Message key={i} align={msg.from.username === data?.username ? "end" : "start"}>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarFallback>{msg.from.username?.[0]?.toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble>
+                                <BubbleContent>{msg.message}</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                ))}
+            </div>
+
+            {/* pinned input */}
+                <Field className="w-full">
+                    <div className="flex flex-col h-full">
+                        <ChatInput
+                            onSend={handleSend}
+                            onVoiceStart={handleVoice}
+                            onFileSelect={handleFiles}
+                        />
+                    </div>
+                </Field>
+        </div>
+    );
+}

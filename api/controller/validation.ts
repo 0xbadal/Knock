@@ -47,7 +47,7 @@ const signupSchema = z.object({
 );
 
 const loginSchema = z.object({
-  email: emailSchema,
+  email: z.string().trim().pipe(z.email("Invalid email address")),
   password: passwordSchema,
 });
 

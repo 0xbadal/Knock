@@ -3,10 +3,11 @@ import cors from 'cors'
 import mqtt from 'mqtt'
 import { WebSocketServer } from 'ws'
 import { createServer } from 'http'
-import { router as userRouter } from './controller/userInfo.ts'
+import { authRouter } from './controller/routes/auth-route.ts'
+import { dataRouter } from './controller/routes/data-route.ts'
 
 const app = express()
-const port = 3000
+const port = process.env.PORT || 3000
 
 app.use(cors())
 app.use(express.json())
@@ -133,7 +134,8 @@ mqttClient.on('message', (topic, payload) => {
     }
 })
 
-app.use(userRouter);
+app.use(authRouter);
+app.use(dataRouter);
 
 httpServer.listen(port, () => {
     console.log(`Server listening on port ${port}`)
