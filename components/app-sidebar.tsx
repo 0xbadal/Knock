@@ -92,15 +92,16 @@ export function AppSidebar({ ...props }) {
 
   React.useEffect(() => {
     handleUserData().then((data) => {
+      console.log("hello")
       if (data) setUser(data);
     }).catch(console.error);
   }, []);
 
-  React.useEffect(()=>{
-    handleUserData().then((data)=>{
+  React.useEffect(() => {
+    handleUserData().then((data) => {
       if (data) setMessages(data.messages)
     }).catch(console.error)
-  })
+  }, []);
 
   return (
     <Sidebar

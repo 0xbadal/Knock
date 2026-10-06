@@ -1,5 +1,5 @@
 import * as z from "zod";
-import * as db from "./utils/db_validation.ts";
+import * as db from "./db_validation.ts";
 
 const usernameSchema = z.string()
     .min(2, { message: "Username must be at least 2 characters" })
@@ -48,7 +48,15 @@ const signupSchema = z.object({
 
 const loginSchema = z.object({
   email: z.string().trim().pipe(z.email("Invalid email address")),
-  password: passwordSchema,
+  password: z.string().min(1, "Password is required"),
 });
 
-export { signupSchema, loginSchema };
+const joinSchema = z.object({
+  room: z.string()
+    .trim()
+    .min(8, { message: "Invalid invite link" })
+    .max(64, { message: "Invalid invite link" })
+    .regex(/^[a-zA-Z0-9_-]+$/, { message: "Invalid invite link" }),
+});
+
+export { signupSchema, loginSchema, joinSchema };

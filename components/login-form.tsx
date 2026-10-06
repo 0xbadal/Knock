@@ -35,7 +35,12 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e)=>{handleLoginSubmit(e, '/chat')}}>
+          <form onSubmit={(e)=>{
+            const next = typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("next")
+              : null;
+            handleLoginSubmit(e, next && next.startsWith("/") ? next : '/chat')
+          }}>
             <FieldGroup>
               <Field>
                 <Button variant="outline" type="button">

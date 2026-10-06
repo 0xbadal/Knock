@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { get_userdata, user_login, user_signup } from "./users"
+import { buildInviteLink, get_inviteLink, get_userdata, join_room, user_login, user_logout, user_signup } from "./users"
 import { useRouter } from "next/navigation";
 
 export function useSignup() {
@@ -20,9 +20,10 @@ export function useSignup() {
       };
       setError(null);
       await user_signup(data);
-      router.push(path);
+      router.replace(path);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      router.replace('/signup')
+      setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
       if (import.meta.env.DEV) {
         console.error("Signup failed:", err);
       }
@@ -48,9 +49,10 @@ export function useLogin() {
       router.replace(path)
       setError("")
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      router.replace('/login')
+      setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
       if (import.meta.env.DEV) {
-        console.error('Signup failed:', error);
+        console.error('Login failed:', error);
       }
     }
   }
@@ -58,20 +60,119 @@ export function useLogin() {
   return { error, handleLoginSubmit };
 }
 
+export function useLogout() {
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  async function handleLogoutSubmit(path: string) {
+    try {
+      await user_logout();
+      router.replace(path)
+      setError("")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
+      if (import.meta.env.DEV) {
+        console.error('Signup failed:', error);
+      }
+    }
+  }
+
+  return { error, handleLogoutSubmit };
+}
+
 export function useUserData() {
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   
   async function handleUserData() {
     try {
-      const data = await get_userdata();
+      const res = await get_userdata();
+
+      if (res.status === 401) {
+        setError("Session expired, please log in again");
+        router.replace('/login')
+        return;
+      }
+
+      if (!res.ok) {
+        setError(`Could not load account (HTTP ${res.status})`)
+        return;
+      }
+
       setError("");
-      return data;
+      return res.data;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
       if (import.meta.env.DEV) {
-        console.error('Signup failed:', err);
+        console.error('Fetching user data failed:', err);
       };
     }
   }
   return { error, handleUserData };
+}
+
+export function useUserLink() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  
+  async function handleUserLink() {
+    try {
+      const res = await get_inviteLink();
+
+      if (res.status === 401) {
+        setError("Session expired, please log in again");
+        router.replace('/login')
+        return;
+      }
+
+      if (!res.ok) {
+        setError(`Could not load invite link (HTTP ${res.status})`)
+        return;
+      }
+
+      setError("");
+      return res.data?.room ? buildInviteLink(res.data.room) : undefined;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+      if (import.meta.env.DEV) {
+        console.error('Invite link failed:', err);
+      };
+    }
+  }
+  return { error, handleUserLink };
+}
+
+export function useJoinRoom() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleJoinRoom(room: string) {
+    try {
+      const res = await join_room(room);
+
+      if (res.status === 401) {
+        setError("Session expired, please log in again");
+        router.replace(`/login?next=${encodeURIComponent(`/invite/${room}`)}`)
+        return;
+      }
+
+      if (!res.ok) {
+        setError(
+          res.status === 404
+            ? "This invite link is invalid or expired."
+            : `Could not join the room (HTTP ${res.status})`
+        );
+        return;
+      }
+
+      setError("");
+      return res.data;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+      if (import.meta.env.DEV) {
+        console.error('Joining room failed:', err);
+      };
+    }
+  }
+  return { error, handleJoinRoom };
 }

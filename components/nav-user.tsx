@@ -1,5 +1,6 @@
 "use client"
 
+import { useLogout, useUserLink } from "@/app/apis/handlers"
 import {
   Avatar,
   AvatarFallback,
@@ -21,6 +22,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, SparklesIcon, BadgeCheckIcon, CreditCardIcon, BellIcon, LogOutIcon } from "lucide-react"
+import Link from "next/link"
+import { useState } from "react"
+import { boolean } from "zod"
 
 export function NavUser({
   user,
@@ -31,7 +35,30 @@ export function NavUser({
     avatar: string
   }
 }) {
-  const { isMobile } = useSidebar()
+  const { isMobile } = useSidebar();
+  const { handleLogoutSubmit } = useLogout();
+  const { handleUserLink } = useUserLink();
+  const [copy, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      const link = await handleUserLink();
+      if (!link) {
+        setCopyFailed(true);
+        setTimeout(() => setCopyFailed(false), 2000);
+        return;
+      }
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      setCopyFailed(true);
+      setTimeout(() => setCopyFailed(false), 2000);
+      console.error('Failed to copy invite link:', err);
+    }
+  }
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -91,9 +118,8 @@ export function NavUser({
                 Account
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <CreditCardIcon
-                />
-                Invite
+                <CreditCardIcon/>
+                <div onClick={ handleCopy }> {copy ? "Copied!" : copyFailed ? "Copy failed" : "Invite"} </div>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <BellIcon
@@ -105,7 +131,7 @@ export function NavUser({
             <DropdownMenuItem>
               <LogOutIcon
               />
-              Log out
+              <div onClick={() => { handleLogoutSubmit('/') }}>Log out</div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
