@@ -4,6 +4,27 @@ import { useState } from "react"
 import { buildInviteLink, get_inviteLink, get_userdata, join_room, user_login, user_logout, user_signup } from "./users"
 import { useRouter } from "next/navigation";
 
+// The invite page parks its return path in `?next=` so an unauthenticated
+// visitor can be sent back after logging in or signing up.
+export function readNextPath(): string | null {
+  if (typeof window === "undefined") return null;
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+}
+
+export function withNext(path: string): string {
+  const next = readNextPath();
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
+
+// Where to send an unauthenticated API caller: /login, carrying the page they
+// were on (or an already-parked ?next= from the invite flow).
+function loginPathForCurrentPage(): string {
+  const next = readNextPath() ?? window.location.pathname;
+  if (!next || next === "/login") return "/login";
+  return `/login?next=${encodeURIComponent(next)}`;
+}
+
 export function useSignup() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -22,7 +43,6 @@ export function useSignup() {
       await user_signup(data);
       router.replace(path);
     } catch (err) {
-      router.replace('/signup')
       setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
       if (import.meta.env.DEV) {
         console.error("Signup failed:", err);
@@ -49,7 +69,6 @@ export function useLogin() {
       router.replace(path)
       setError("")
     } catch (err) {
-      router.replace('/login')
       setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
       if (import.meta.env.DEV) {
         console.error('Login failed:', error);
@@ -90,7 +109,7 @@ export function useUserData() {
 
       if (res.status === 401) {
         setError("Session expired, please log in again");
-        router.replace('/login')
+        router.replace(loginPathForCurrentPage())
         return;
       }
 
@@ -121,7 +140,7 @@ export function useUserLink() {
 
       if (res.status === 401) {
         setError("Session expired, please log in again");
-        router.replace('/login')
+        router.replace(loginPathForCurrentPage())
         return;
       }
 

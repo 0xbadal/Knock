@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
-import { useSignup } from "@/app/apis/handlers"
+import { useSignup, readNextPath } from "@/app/apis/handlers"
+import { NextLink } from "@/components/layout/next-link"
 
 export function SignupForm({
   className,
@@ -32,7 +33,7 @@ export function SignupForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e) => {handleSignupSubmit(e, '/chat')}}>
+          <form onSubmit={(e) => {handleSignupSubmit(e, readNextPath() ?? '/chat')}}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="name">Username</FieldLabel>
@@ -68,7 +69,7 @@ export function SignupForm({
               <Field>
                 <Button type="submit">Create Account</Button>
                 <FieldDescription className="text-center">
-                  Already have an account? <Link href="/login">Log in</Link>
+                  Already have an account? <NextLink href="/login">Log in</NextLink>
                 </FieldDescription>
               </Field>
             </FieldGroup>

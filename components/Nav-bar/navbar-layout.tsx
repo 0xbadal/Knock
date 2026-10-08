@@ -1,5 +1,3 @@
-"use client"
-
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -8,57 +6,22 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
-
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
 import * as React from "react"
-import { EllipsisVertical, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon } from "lucide-react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { type LucideIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, Link } from "lucide-react"
+import { NavComponents } from "../types/icons"
 
-export default function Navbar() {
-  const pathname = usePathname()
-
-  if (pathname === "/chat") {
-    return (
-      <div>
-        <nav className="nav-bar">
-          <ul>
-            <EllipsisVertical />
-          </ul>
-        </nav>
-      </div>
-    )
-  }
-
-  return <NavigationMenuDemo />
-}
-
-export function SiteNavbar() {
-  const pathname = usePathname()
-
-  if (pathname === "/chat") return null
-
-  return <NavigationMenuDemo />
-}
-
-const components: { title: string; href: string; description: string }[] = [
-  {
-    title: "Login",
-    href: "/login",
-    description: "Sign in to your Knock account.",
-  },
-  {
-    title: "Sign up",
-    href: "/signup",
-    description: "Create a new account and start knocking.",
-  },
-  {
-    title: "Forgot password",
-    href: "/forget-password",
-    description: "Reset the password on your account.",
-  },
-]
-
-export function NavigationMenuDemo() {
+/**
+ * 
+ * @dev Main Navigation bar component, can be used to show navbar. 
+ */
+export function NavigationMenubar() {
   return (
     <NavigationMenu>
       <NavigationMenuList>
@@ -82,7 +45,7 @@ export function NavigationMenuDemo() {
           <NavigationMenuTrigger>Account</NavigationMenuTrigger>
           <NavigationMenuContent>
             <ul className="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
-              {components.map((component) => (
+              {NavComponents.map((component) => (
                 <ListItem
                   key={component.title}
                   title={component.title}
@@ -124,5 +87,40 @@ function ListItem({
           <div className="line-clamp-2 text-muted-foreground">{children}</div>
         </div></Link>} />
     </li>
+  )
+}
+
+/**
+ * 
+ * @dev Support and Feedback Icon of the sidebar.
+ */
+export function NavSecondary({
+  items,
+  ...props
+}: {
+  items: {
+    title: string
+    url: string
+    icon: LucideIcon
+  }[]
+} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+  return (
+    <SidebarGroup {...props}>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => (
+            <SidebarMenuItem key={item.title}>
+              <SidebarMenuButton
+                size="sm"
+                tooltip={{ children: item.title, hidden: false }}
+                render={<a href={item.url} aria-label={item.title} />}
+              >
+                <item.icon />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
   )
 }

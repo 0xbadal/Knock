@@ -1,36 +1,16 @@
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
+import Link from "next/link"
 
 export default function Page() {
   return (
-    <>
-      <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href="#">All Inboxes</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden md:block" />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Inbox</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-      <div className="flex flex-1 flex-col gap-4 p-4">
-        {Array.from({ length: 24 }).map((_, index) => (
-          <div
-            key={index}
-            className="aspect-video h-12 w-full rounded-lg bg-muted/50"
-          />
-        ))}
-      </div>
-    </>
+    <div className="flex h-svh flex-col items-center justify-center gap-3">
+      <h1 className="text-lg font-semibold">Dashboard</h1>
+      <p className="text-sm text-muted-foreground">Nothing here yet.</p>
+      <Link
+        href="/settings"
+        className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        Open settings
+      </Link>
+    </div>
   )
 }

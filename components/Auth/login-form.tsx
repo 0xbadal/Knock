@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
-import { useLogin } from "@/app/apis/handlers"
+import { useLogin, readNextPath } from "@/app/apis/handlers"
+import { NextLink } from "@/components/layout/next-link"
 
 export function LoginForm({
   className,
@@ -35,12 +36,7 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e)=>{
-            const next = typeof window !== "undefined"
-              ? new URLSearchParams(window.location.search).get("next")
-              : null;
-            handleLoginSubmit(e, next && next.startsWith("/") ? next : '/chat')
-          }}>
+          <form onSubmit={(e)=>{handleLoginSubmit(e, readNextPath() ?? '/chat')}}>
             <FieldGroup>
               <Field>
                 <Button variant="outline" type="button">
@@ -90,7 +86,7 @@ export function LoginForm({
               <Field>
                 <Button type="submit">Login</Button>
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account? <Link href="signup">Sign up</Link>
+                  Don&apos;t have an account? <NextLink href="/signup">Sign up</NextLink>
                 </FieldDescription>
               </Field>
             </FieldGroup>

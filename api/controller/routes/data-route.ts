@@ -14,7 +14,7 @@ function authUserId(req: Request): string | undefined {
 }
 
 // Accounts created before the `room` column existed still hold the default
-// "" — mint an id on first use and persist it so it stays stable.
+// "" mint an id on first use and persist it so it stays stable.
 async function ensureRoom(user: { id: string; room: string }): Promise<string> {
     if (user.room) return user.room;
     const room = randomBytes(16).toString('hex');

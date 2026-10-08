@@ -1,19 +1,6 @@
-const baseUrl = "http://localhost:3000/api/users";
+import { Userdata, UserInfo } from "@/components/types/interfaces";
 
-interface Userdata {
-    username?: string;
-    email: string;
-    password: string;
-    confirm_password?: string;
-}
-
-export interface UserInfo {
-    username: string,
-    room: string,
-    email: string,
-    avatar: string,
-    messages: []
-}
+const baseUrl = process.env.BASE_URL ?? "http://localhost:3000/api/users";
 
 export async function user_signup(data: Userdata): Promise<Userdata | undefined> {
     try {

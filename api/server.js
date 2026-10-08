@@ -18,8 +18,8 @@ app.use(express.json())
 const httpServer = createServer(app)
 const wss = new WebSocketServer({ server: httpServer })
 
-const BROKER = "127.0.0.1"
-const BROKER_PORT = 1883
+const BROKER = process.env.BROKER | "127.0.0.1"
+const BROKER_PORT = process.env.BROKER_PORT | 1883
 
 const mqttClient = mqtt.connect(`mqtt://${BROKER}:${BROKER_PORT}`, {
     clientId: `web-bridge-${Date.now()}`,
@@ -30,6 +30,33 @@ const mqttClient = mqtt.connect(`mqtt://${BROKER}:${BROKER_PORT}`, {
 })
 
 const clients = new Map()
+
+// The bridge shares one MQTT connection across every websocket client, so a
+// room is subscribed once and reference-counted: every socket in the room
+// receives its messages, and the subscription survives until the last one leaves.
+const roomSubs = new Map()
+
+function acquireRoom(room) {
+    const count = roomSubs.get(room) ?? 0
+    if (count === 0) {
+        mqttClient.subscribe(`chat/${room}/+/status`)
+        mqttClient.subscribe(`chat/${room}/+/receive`)
+    }
+    roomSubs.set(room, count + 1)
+}
+
+function releaseRoom(room) {
+    const count = roomSubs.get(room) ?? 0
+    if (count > 1) {
+        roomSubs.set(room, count - 1)
+        return
+    }
+    roomSubs.delete(room)
+    if (count === 1) {
+        mqttClient.unsubscribe(`chat/${room}/+/status`)
+        mqttClient.unsubscribe(`chat/${room}/+/receive`)
+    }
+}
 
 mqttClient.on('connect', () => {
     console.log('Connected to MQTT broker')
@@ -54,21 +81,22 @@ wss.on('connection', (ws, req) => {
         if (msg.type === 'join') {
             username = msg.username
             room = msg.room
+            if (!username || !room) return
 
-            const clientId = `web-${username}-${Date.now()}`
+            const existing = clients.get(ws)
+            if (existing?.room !== room) {
+                if (existing) releaseRoom(existing.room)
+                acquireRoom(room)
+            }
+
             const statusTopic = `chat/${room}/${username}/status`
-            const receiveTopic = `chat/${room}/${username}/receive`
-            const statusWildcard = `chat/${room}/+/status`
-
-            mqttClient.subscribe(statusWildcard)
-            mqttClient.subscribe(receiveTopic)
 
             mqttClient.publish(statusTopic, JSON.stringify({
                 status: "Online",
                 timestamp: Math.floor(Date.now() / 1000),
             }), { qos: 1, retain: true })
 
-            clients.set(ws, { username, room, statusTopic, receiveTopic })
+            clients.set(ws, { username, room, statusTopic })
 
             ws.send(JSON.stringify({ type: 'status', user: username, status: 'Online' }))
 
@@ -97,15 +125,14 @@ wss.on('connection', (ws, req) => {
     ws.on('close', () => {
         const clientInfo = clients.get(ws)
         if (clientInfo) {
-            const { statusTopic, username: u } = clientInfo
+            const { statusTopic, username: u, room: r } = clientInfo
 
             mqttClient.publish(statusTopic, JSON.stringify({
                 status: "Offline",
                 timestamp: Math.floor(Date.now() / 1000),
             }), { qos: 1, retain: true })
 
-            mqttClient.unsubscribe(`${clientInfo.receiveTopic}`)
-            mqttClient.unsubscribe(`chat/${clientInfo.room}/+/status`)
+            releaseRoom(r)
 
             clients.delete(ws)
             console.log(`${u} left`)
@@ -115,11 +142,16 @@ wss.on('connection', (ws, req) => {
 
 mqttClient.on('message', (topic, payload) => {
     const msg = JSON.parse(payload.toString())
+    const parts = topic.split('/')
+    const room = parts[1]
 
     if (topic.includes('/status')) {
-        const parts = topic.split('/')
         const user = parts[2]
         wss.clients.forEach((client) => {
+            const info = clients.get(client)
+            if (!info || info.room !== room) return
+            // this socket already posted its own status on join
+            if (info.username === user) return
             if (client.readyState === client.OPEN) {
                 client.send(JSON.stringify({ type: 'status', user, status: msg.status, retain: msg.retain }))
             }
@@ -127,11 +159,20 @@ mqttClient.on('message', (topic, payload) => {
     }
 
     if (topic.includes('/receive')) {
-        const parts = topic.split('/')
-        const room = parts[1]
+        // the sender already added its own copy locally when it sent the message
+        const from = typeof msg.from === 'string' ? msg.from : null
         wss.clients.forEach((client) => {
+            const info = clients.get(client)
+            if (!info || info.room !== room) return
+            if (from && info.username === from) return
             if (client.readyState === client.OPEN) {
-                client.send(JSON.stringify({ type: 'message', from: msg.from, message: msg.message }))
+                client.send(JSON.stringify({
+                    type: 'message',
+                    id: msg.id,
+                    from: msg.from,
+                    to: msg.to,
+                    message: msg.message,
+                }))
             }
         })
     }

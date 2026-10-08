@@ -11,25 +11,11 @@ import { MessageScroller, MessageScrollerButton, MessageScrollerContent, Message
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react"
 import { useUserData } from "../../app/apis/handlers"
-import type { UserInfo } from "../../app/apis/users"
 import { ChatInput } from "./input-layout"
-
-interface User {
-    username: string;
-    date: Date;
-    status: boolean;
-    avatar?: string;
-}
-
-interface MessageContent {
-    id: string;
-    from: User;
-    to: User;
-    message: string;
-}
+import { UserInfo, MessageContext } from "@/components/types/interfaces"
 
 export function MessageDemo() {
-    const [messages, setMessages] = useState<MessageContent[]>([]);
+    const [messages, setMessages] = useState<MessageContext[]>([]);
     const [statuses, setStatuses] = useState<Record<string, string>>({})
     const [data, setData] = useState<UserInfo | null>(null)
     const wsRef = useRef<WebSocket | null>(null)
@@ -70,7 +56,7 @@ export function MessageDemo() {
         ws.onopen = () => {
             connectedRef.current = true
             if (data?.username && data?.room) {
-                ws.send(JSON.stringify({ type: 'join', name: data.username, room: data.room }))
+                ws.send(JSON.stringify({ type: 'join', username: data.username, room: data.room }))
             }
             const queued = pendingRef.current
             pendingRef.current = []
@@ -83,7 +69,17 @@ export function MessageDemo() {
                 setStatuses(prev => ({ ...prev, [msg.user]: msg.status }))
             }
             if (msg.type === 'message') {
-                setMessages(prev => [...prev, { id: crypto.randomUUID(), from: msg.username, to: msg.To, message: msg.message }])
+                const from = typeof msg.from === 'string' ? msg.from : msg.from?.username
+                if (!from) return
+                // The broker echoes our own message back — it is already in the list.
+                if (from === data?.username) return
+
+                setMessages(prev => [...prev, {
+                    id: typeof msg.id === 'string' ? msg.id : crypto.randomUUID(),
+                    from: { username: from, date: new Date(), status: true },
+                    to: { username: data?.username ?? '', date: new Date(), status: true },
+                    message: msg.message,
+                }])
             }
         }
 
@@ -102,7 +98,7 @@ export function MessageDemo() {
         if (!data?.username || !data.room) return
         connect()
         if (wsRef.current?.readyState === WebSocket.OPEN) {
-            wsRef.current.send(JSON.stringify({ type: 'join', name: data.username, room: data.room }))
+            wsRef.current.send(JSON.stringify({ type: 'join', username: data.username, room: data.room }))
         }
     }, [data])
 
@@ -168,9 +164,8 @@ export function MessageDemo() {
                             </Message>
                         ))}
                     </div>
-
-                    <ChatInput onSend={sendMessage} onFileSelect={handleFiles} onVoiceStart={handleVoice} />
                 </div>
+                    <ChatInput onSend={sendMessage} onFileSelect={handleFiles} onVoiceStart={handleVoice} />
             </div>
         </>
     );
