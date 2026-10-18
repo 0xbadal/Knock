@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, BellIcon, LogOutIcon, Settings2 } from "lucide-react"
+import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Settings2, UserRoundPlus } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
 import { LogoutAskButton } from "@/components/layout/pop-ops"
@@ -108,9 +108,9 @@ export function NavUser({ user, inviteLink }: NavUserProps) {
                   <CreditCardIcon />
                   <CopyButton param="Invite" link={inviteLink ?? ""} />
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <BellIcon />
-                  Notifications
+                <DropdownMenuItem render={<Link href={"/contacts"}/>}>
+                  <UserRoundPlus />
+                  Contacts
                 </DropdownMenuItem>
               </DropdownMenuGroup>
 

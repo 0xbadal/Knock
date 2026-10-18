@@ -1,0 +1,400 @@
+import express from 'express'
+import cors from 'cors'
+import mqtt from 'mqtt'
+import { parseCookie } from 'cookie'
+import { jwtVerify } from 'jose'
+import { v4 as uuidv4 } from 'uuid'
+import { RawData, WebSocket, WebSocketServer } from 'ws'
+import { createServer } from 'http'
+import { authRouter } from '@/api/controller/routes/auth-route.ts'
+import { dataRouter } from '@/api/controller/routes/data-route.ts'
+import { roomRouter } from '@/api/controller/routes/room-routes'
+import { jwtSecret } from '@/api/lib/auth.ts'
+import db from '@/api/controller/utils/rooms.ts'
+
+const app = express()
+const port = process.env.PORT || 3000
+const BROKER = process.env.BROKER || "127.0.0.1"
+const BROKER_PORT = process.env.BROKER_PORT || 1883
+
+// Browsers send Origin on the WS handshake; anything not listed is turned away
+// before we even look at the cookie.
+const WS_ORIGINS = (process.env.WS_ORIGINS ??
+    "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001")
+    .split(',').map((s) => s.trim()).filter(Boolean)
+
+const httpServer = createServer(app)
+
+// noServer, not `{ server }`: with `{ server }` ws accepts every upgrade itself
+// and never emits 'upgrade', so a listener there would never run.
+const wss = new WebSocketServer({ noServer: true })
+
+app.use(cors({
+    origin: ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000", "http://127.0.0.1:3001"],
+    credentials: true,
+}))
+app.use(express.json())
+
+const mqttClient = mqtt.connect(`mqtt://${BROKER}:${BROKER_PORT}`, {
+    clientId: `web-bridge-${Date.now()}`,
+    keepalive: 60,
+    connectTimeout: 30000,
+    reconnectPeriod: 5000,
+    clean: true,
+});
+
+type SocketInfo = { username: string, roomId: string, userId: string, statusTopic: string }
+
+// Everything a client may send us. Kept loose on purpose — each handler
+// validates the fields it actually needs.
+type WsMessage = {
+    type?: string
+    room?: string
+    username?: string
+    text?: string
+    lastSeq?: number
+    name?: string
+    targetUserId?: string
+}
+
+// What we publish to the broker and read back.
+type MqttPayload = {
+    id?: string
+    from?: string
+    text?: string
+    seq?: number
+    timestamp?: number
+    status?: string
+}
+
+const clients = new Map<WebSocket, SocketInfo>()
+// Identity is established while upgrading, before 'connection' fires.
+const userIdBySocket = new WeakMap<WebSocket, string>()
+
+// The bridge shares one MQTT connection across every websocket client, so a
+// roomId is subscribed once and reference-counted: every socket in the roomId
+// receives its messages, and the subscription survives until the last one leaves.
+const roomIdSubs = new Map<string, number>()
+
+function acquireRoom(roomId: string) {
+    const count = roomIdSubs.get(roomId) ?? 0
+    if (count === 0) {
+        mqttClient.subscribe(`chat/${roomId}/+/status`)
+        mqttClient.subscribe(`chat/${roomId}/+/receive`)
+    }
+    roomIdSubs.set(roomId, count + 1)
+}
+
+function releaseRoom(roomId: string) {
+    const count = roomIdSubs.get(roomId) ?? 0
+    if (count > 1) {
+        roomIdSubs.set(roomId, count - 1)
+        return
+    }
+    roomIdSubs.delete(roomId)
+    if (count === 1) {
+        mqttClient.unsubscribe(`chat/${roomId}/+/status`)
+        mqttClient.unsubscribe(`chat/${roomId}/+/receive`)
+    }
+}
+
+function broadcastToRoom(roomId: string, payload: unknown) {
+    const data = JSON.stringify(payload);
+    wss.clients.forEach((client) => {
+        const info = clients.get(client);
+        if (!info || info.roomId !== roomId || client.readyState !== WebSocket.OPEN) return;
+        client.send(data);
+    });
+}
+
+function findSocketByUserId(targetUserId: string) {
+    for (const [socket, info] of clients) {
+        if (info.userId === targetUserId && socket.readyState === WebSocket.OPEN) {
+            return socket;
+        }
+    }
+    return null;
+}
+
+function sendError(ws: WebSocket, message: string) {
+    ws.send(JSON.stringify({ type: 'error', message }))
+}
+
+mqttClient.on('connect', () => {
+    console.log('Connected to MQTT broker')
+})
+
+mqttClient.on('error', (err) => {
+    console.error('MQTT error:', err.message)
+})
+
+mqttClient.on('offline', () => {
+    console.log('offline...');
+});
+
+// --- Authentication -------------------------------------------------------
+// Login sets an HttpOnly `token` cookie (auth-route.ts). The browser replays it
+// on the WS handshake on its own, so client JS never has to read it and we do
+// not need a ?token= query param.
+httpServer.on('upgrade', async (request, socket, head) => {
+    const reject = (status: number, reason: string) => {
+        if (socket.destroyed) return
+        socket.write(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\n\r\n`)
+        socket.destroy()
+    }
+
+    const origin = request.headers.origin
+    if (origin && !WS_ORIGINS.includes(origin)) {
+        console.warn(`WS upgrade rejected: bad origin ${origin}`)
+        return reject(403, 'Forbidden')
+    }
+
+    const cookies = parseCookie(request.headers.cookie ?? '')
+    if (!cookies.token) {
+        return reject(401, 'Unauthorized')
+    }
+
+    try {
+        // Same secret auth.ts signs with, so a cookie from /login verifies here.
+        const { payload } = await jwtVerify(cookies.token, jwtSecret, {
+            algorithms: ['HS256'],
+        })
+        const userId = payload.sub
+        if (!userId) throw new Error('Token has no subject')
+
+        wss.handleUpgrade(request, socket, head, (ws) => {
+            userIdBySocket.set(ws, userId)
+            wss.emit('connection', ws, request)
+        })
+    } catch (err) {
+        console.error('WS upgrade rejected:', err instanceof Error ? err.message : err)
+        reject(401, 'Unauthorized')
+    }
+})
+
+// --- Connections ----------------------------------------------------------
+wss.on('connection', (ws) => {
+    const foundUserId = userIdBySocket.get(ws)
+    if (!foundUserId) {
+        ws.close(4001, 'Unauthorized')
+        return
+    }
+    // Re-declared as `string` so handleMessage() (a hoisted closure) sees the
+    // narrowed type rather than `string | undefined`.
+    const userId: string = foundUserId
+
+    // A throw here would become an unhandled rejection (async listener), so
+    // every handler failure is caught and reported to that one socket.
+    ws.on('message', (raw) => {
+        handleMessage(raw).catch((err) => {
+            console.error('WS message failed:', err instanceof Error ? err.message : err)
+            sendError(ws, 'Something went wrong')
+        })
+    })
+
+    async function handleMessage(raw: RawData) {
+        let msg: WsMessage
+        try {
+            msg = JSON.parse(raw.toString())
+        } catch {
+            return
+        }
+
+        if (msg.type === 'join') {
+            const room = msg.room
+            const username = msg.username
+            if (!room || !username) return
+
+            // Room membership comes from the verified token, never the client.
+            if (!(await db.isUserInRoom(room, userId))) {
+                sendError(ws, 'Not authorized for this room')
+                return
+            }
+
+            const existing = clients.get(ws)
+            if (existing?.roomId !== room) {
+                if (existing) releaseRoom(existing.roomId)
+                acquireRoom(room)
+            }
+
+            const statusTopic = `chat/${room}/${username}/status`
+            mqttClient.publish(statusTopic, JSON.stringify({
+                status: "Online",
+                timestamp: Math.floor(Date.now() / 1000),
+            }), { qos: 1, retain: true })
+
+            clients.set(ws, { username, roomId: room, userId, statusTopic })
+
+            ws.send(JSON.stringify({ type: 'status', user: username, status: 'Online' }))
+
+            const displayName = await db.getUserDisplayName(userId)
+            for (const [socket, info] of clients) {
+                if (socket === ws || info.roomId !== room || info.userId === userId) continue
+                socket.send(JSON.stringify({ type: 'user-joined', userId, username: displayName }))
+            }
+            return
+        }
+
+        // Everything below requires a successful join first.
+        const info = clients.get(ws)
+        if (!info) return
+
+        if (msg.type === 'message') {
+            const { room, text } = msg
+            if (typeof room !== 'string' || typeof text !== 'string' || !text.trim()) return
+            if (room !== info.roomId) {
+                sendError(ws, 'Not in room')
+                return
+            }
+            if (!(await db.isUserInRoom(room, userId))) {
+                sendError(ws, 'Not in room')
+                return
+            }
+
+            const id = uuidv4()
+            const seq = await db.nextSeqForRoom(room)
+            const timestamp = Date.now()
+
+            // Persist first: if MQTT is down the message still exists for backfill.
+            await db.insertMessage({ id, roomId: room, fromId: userId, text, seq, timestamp: new Date(timestamp) })
+
+            // Publish under the wildcard the room subscribed to (chat/<room>/+/receive)
+            // so the broker echoes it back to every socket in the room, us included.
+            mqttClient.publish(`chat/${room}/${info.username}/receive`, JSON.stringify({
+                id,
+                from: userId,
+                text,
+                seq,
+                timestamp,
+            }), { qos: 1 })
+            return
+        }
+
+        if (msg.type === 'history') {
+            const lastSeq = Number(msg.lastSeq ?? 0)
+            const messages = await db.getMessagesAfter(info.roomId, Number.isFinite(lastSeq) ? lastSeq : 0)
+            ws.send(JSON.stringify({ type: 'history', messages }))
+            return
+        }
+
+        if (msg.type === 'create-group') {
+            const roomId = await db.createGroupRoom(userId, String(msg.name ?? ''))
+            ws.send(JSON.stringify({ type: 'group-created', roomId }))
+            return
+        }
+
+        if (msg.type === 'add-member') {
+            const { room, targetUserId } = msg
+            if (!room || !targetUserId || room !== info.roomId || !(await db.isUserInRoom(room, userId))) {
+                sendError(ws, 'Not in room')
+                return
+            }
+
+            try {
+                await db.addGroupMember(room, targetUserId)
+            } catch (e) {
+                sendError(ws, e instanceof Error ? e.message : 'Could not add member')
+                return
+            }
+
+            broadcastToRoom(room, { type: 'member-added', userId: targetUserId })
+
+            const targetSocket = findSocketByUserId(targetUserId)
+            if (targetSocket) {
+                targetSocket.send(JSON.stringify({ type: 'invited', room, invitedBy: userId }))
+            }
+            return
+        }
+
+        if (msg.type === 'remove-member') {
+            const { room, targetUserId } = msg
+            if (!room || !targetUserId || room !== info.roomId || !(await db.isUserInRoom(room, userId))) {
+                sendError(ws, 'Not in room')
+                return
+            }
+
+            try {
+                await db.removeGroupMember(room, targetUserId)
+            } catch (e) {
+                sendError(ws, e instanceof Error ? e.message : 'Could not remove member')
+                return
+            }
+
+            broadcastToRoom(room, { type: 'member-removed', userId: targetUserId })
+
+            const targetSocket = findSocketByUserId(targetUserId)
+            if (targetSocket && clients.get(targetSocket)?.roomId === room) {
+                targetSocket.send(JSON.stringify({ type: 'kicked', room }))
+            }
+        }
+    }
+
+    ws.on('close', () => {
+        const info = clients.get(ws);
+        if (!info) return;
+
+        mqttClient.publish(info.statusTopic, JSON.stringify({
+            status: "Offline",
+            timestamp: Math.floor(Date.now() / 1000),
+        }), { qos: 1, retain: true });
+
+        releaseRoom(info.roomId)
+
+        for (const [socket, other] of clients) {
+            if (socket !== ws && other.roomId === info.roomId) {
+                socket.send(JSON.stringify({ type: 'user-left', userId: info.userId }))
+            }
+        }
+
+        clients.delete(ws);
+    });
+});
+
+// --- MQTT -> WebSocket ----------------------------------------------------
+mqttClient.on('message', (topic, payload) => {
+    const parts = topic.split('/')
+    const roomId = parts[1]
+    if (!roomId) return
+
+    let msg: MqttPayload
+    try {
+        msg = JSON.parse(payload.toString())
+    } catch {
+        return
+    }
+
+    if (topic.endsWith('/receive')) {
+        // Fan out to every socket in the room, INCLUDING the sender. The client
+        // dedupes on seq, so echoing back to us is what confirms the message.
+        broadcastToRoom(roomId, {
+            type: 'message',
+            id: msg.id,
+            from: msg.from,
+            text: msg.text,
+            seq: msg.seq,
+            timestamp: msg.timestamp,
+        })
+        return
+    }
+
+    if (topic.endsWith('/status')) {
+        // Retained presence: replayed by the broker whenever a room is subscribed.
+        broadcastToRoom(roomId, {
+            type: 'status',
+            user: parts[2],
+            status: msg.status,
+        })
+    }
+});
+
+app.use(authRouter);
+app.use(dataRouter);
+app.use(roomRouter);
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error(err); // full detail stays server-side
+    res.status(500).json({ error: "Something went wrong, please try again" });
+});
+
+httpServer.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
+});

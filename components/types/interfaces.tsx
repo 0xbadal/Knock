@@ -1,3 +1,4 @@
+import { UseFormRegister, FieldError } from "react-hook-form";
 
 export interface MessageStructure {
   username: string;
@@ -16,10 +17,11 @@ export interface User {
 }
 
 export interface MessageContext {
-    id: string;
-    from: User;
-    to: User;
-    message: string;
+  id: string;
+  from: string;
+  text: string;
+  seq: number;
+  timestamp: number;
 }
 
 export interface Userdata {
@@ -31,10 +33,21 @@ export interface Userdata {
 
 export interface UserInfo {
     username: string,
-    room: string,
+    userId: string,
+    room: string | null,
     email: string,
     avatar: string,
     messages: []
+}
+
+export type FieldErrors = Record<string, string>;
+
+export interface ApiResult<T> {
+    status: number;
+    ok: boolean;
+    data?: T;
+    error?: string;
+    fieldErrors?: FieldErrors;
 }
 
 export interface NavUserProps {
@@ -45,3 +58,37 @@ export interface NavUserProps {
   };
   inviteLink: string | null;
 }
+
+export type Contacts = {
+    firstName: string,
+    lastName?: string,
+    number: string,
+}
+
+export interface ProfileInfo {
+  profile: {
+    name: string,
+    roomId: string,
+    createdAt: string,
+    number: string,
+    avatar: string,
+  }
+}
+
+export type ContactFormValues = {
+  firstName: string;
+  lastName: string;
+  phone: string;
+};
+
+export type ContactButtonSubmit = {
+  title: string;
+  context: string;
+}
+
+export type PhoneInputButtonProps = {
+  submited: boolean | null;
+  register: UseFormRegister<ContactFormValues>;
+  name: "phone";
+  error?: FieldError;
+};

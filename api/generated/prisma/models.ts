@@ -10,5 +10,10 @@
  */
 export type * from './models/User.ts'
 export type * from './models/Message.ts'
+export type * from './models/Rooms.ts'
+export type * from './models/GroupMembers.ts'
+export type * from './models/GroupRooms.ts'
 export type * from './models/Profile.ts'
+export type * from './models/Contacts.ts'
+export type * from './models/Invites.ts'
 export type * from './commonInputTypes.ts'

@@ -5,25 +5,11 @@ const usernameSchema = z.string()
     .min(2, { message: "Username must be at least 2 characters" })
     .max(32, { message: "Username cannot exceed 32 characters" })
     .regex(/^[a-zA-Z0-9_]+$/, { message: "Username can only contain letters, numbers, and underscores" })
-    .refine(
-        async (username) => {
-            const isUnique = await db.checkUsernameInDatabase(username)
-            return isUnique
-        },
-        { message: "Username already taken" }
-    );
 
 const emailSchema = z
-    .string()
-    .trim()
-    .pipe(z.email("Invalid email address"))
-    .refine(
-        async (email) => {
-            const isUnique = await db.checkEmailInDatabase(email)
-            return isUnique
-        },
-        { message: "Email already exists" }
-    );
+        .string()
+        .trim()
+        .pipe(z.email("Invalid email address"));
 
 const passwordSchema = z.string()
     .trim()
@@ -32,6 +18,12 @@ const passwordSchema = z.string()
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, {
         message: "Password must include uppercase, lowercase, number, and special character",
     });
+
+
+const loginPasswordScema = z
+    .string()
+    .trim()
+    .nonempty("Empty Field is not allowed");
 
 const signupSchema = z.object({
     username: usernameSchema,
@@ -47,16 +39,30 @@ const signupSchema = z.object({
 );
 
 const loginSchema = z.object({
-  email: z.string().trim().pipe(z.email("Invalid email address")),
-  password: z.string().min(1, "Password is required"),
+    email: emailSchema,
+    password: loginPasswordScema,
 });
 
 const joinSchema = z.object({
-  room: z.string()
-    .trim()
-    .min(8, { message: "Invalid invite link" })
-    .max(64, { message: "Invalid invite link" })
-    .regex(/^[a-zA-Z0-9_-]+$/, { message: "Invalid invite link" }),
+    room: z.string()
+        .trim()
+        .min(8, { message: "Invalid invite link" })
+        .max(64, { message: "Invalid invite link" })
+        .regex(/^[a-zA-Z0-9_-]+$/, { message: "Invalid invite link" }),
 });
 
-export { signupSchema, loginSchema, joinSchema };
+const jwtSchema = z.object({
+    jwt: z.string().jwt({ alg: 'HS256' })
+});
+
+const numberExistSchema = z.object({
+    number: z.e164()
+});
+
+const contactSchema = z.object({
+    firstName: z.string().trim().min(1, { message: "First name is required" }),
+    lastName: z.string().trim().optional(),
+    number: z.e164()
+})
+
+export { signupSchema, loginSchema, joinSchema, jwtSchema, numberExistSchema, contactSchema };

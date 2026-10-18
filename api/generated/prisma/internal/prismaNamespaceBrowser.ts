@@ -53,7 +53,12 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Message: 'Message',
-  Profile: 'Profile'
+  Rooms: 'Rooms',
+  GroupMembers: 'GroupMembers',
+  GroupRooms: 'GroupRooms',
+  Profile: 'Profile',
+  Contacts: 'Contacts',
+  Invites: 'Invites'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -75,10 +80,12 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  room: 'room',
+  userId: 'userId',
   email: 'email',
   password: 'password',
-  createdAt: 'createdAt'
+  number: 'number',
+  createdAt: 'createdAt',
+  room: 'room'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -86,13 +93,43 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 export const MessageScalarFieldEnum = {
   id: 'id',
-  content: 'content',
-  time: 'time',
-  seen: 'seen',
-  userId: 'userId'
+  roomId: 'roomId',
+  fromId: 'fromId',
+  text: 'text',
+  seq: 'seq',
+  createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const RoomsScalarFieldEnum = {
+  id: 'id',
+  lastseq: 'lastseq',
+  createdAt: 'createdAt'
+} as const
+
+export type RoomsScalarFieldEnum = (typeof RoomsScalarFieldEnum)[keyof typeof RoomsScalarFieldEnum]
+
+
+export const GroupMembersScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  userId: 'userId',
+  JoinedAt: 'JoinedAt'
+} as const
+
+export type GroupMembersScalarFieldEnum = (typeof GroupMembersScalarFieldEnum)[keyof typeof GroupMembersScalarFieldEnum]
+
+
+export const GroupRoomsScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt'
+} as const
+
+export type GroupRoomsScalarFieldEnum = (typeof GroupRoomsScalarFieldEnum)[keyof typeof GroupRoomsScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {
@@ -102,6 +139,32 @@ export const ProfileScalarFieldEnum = {
 } as const
 
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const ContactsScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  userId: 'userId',
+  roomId: 'roomId',
+  avatar: 'avatar',
+  phone_number: 'phone_number',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactsScalarFieldEnum = (typeof ContactsScalarFieldEnum)[keyof typeof ContactsScalarFieldEnum]
+
+
+export const InvitesScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  roomId: 'roomId',
+  userId: 'userId',
+  invitedBy: 'invitedBy',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt'
+} as const
+
+export type InvitesScalarFieldEnum = (typeof InvitesScalarFieldEnum)[keyof typeof InvitesScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -118,4 +181,12 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

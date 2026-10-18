@@ -52,7 +52,32 @@ export type User = Prisma.UserModel
  */
 export type Message = Prisma.MessageModel
 /**
+ * Model Rooms
+ * 
+ */
+export type Rooms = Prisma.RoomsModel
+/**
+ * Model GroupMembers
+ * 
+ */
+export type GroupMembers = Prisma.GroupMembersModel
+/**
+ * Model GroupRooms
+ * 
+ */
+export type GroupRooms = Prisma.GroupRoomsModel
+/**
  * Model Profile
  * 
  */
 export type Profile = Prisma.ProfileModel
+/**
+ * Model Contacts
+ * 
+ */
+export type Contacts = Prisma.ContactsModel
+/**
+ * Model Invites
+ * 
+ */
+export type Invites = Prisma.InvitesModel

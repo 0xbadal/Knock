@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { withNext } from "@/app/apis/handlers"
+import { withNext } from "@/app/apis/auth-handlers"
 
 // Link that carries the current `?next=` return path across the
 // login <-> signup switch, so an invite survives either auth route.

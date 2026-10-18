@@ -33,7 +33,7 @@ export function ChatInput({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.length) {
       onFileSelect?.(Array.from(e.target.files));
-      e.target.value = ""; // reset so re-selecting same file works
+      e.target.value = "";
     }
   };
 

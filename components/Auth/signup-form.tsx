@@ -15,14 +15,14 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
-import { useSignup, readNextPath } from "@/app/apis/handlers"
+import { useSignup, readNextPath } from "@/app/apis/auth-handlers"
 import { NextLink } from "@/components/layout/next-link"
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const { handleSignupSubmit } = useSignup();
+  const { error, fieldErrors, loading, handleSignupSubmit } = useSignup();
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -33,11 +33,21 @@ export function SignupForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e) => {handleSignupSubmit(e, readNextPath() ?? '/chat')}}>
+          <form onSubmit={(e) => {handleSignupSubmit(e, readNextPath() ?? '/login')}}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="name">Username</FieldLabel>
-                <Input id="name" name="username" type="text" placeholder="John_Doe" required />
+                <Input
+                  id="name"
+                  name="username"
+                  type="text"
+                  placeholder="John_Doe"
+                  required
+                  aria-invalid={!!fieldErrors?.username}
+                />
+                {fieldErrors?.username && (
+                  <span className="text-red-500 text-xs">{fieldErrors.username}</span>
+                )}
               </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -47,19 +57,41 @@ export function SignupForm({
                   type="email"
                   placeholder="m@example.com"
                   required
+                  aria-invalid={!!fieldErrors?.email}
                 />
+                {fieldErrors?.email && (
+                  <span className="text-red-500 text-xs">{fieldErrors.email}</span>
+                )}
               </Field>
               <Field>
                 <Field className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input id="password" name="password" type="password" required />
+                    <Input
+                      id="password"
+                      name="password"
+                      type="password"
+                      required
+                      aria-invalid={!!fieldErrors?.password}
+                    />
+                    {fieldErrors?.password && (
+                      <span className="text-red-500 text-xs">{fieldErrors.password}</span>
+                    )}
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="confirm-password">
                       Confirm Password
                     </FieldLabel>
-                    <Input id="confirm-password" name="confirm_password" type="password" required />
+                    <Input
+                      id="confirm-password"
+                      name="confirm_password"
+                      type="password"
+                      required
+                      aria-invalid={!!fieldErrors?.confirm_password}
+                    />
+                    {fieldErrors?.confirm_password && (
+                      <span className="text-red-500 text-xs">{fieldErrors.confirm_password}</span>
+                    )}
                   </Field>
                 </Field>
                 <FieldDescription>
@@ -67,7 +99,8 @@ export function SignupForm({
                 </FieldDescription>
               </Field>
               <Field>
-                <Button type="submit">Create Account</Button>
+                <Button type="submit" disabled={loading}>Create Account</Button>
+                {error && !fieldErrors && <span className="text-red-500 text-xs">{error}</span>}
                 <FieldDescription className="text-center">
                   Already have an account? <NextLink href="/login">Log in</NextLink>
                 </FieldDescription>

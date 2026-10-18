@@ -17,15 +17,18 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
-import { useLogin, readNextPath } from "@/app/apis/handlers"
+import { useLogin, readNextPath } from "@/app/apis/auth-handlers"
 import { NextLink } from "@/components/layout/next-link"
+import { useState } from "react"
+import { Span } from "next/dist/trace"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
 
-  const { handleLoginSubmit } = useLogin();
+  const { loading, error, fieldErrors, handleLoginSubmit } = useLogin();
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -36,7 +39,7 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e)=>{handleLoginSubmit(e, readNextPath() ?? '/chat')}}>
+          <form noValidate onSubmit={(e)=>{handleLoginSubmit(e, readNextPath() ?? '/chat')}}>
             <FieldGroup>
               <Field>
                 <Button variant="outline" type="button">
@@ -61,7 +64,7 @@ export function LoginForm({
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or continue with
               </FieldSeparator>
-              <Field>
+              <Field className="has-[input:invalid]:border-pink-500 has-[input:focus]:border-sky-500">
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
@@ -69,22 +72,31 @@ export function LoginForm({
                   name="email"
                   placeholder="m@example.com"
                   required
-                />
+                  aria-invalid={!!fieldErrors?.email}
+                  className={fieldErrors?.email ? "input-error" : ""}
+                  />
               </Field>
-              <Field>
+              <Field className="has-[input:invalid]:border-pink-500 has-[input:focus]:border-sky-500">
                 <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <FieldLabel className={fieldErrors?.password ? "input-error": ""} htmlFor="password">Password</FieldLabel>
                   <Link
                     href="forgot-password"
                     className="ml-auto text-sm underline-offset-4 hover:underline"
-                  >
+                    >
                     Forgot your password?
                   </Link>
                 </div>
-                <Input id="password" type="password" name="password" required />
+                <Input
+                  id="password"
+                  type="password"
+                  name="password"
+                  required
+                  aria-invalid={!!fieldErrors?.password}
+                />
+                {error && <span className="text-red-500 text-xs">{error}</span>}
               </Field>
               <Field>
-                <Button type="submit">Login</Button>
+                <Button type="submit" disabled={loading}>Login</Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account? <NextLink href="/signup">Sign up</NextLink>
                 </FieldDescription>
@@ -98,5 +110,5 @@ export function LoginForm({
         and <Link href="policy">Privacy Policy</Link>.
       </FieldDescription>
     </div>
-  )
+  );
 }

@@ -1,7 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// This is the Prisma schema file
 
 generator client {
   provider = "prisma-client"
@@ -14,23 +11,56 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(uuid())
-  name      String    @unique
-  room      String    @default("")                
+  id        String    @id @default(uuid())       // UUID v4
+  name      String    
+  userId    String    @unique           
   email     String    @unique
   password  String
+  number    String    @unique @default("")
   createdAt DateTime  @default(now())
+  // The single room this user is currently sitting in; /api/users/join writes it
+  // and it is what the WebSocket `join` authorises against.
+  room      String?
   messages  Message[]          
   profile   Profile?           
+  groupMembers GroupMembers[]
+  contacts  Contacts[]
 }
 
+// message schema
 model Message {
-  id        String   @id @default(uuid())  
-  content   String                       
-  time      DateTime @default(now())
-  seen      Boolean  @default(false)
-  userId    String                       
-  user      User     @relation(fields: [userId], references: [id])
+  id        String     @id @default(uuid())         // UUID v4
+  roomId    String                          // "dm:aaa:bbb" or "grp_xxx"
+  fromId    String                          // userId (from verified token)
+  text      String
+  seq       Int
+  createdAt DateTime   @default(now())              // epoch
+  user      User       @relation(fields: [fromId], references: [id])
+  @@unique([roomId, seq], name: "roomSeqUnique")    // prevents duplicate seq per room
+}
+
+// rooms schema (tracks the latest seq per room)
+model Rooms {
+  id        String    @id                     // the roomId whose sequence lives here
+  lastseq   Int       @default(0)             // next seq for that room
+  createdAt DateTime  @default(now())     
+}
+
+model GroupMembers {
+  id       String    @id @default(uuid())
+  roomId   String                       // a room can hold many members
+  userId   String                       // a user can be in many rooms
+  JoinedAt DateTime  @default(now())
+  user     User      @relation(fields: [userId], references: [id])
+  @@unique([roomId, userId])
+}
+
+// one row per group
+model GroupRooms {
+  id         String   @id @default(uuid())  // "grp_<uuid>"
+  name       String                         // optional group name
+  createdBy  String                         // userId of who created this
+  createdAt  DateTime
 }
 
 model Profile {
@@ -40,16 +70,23 @@ model Profile {
   user   User   @relation(fields: [userId], references: [id])
 }
 
+model Contacts {
+  id        String @id @default(uuid())
+  username  String
+  userId    String @unique           // userId of other users
+  roomId    String @unique           // shared roomId by both users
+  avatar    String                   // other user avatar image that need to show on user end
+  phone_number  String @unique           // number of another user
+  createdAt DateTime    @default(now())
+  user       User      @relation(fields: [userId], references: [id])
+}
+
 model Invites {
   id         String @id @default(uuid())
-  token      String @unique @default("")
-  roomId     String @unique @default("")
+  token      String  
+  roomId     String @unique
+  userId     String
   invitedBy  String
   expiresAt  Int
   consumedAt Int?
-}
-
-model RoomMembers {
-  id     String   @id @default(uuid())
-  invite Invites  @relation(fields: [userId], references: [id])
 }

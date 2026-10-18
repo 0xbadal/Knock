@@ -20,58 +20,82 @@ export type MessageModel = runtime.Types.Result.DefaultSelection<Prisma.$Message
 
 export type AggregateMessage = {
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
 }
 
+export type MessageAvgAggregateOutputType = {
+  seq: number | null
+}
+
+export type MessageSumAggregateOutputType = {
+  seq: number | null
+}
+
 export type MessageMinAggregateOutputType = {
   id: string | null
-  content: string | null
-  time: Date | null
-  seen: boolean | null
-  userId: string | null
+  roomId: string | null
+  fromId: string | null
+  text: string | null
+  seq: number | null
+  createdAt: Date | null
 }
 
 export type MessageMaxAggregateOutputType = {
   id: string | null
-  content: string | null
-  time: Date | null
-  seen: boolean | null
-  userId: string | null
+  roomId: string | null
+  fromId: string | null
+  text: string | null
+  seq: number | null
+  createdAt: Date | null
 }
 
 export type MessageCountAggregateOutputType = {
   id: number
-  content: number
-  time: number
-  seen: number
-  userId: number
+  roomId: number
+  fromId: number
+  text: number
+  seq: number
+  createdAt: number
   _all: number
 }
 
 
+export type MessageAvgAggregateInputType = {
+  seq?: true
+}
+
+export type MessageSumAggregateInputType = {
+  seq?: true
+}
+
 export type MessageMinAggregateInputType = {
   id?: true
-  content?: true
-  time?: true
-  seen?: true
-  userId?: true
+  roomId?: true
+  fromId?: true
+  text?: true
+  seq?: true
+  createdAt?: true
 }
 
 export type MessageMaxAggregateInputType = {
   id?: true
-  content?: true
-  time?: true
-  seen?: true
-  userId?: true
+  roomId?: true
+  fromId?: true
+  text?: true
+  seq?: true
+  createdAt?: true
 }
 
 export type MessageCountAggregateInputType = {
   id?: true
-  content?: true
-  time?: true
-  seen?: true
-  userId?: true
+  roomId?: true
+  fromId?: true
+  text?: true
+  seq?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -113,6 +137,18 @@ export type MessageAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: MessageAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: MessageSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: MessageMinAggregateInputType
@@ -143,17 +179,22 @@ export type MessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: MessageCountAggregateInputType | true
+  _avg?: MessageAvgAggregateInputType
+  _sum?: MessageSumAggregateInputType
   _min?: MessageMinAggregateInputType
   _max?: MessageMaxAggregateInputType
 }
 
 export type MessageGroupByOutputType = {
   id: string
-  content: string
-  time: Date
-  seen: boolean
-  userId: string
+  roomId: string
+  fromId: string
+  text: string
+  seq: number
+  createdAt: Date
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
 }
@@ -178,43 +219,50 @@ export type MessageWhereInput = {
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   id?: Prisma.StringFilter<"Message"> | string
-  content?: Prisma.StringFilter<"Message"> | string
-  time?: Prisma.DateTimeFilter<"Message"> | Date | string
-  seen?: Prisma.BoolFilter<"Message"> | boolean
-  userId?: Prisma.StringFilter<"Message"> | string
+  roomId?: Prisma.StringFilter<"Message"> | string
+  fromId?: Prisma.StringFilter<"Message"> | string
+  text?: Prisma.StringFilter<"Message"> | string
+  seq?: Prisma.IntFilter<"Message"> | number
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type MessageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  time?: Prisma.SortOrder
-  seen?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
+  fromId?: Prisma.SortOrder
+  text?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type MessageWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  roomSeqUnique?: Prisma.MessageRoomSeqUniqueCompoundUniqueInput
   AND?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
-  content?: Prisma.StringFilter<"Message"> | string
-  time?: Prisma.DateTimeFilter<"Message"> | Date | string
-  seen?: Prisma.BoolFilter<"Message"> | boolean
-  userId?: Prisma.StringFilter<"Message"> | string
+  roomId?: Prisma.StringFilter<"Message"> | string
+  fromId?: Prisma.StringFilter<"Message"> | string
+  text?: Prisma.StringFilter<"Message"> | string
+  seq?: Prisma.IntFilter<"Message"> | number
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "roomSeqUnique">
 
 export type MessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  time?: Prisma.SortOrder
-  seen?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
+  fromId?: Prisma.SortOrder
+  text?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
+  _avg?: Prisma.MessageAvgOrderByAggregateInput
   _max?: Prisma.MessageMaxOrderByAggregateInput
   _min?: Prisma.MessageMinOrderByAggregateInput
+  _sum?: Prisma.MessageSumOrderByAggregateInput
 }
 
 export type MessageScalarWhereWithAggregatesInput = {
@@ -222,65 +270,73 @@ export type MessageScalarWhereWithAggregatesInput = {
   OR?: Prisma.MessageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MessageScalarWhereWithAggregatesInput | Prisma.MessageScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  content?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  time?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
-  seen?: Prisma.BoolWithAggregatesFilter<"Message"> | boolean
-  userId?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  roomId?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  fromId?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  text?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  seq?: Prisma.IntWithAggregatesFilter<"Message"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
 }
 
 export type MessageCreateInput = {
   id?: string
-  content: string
-  time?: Date | string
-  seen?: boolean
+  roomId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMessagesInput
 }
 
 export type MessageUncheckedCreateInput = {
   id?: string
-  content: string
-  time?: Date | string
-  seen?: boolean
-  userId: string
+  roomId: string
+  fromId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
 }
 
 export type MessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  fromId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageCreateManyInput = {
   id?: string
-  content: string
-  time?: Date | string
-  seen?: boolean
-  userId: string
+  roomId: string
+  fromId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
 }
 
 export type MessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  fromId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageListRelationFilter = {
@@ -293,28 +349,44 @@ export type MessageOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type MessageRoomSeqUniqueCompoundUniqueInput = {
+  roomId: string
+  seq: number
+}
+
 export type MessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  time?: Prisma.SortOrder
-  seen?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
+  fromId?: Prisma.SortOrder
+  text?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+}
+
+export type MessageAvgOrderByAggregateInput = {
+  seq?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  time?: Prisma.SortOrder
-  seen?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
+  fromId?: Prisma.SortOrder
+  text?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type MessageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  time?: Prisma.SortOrder
-  seen?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
+  fromId?: Prisma.SortOrder
+  text?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+}
+
+export type MessageSumOrderByAggregateInput = {
+  seq?: Prisma.SortOrder
 }
 
 export type MessageCreateNestedManyWithoutUserInput = {
@@ -359,22 +431,28 @@ export type MessageUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type MessageCreateWithoutUserInput = {
   id?: string
-  content: string
-  time?: Date | string
-  seen?: boolean
+  roomId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
 }
 
 export type MessageUncheckedCreateWithoutUserInput = {
   id?: string
-  content: string
-  time?: Date | string
-  seen?: boolean
+  roomId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
 }
 
 export type MessageCreateOrConnectWithoutUserInput = {
@@ -408,78 +486,87 @@ export type MessageScalarWhereInput = {
   OR?: Prisma.MessageScalarWhereInput[]
   NOT?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
   id?: Prisma.StringFilter<"Message"> | string
-  content?: Prisma.StringFilter<"Message"> | string
-  time?: Prisma.DateTimeFilter<"Message"> | Date | string
-  seen?: Prisma.BoolFilter<"Message"> | boolean
-  userId?: Prisma.StringFilter<"Message"> | string
+  roomId?: Prisma.StringFilter<"Message"> | string
+  fromId?: Prisma.StringFilter<"Message"> | string
+  text?: Prisma.StringFilter<"Message"> | string
+  seq?: Prisma.IntFilter<"Message"> | number
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
 }
 
 export type MessageCreateManyUserInput = {
   id?: string
-  content: string
-  time?: Date | string
-  seen?: boolean
+  roomId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
 }
 
 export type MessageUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  seen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
 
 export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  content?: boolean
-  time?: boolean
-  seen?: boolean
-  userId?: boolean
+  roomId?: boolean
+  fromId?: boolean
+  text?: boolean
+  seq?: boolean
+  createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  content?: boolean
-  time?: boolean
-  seen?: boolean
-  userId?: boolean
+  roomId?: boolean
+  fromId?: boolean
+  text?: boolean
+  seq?: boolean
+  createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  content?: boolean
-  time?: boolean
-  seen?: boolean
-  userId?: boolean
+  roomId?: boolean
+  fromId?: boolean
+  text?: boolean
+  seq?: boolean
+  createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectScalar = {
   id?: boolean
-  content?: boolean
-  time?: boolean
-  seen?: boolean
-  userId?: boolean
+  roomId?: boolean
+  fromId?: boolean
+  text?: boolean
+  seq?: boolean
+  createdAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "time" | "seen" | "userId", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "fromId" | "text" | "seq" | "createdAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -497,10 +584,11 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    content: string
-    time: Date
-    seen: boolean
-    userId: string
+    roomId: string
+    fromId: string
+    text: string
+    seq: number
+    createdAt: Date
   }, ExtArgs["result"]["message"]>
   composites: {}
 }
@@ -926,10 +1014,11 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface MessageFieldRefs {
   readonly id: Prisma.FieldRef<"Message", 'String'>
-  readonly content: Prisma.FieldRef<"Message", 'String'>
-  readonly time: Prisma.FieldRef<"Message", 'DateTime'>
-  readonly seen: Prisma.FieldRef<"Message", 'Boolean'>
-  readonly userId: Prisma.FieldRef<"Message", 'String'>
+  readonly roomId: Prisma.FieldRef<"Message", 'String'>
+  readonly fromId: Prisma.FieldRef<"Message", 'String'>
+  readonly text: Prisma.FieldRef<"Message", 'String'>
+  readonly seq: Prisma.FieldRef<"Message", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
 }
     
 

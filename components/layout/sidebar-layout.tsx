@@ -18,7 +18,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
-import { useUserData } from "@/app/apis/handlers"
+import { useUser } from "@/components/providers/user-provider"
 import { NavSecondary } from "../Nav-bar/navbar-layout"
 import * as types from "@/components/types/interfaces"
 import { sidebarIcons } from "../types/icons"
@@ -52,24 +52,13 @@ const data2 = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0])
-  const [messages, setMessages] = React.useState<types.MessageStructure[]>(data2.Chats);
-  const [user, setUser] = React.useState<types.UserInfo>();
+  const { data: user } = useUser()
   const { setOpen } = useSidebar()
-  const { handleUserData } = useUserData();
 
-  React.useEffect(() => {
-    handleUserData().then((data) => {
-      if (data) setUser(data);
-    }).catch(console.error);
-  }, []);
-
-  React.useEffect(() => {
-    handleUserData().then((data) => {
-      if (data) setMessages(data.messages)
-      console.log(data?.messages)
-    }).catch(console.error);
-  }, []);
-
+  // The account (and its chat list) is fetched once by UserProvider in the
+  // app shell no per-component `/userdata` requests from here. Derived
+  // straight from that shared state, so there is nothing to sync.
+  const messages: types.MessageStructure[] = user?.messages ?? data2.Chats
 
   return (
     <Sidebar

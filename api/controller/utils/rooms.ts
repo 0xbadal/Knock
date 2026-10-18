@@ -1,0 +1,194 @@
+import { v4 as uuidv4 } from 'uuid';
+import { prisma } from '../../lib/prisma.ts';
+
+// --- Rooms ---
+
+// Which room a user is actually sitting in. `/api/users/join` writes
+// `User.room`, so this is the authoritative check the WebSocket `join` uses.
+async function userRoom(userId: string) {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { room: true },
+    });
+    return user?.room ?? null;
+}
+
+function getDirectRoomId(userIdA: string, userIdB: string) {
+    // Sort so both users always get the same roomId regardless of who "starts" the chat
+    const [first, second] = [userIdA, userIdB].sort();
+    return `dm:${first}:${second}`;
+}
+
+async function getUserDisplayName(userId: string) {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { name: true },
+    });
+    return user?.name ?? 'Unknown';
+}
+
+async function isUserInRoom(roomId: string, userId: string) {
+    if (!roomId || !userId) return false;
+
+    // Direct message: the roomId encodes both participants.
+    if (roomId.startsWith('dm:')) {
+        const parts = roomId.split(':');
+        if (parts[1] === userId || parts[2] === userId) return true;
+    }
+
+    // Group: the creator, a member row, or a plain room assignment.
+    if (roomId.startsWith('grp_')) {
+        if (await isGroupMember(roomId, userId)) return true;
+    }
+
+    return (await userRoom(userId)) === roomId;
+}
+
+// Atomic sequence counter, one row per room.
+async function nextSeqForRoom(roomId: string) {
+    const row = await prisma.rooms.upsert({
+        where: { id: roomId },
+        create: { id: roomId, lastseq: 1 },
+        update: { lastseq: { increment: 1 } },
+    });
+    return row.lastseq;
+}
+
+// --- Messages ---
+
+type Message = {
+    id: string,
+    roomId: string,
+    fromId: string,
+    text: string,
+    seq: number,
+    timestamp: Date,
+}
+
+function insertMessage(msg: Message) {
+    const { id, roomId, fromId, text, seq, timestamp } = msg;
+
+    return prisma.message.create({
+        data: {
+            id,
+            roomId,
+            fromId,
+            text,
+            seq,
+            createdAt: timestamp,
+        },
+    });
+}
+
+async function getMessagesAfter(roomId: string, lastSeq = 0) {
+    const rows = await prisma.message.findMany({
+        where: { roomId, seq: { gt: lastSeq } },
+        orderBy: { seq: 'asc' },
+        take: 50,
+    });
+
+    // Same shape the MQTT `/receive` fan-out sends, so the client's history
+    // and live-message paths are interchangeable.
+    return rows.map((m) => ({
+        id: m.id,
+        seq: m.seq,
+        from: m.fromId,
+        text: m.text,
+        timestamp: m.createdAt.getTime(),
+    }));
+}
+
+// --- Group CRUD ---
+
+async function createGroupRoom(creatorId: string, name = "") {
+    const roomId = `grp_${uuidv4()}`;
+    const now = new Date();
+
+    await prisma.groupRooms.createMany({
+        data: {
+            id: roomId, // must match what we return, not the DB default
+            name: name,
+            createdBy: creatorId,
+            createdAt: now,
+        },
+    });
+
+    // Creator is always a member
+    await prisma.groupMembers.createMany({
+        data: {
+            roomId: roomId,
+            userId: creatorId,
+            JoinedAt: now,
+        },
+    });
+
+    return roomId;
+}
+
+async function addGroupMember(roomId: string, userId: string) {
+    // Verify room exists and is a group
+    const exist = await prisma.groupRooms.findUnique({
+        where: { id: roomId },
+    });
+
+    if (!exist) throw new Error('Group not found');
+
+    await prisma.groupMembers.createMany({
+        data: {
+            roomId: roomId,
+            userId: userId,
+            JoinedAt: new Date(),
+        },
+    });
+}
+
+async function removeGroupMember(roomId: string, userId: string) {
+    // 1. Fetch the room to check the creator
+    const room = await prisma.groupRooms.findUnique({
+        where: { id: roomId },
+        select: { createdBy: true },
+    });
+
+    // 2. Validate creator restriction
+    if (room?.createdBy === userId) {
+        throw new Error('Creator cannot leave');
+    }
+
+    // 3. Delete the membership record
+    await prisma.groupMembers.deleteMany({
+        where: {
+            roomId: roomId,
+            userId: userId,
+        },
+    });
+}
+
+async function getGroupMembers(roomId: string) {
+    const rows = await prisma.groupMembers.findMany({
+        where: { roomId },
+        select: { userId: true },
+    });
+    return rows.map((item) => item.userId);
+}
+
+async function isGroupMember(roomId: string, userId: string) {
+    const member = await prisma.groupMembers.findFirst({
+        where: { roomId, userId },
+    });
+    return !!member;
+}
+
+const db = {
+    getDirectRoomId,
+    getUserDisplayName,
+    isUserInRoom,
+    nextSeqForRoom,
+    insertMessage,
+    getMessagesAfter,
+    createGroupRoom,
+    addGroupMember,
+    removeGroupMember,
+    getGroupMembers
+}
+
+export default db
