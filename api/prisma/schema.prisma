@@ -25,6 +25,7 @@ model User {
   profile   Profile?           
   groupMembers GroupMembers[]
   contacts  Contacts[]
+  invite    Invite[]
 }
 
 // message schema
@@ -44,6 +45,13 @@ model Rooms {
   id        String    @id                     // the roomId whose sequence lives here
   lastseq   Int       @default(0)             // next seq for that room
   createdAt DateTime  @default(now())     
+}
+
+model RoomMember {
+  roomId   String
+  userId   String
+  joinedAt DateTime @default(now())
+  @@id([roomId, userId])
 }
 
 model GroupMembers {
@@ -81,12 +89,13 @@ model Contacts {
   user       User      @relation(fields: [userId], references: [id])
 }
 
-model Invites {
-  id         String @id @default(uuid())
-  token      String  
-  roomId     String @unique
-  userId     String
-  invitedBy  String
-  expiresAt  Int
-  consumedAt Int?
+model Invite {
+  id         String   @id @default(uuid())
+  token      String   @unique
+  inviterId  String
+  joinerId   String?
+  inviter    User     @relation(fields: [inviterId], references: [id])
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  usedAt     DateTime?
 }

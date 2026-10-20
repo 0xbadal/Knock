@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation";
-import { user_login, user_logout, user_signup } from "@/app/apis/authontication"
-import { join_room } from '@/app/apis/data'
+import { user_login, user_logout, user_signup } from "@/app/api/lib/authontication"
+import { join_room } from '@/app/api/lib/data'
 import type { FieldErrors } from "@/components/types/interfaces"
 
 // The invite page parks its return path in `?next=` so an unauthenticated
@@ -45,6 +45,7 @@ export function useSignup() {
         confirm_password: String(fd.get("confirm_password") ?? ""),
       };
       const res = await user_signup(data);
+      console.log(res)
 
       if (!res.ok) {
         setError(res.error ?? "Signup failed. Please try again.");

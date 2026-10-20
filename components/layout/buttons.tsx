@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import {
   Field,
   FieldLabel,
-  FieldGroup
 } from "@/components/ui/field"
 import {
   Command,
@@ -38,10 +37,9 @@ import {
   CircleCheck,
   LoaderCircle,
   Search,
-  UserPlus2,
 } from "lucide-react";
-import { useUserLink } from "@/app/apis/data-handlers";
-import { useNumberExist } from "@/app/apis/data-handlers";
+import { useUserLink } from "@/app/api/handlers/data-handlers";
+import { useNumberExist } from "@/app/api/handlers/data-handlers";
 import { PhoneInputButtonProps } from "../types/interfaces";
 
 interface CopyButtonProps {
@@ -157,7 +155,7 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
         const inviteLink = await handleUserLink();
 
         if (currentLookup !== lookupId.current) return;
-
+        console.log(inviteLink);
         setLink(inviteLink);
       }
     } catch {

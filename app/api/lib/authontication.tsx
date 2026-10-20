@@ -1,7 +1,5 @@
 import { Userdata, ApiResult } from "@/components/types/interfaces";
-import { readFieldErrors, readPayload, toErrorMessage } from "./helper";
-
-const baseUrl = process.env.BASE_URL ?? "http://localhost:3000/api/users";
+import { readFieldErrors, readPayload, toErrorMessage } from "../helper";
 
 type AuthResponse = { message?: string };
 
@@ -16,7 +14,7 @@ export async function user_signup(data: Userdata): Promise<ApiResult<AuthRespons
 
     signupRequest = (async () => {
         try {
-            const response = await fetch(`${baseUrl}/signup`, {
+            const response = await fetch(`api/users/signup`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -49,7 +47,7 @@ export async function user_login(data: Userdata): Promise<ApiResult<AuthResponse
 
     loginRequest = (async () => {
         try {
-            const response = await fetch(`${baseUrl}/login`, {
+            const response = await fetch('api/users/login', {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -83,7 +81,7 @@ export async function user_logout(): Promise<ApiResult<AuthResponse>> {
 
     logoutRequest = (async () => {
         try {
-            const response = await fetch(`${baseUrl}/logout`, {
+            const response = await fetch('api/users/logout', {
                 method: "DELETE",
                 credentials: "include",
                 headers: {

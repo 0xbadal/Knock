@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ApiResult, ContactFormValues, Contacts, ProfileInfo } from "@/components/types/interfaces";
-import { add_newContact, buildInviteLink, get_inviteLink, get_userContactInfo, get_userdata, verify_userNumber } from "./data";
+import { add_newContact, buildInviteLink, get_inviteLink, get_userContactInfo, get_userdata, verify_userNumber } from "../lib/data";
 import { useRouter } from "next/navigation";
 import { readNextPath } from "./auth-handlers";
 
@@ -196,7 +196,7 @@ export function useUserLink() {
       }
 
       setError("");
-      return res.data?.room ? buildInviteLink(res.data.room) : undefined;
+      return res.data?.token ? buildInviteLink(res.data.token) : undefined;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
       if (import.meta.env.DEV) {

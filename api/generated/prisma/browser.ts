@@ -33,6 +33,11 @@ export type Message = Prisma.MessageModel
  */
 export type Rooms = Prisma.RoomsModel
 /**
+ * Model RoomMember
+ * 
+ */
+export type RoomMember = Prisma.RoomMemberModel
+/**
  * Model GroupMembers
  * 
  */
@@ -53,7 +58,7 @@ export type Profile = Prisma.ProfileModel
  */
 export type Contacts = Prisma.ContactsModel
 /**
- * Model Invites
+ * Model Invite
  * 
  */
-export type Invites = Prisma.InvitesModel
+export type Invite = Prisma.InviteModel

@@ -4,6 +4,9 @@ import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
 import { requireAuth } from '../../lib/auth.ts';
 import { joinSchema } from '../utils/zod_validation.ts';
+import { generateInviteToken } from '../utils/invites.ts';
+import { v4 as uuidv4 } from 'uuid';
+import db from '@/api/controller/utils/rooms.ts'
 
 const roomRouter = Router();
 
@@ -12,36 +15,103 @@ function authUserId(req: Request): string | undefined {
     return (req as Request & { userId?: string }).userId;
 }
 
-// Accepts an invite: moves the caller into the inviter's room.
-roomRouter.post('/api/users/join', requireAuth, async (req: Request, res: Response) => {
+// unguessable token (e.g., 256-bit) is used to build the sharable invite URL on the client, 
+// so the link always points at whatever origin the app is actually served from.
+roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
-    const result = await joinSchema.safeParseAsync(req.body);
-    if (!result.success) {
-        return res.status(400).json(z.flattenError(result.error));
-    }
+    const token = await generateInviteToken();
+    if (!token) return res.status(404).json({ error: 'Failed to generate token' });
 
-    const { room } = result.data;
+    const outcome = await prisma.$transaction(async (tx) => {
 
-    const host = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true },
+        const user = await tx.user.findUnique({
+            where: { id: userId },
+            select: { name: true, id: true },
+        });
+        if (!user) return null;
+
+        const now = Date.now();
+        const oneDayInMs = 24 * 60 * 60 * 1000;
+        const futureExpiry = new Date(now + oneDayInMs);
+
+        // update the invite link in databse
+        const inviter = await tx.invite.create({
+            data: {
+                id: uuidv4(),
+                token: token,
+                inviterId: user.id,
+                joinerId: null,
+                createdAt: new Date(),
+                expiresAt: futureExpiry,
+                usedAt: null,
+            }
+        });
+        if (!inviter) return null;
+        return {token: inviter.token, inviterId: inviter.inviterId};
     });
-    if (!host) return res.status(404).json({ error: 'Invalid or expired invite link' });
+    if (!outcome) return res.status(410).json({ error: 'Invalid link' });
 
-    const me = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true, room: true },
+    res.status(200).json({
+        data: {
+            token: outcome.token,
+            invitedId: outcome.inviterId,
+        }, message: 'success'
     });
-    if (!me) return res.status(404).json({ error: 'Not found' });
+});
 
-    if (me.room === room) {
-        return res.status(200).json({ room, alreadyJoined: true });
-    }
+// Accepts an invite: moves the caller into the inviter's room.
+roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
+    const joinerId = authUserId(req);         // User.id from JWT
+    if (!joinerId) return res.status(401).json({ error: 'Not authenticated' });
 
-    await prisma.user.update({ where: { id: me.id }, data: { room } });
-    res.status(200).json({ room, alreadyJoined: false });
+    const parsed = await joinSchema.safeParseAsync(req.body); // { token }
+    if (!parsed.success) return res.status(400).json(z.flattenError(parsed.error));
+
+    const now = new Date();
+    const outcome = await prisma.$transaction(async (tx) => {
+        // Atomically claim: single-use + unexpired
+        const claimed = await tx.invite.updateMany({
+            where: { token: parsed.data.token, usedAt: null, expiresAt: { gt: now } },
+            data: { usedAt: now, joinerId: joinerId },
+        });
+        if (claimed.count !== 1) return null;
+
+        const invite = await tx.invite.findUnique({
+            where: { token: parsed.data.token },
+            select: { inviterId: true },
+        });
+        if (!invite) return null;
+
+        // inviterId references User.id (the JWT subject), not User.userId
+        const inviter = await tx.user.findUnique({
+            where: { id: invite.inviterId },
+            select: { id: true },
+        });
+        if (!inviter) return null;
+
+        // Room is derived server-side, never taken from the client
+        const roomId = db.getDirectRoomId(inviter.id, joinerId);
+
+        // 4. Membership: groups keep their GroupMembers row; RoomMember is the
+        // general membership record for both DMs and groups.
+        if (roomId.startsWith('grp_')) {
+            await tx.groupMembers.createMany({
+                data: [{ roomId, userId: joinerId }], skipDuplicates: true,
+            });
+        }
+        await tx.roomMember.createMany({
+            data: [{ roomId, userId: joinerId }], skipDuplicates: true,
+        });
+
+        // 5. optional eager seq row
+        await tx.rooms.upsert({ where: { id: roomId }, create: { id: roomId }, update: {} });
+        return { roomId };
+    });
+
+    if (!outcome) return res.status(410).json({ error: 'Invalid or expired invite' });
+    return res.json({ room: outcome.roomId, alreadyJoined: false });
 });
 
 export { roomRouter };

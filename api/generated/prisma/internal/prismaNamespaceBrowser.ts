@@ -54,11 +54,12 @@ export const ModelName = {
   User: 'User',
   Message: 'Message',
   Rooms: 'Rooms',
+  RoomMember: 'RoomMember',
   GroupMembers: 'GroupMembers',
   GroupRooms: 'GroupRooms',
   Profile: 'Profile',
   Contacts: 'Contacts',
-  Invites: 'Invites'
+  Invite: 'Invite'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -112,6 +113,15 @@ export const RoomsScalarFieldEnum = {
 export type RoomsScalarFieldEnum = (typeof RoomsScalarFieldEnum)[keyof typeof RoomsScalarFieldEnum]
 
 
+export const RoomMemberScalarFieldEnum = {
+  roomId: 'roomId',
+  userId: 'userId',
+  joinedAt: 'joinedAt'
+} as const
+
+export type RoomMemberScalarFieldEnum = (typeof RoomMemberScalarFieldEnum)[keyof typeof RoomMemberScalarFieldEnum]
+
+
 export const GroupMembersScalarFieldEnum = {
   id: 'id',
   roomId: 'roomId',
@@ -154,17 +164,17 @@ export const ContactsScalarFieldEnum = {
 export type ContactsScalarFieldEnum = (typeof ContactsScalarFieldEnum)[keyof typeof ContactsScalarFieldEnum]
 
 
-export const InvitesScalarFieldEnum = {
+export const InviteScalarFieldEnum = {
   id: 'id',
   token: 'token',
-  roomId: 'roomId',
-  userId: 'userId',
-  invitedBy: 'invitedBy',
+  inviterId: 'inviterId',
+  joinerId: 'joinerId',
   expiresAt: 'expiresAt',
-  consumedAt: 'consumedAt'
+  createdAt: 'createdAt',
+  usedAt: 'usedAt'
 } as const
 
-export type InvitesScalarFieldEnum = (typeof InvitesScalarFieldEnum)[keyof typeof InvitesScalarFieldEnum]
+export type InviteScalarFieldEnum = (typeof InviteScalarFieldEnum)[keyof typeof InviteScalarFieldEnum]
 
 
 export const SortOrder = {

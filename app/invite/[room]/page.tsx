@@ -13,23 +13,23 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
-import { useJoinRoom } from "@/app/apis/auth-handlers"
+import { useJoinRoom } from "@/app/api/handlers/auth-handlers"
 
 export default function InvitePage() {
-    const params = useParams<{ room: string }>()
-    const room = typeof params?.room === "string" ? params.room : ""
+    const params = useParams<{ token: string }>()
+    const token = typeof params?.token === "string" ? params.token : ""
     const { error, handleJoinRoom } = useJoinRoom()
     const [status, setStatus] = React.useState<"joining" | "joined" | "failed">("joining")
     const startedRef = React.useRef(false)
 
     React.useEffect(() => {
-        if (!room || startedRef.current) return
+        if (!token || startedRef.current) return
         startedRef.current = true
 
-        handleJoinRoom(room)
+        handleJoinRoom(token)
             .then((res) => setStatus(res ? "joined" : "failed"))
             .catch(() => setStatus("failed"))
-    }, [room, handleJoinRoom])
+    }, [token, handleJoinRoom]);
 
     return (
         <div className="flex min-h-svh items-center justify-center bg-muted p-6">

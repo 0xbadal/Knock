@@ -92,3 +92,13 @@ export type PhoneInputButtonProps = {
   name: "phone";
   error?: FieldError;
 };
+
+export interface InviteLinkResult {
+    token: string;
+    name: string;
+}
+
+export interface joinRoomList {
+    token: string,
+    alreadyJoined: boolean,
+}

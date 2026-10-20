@@ -11,68 +11,99 @@ import { checkEmailInDatabase } from '../utils/db_validation.ts';
 const authRouter = Router();
 
 authRouter.post('/api/users/signup', async (req: Request, res: Response) => {
+  try {
     const result = await signupSchema.safeParseAsync(req.body);
+    console.log(result.data)
+    console.log(result.error)
     if (!result.success) {
-        const flat = z.flattenError(result.error) as {fieldErrors: Record<string, string[]>}
-        const fields: Record<string, string> = {};
+      const flat = z.flattenError(result.error) as { formErrors: string[]; fieldErrors: Record<string, string[]> }
+      const fields: Record<string, string> = {};
 
-        if (flat.fieldErrors.email) fields.email = flat.fieldErrors.email[0];
-        if (flat.fieldErrors.username) fields.username = flat.fieldErrors.username[0];
-        if (flat.fieldErrors.password) fields.password = flat.fieldErrors.password[0];
-        return res.status(400).json({
-            error: "Please check the required fields",
-            fields,
-        });
+      if (flat.fieldErrors.email) fields.email = flat.fieldErrors.email[0];
+      if (flat.fieldErrors.username) fields.username = flat.fieldErrors.username[0];
+      if (flat.fieldErrors.password) fields.password = flat.fieldErrors.password[0];
+      return res.status(400).json(
+        { error: "Please check the required fields", fields },
+      );
     }
 
     const { username, email, password, } = result.data;
     const INVALID = "Invalid email or password";
 
-    const user = await checkEmailInDatabase(email);
+    const existing = await checkEmailInDatabase(email);
     const hash = await hashPassword(password);
-    if (!user) return res.status(401).json({ error: INVALID });
+    if (existing) {
+      return res.status(409).json(
+        { error: "Please check the required fields", fields: { email: "Email already exists" } },
+      );
+    }
 
     // Send to prisma/mongoose
     await prisma.user.create({
-        data: {
-            id: uuidv4(),
-            name: username,
-            userId: uuidv4(), // must be unique per row; '' collides on the 2nd signup
-            number: '', // updated later on next git request
-            email: email,
-            password: hash,
-            createdAt: new Date(),
-        }
+      data: {
+        id: uuidv4(),
+        name: username,
+        userId: uuidv4(), // must be unique per row; '' collides on the 2nd signup
+        number: `pending:${crypto.randomUUID()}`, // updated later on next git request
+        email: email,
+        password: hash,
+        createdAt: new Date(),
+      }
     });
 
     res.status(200).json({ message: 'success' });
-});
 
-authRouter.post('/api/users/login', async (req: Request, res: Response) => {
-    const result = await loginSchema.safeParseAsync(req.body);
-    if (!result.success) {
-        const flat = z.flattenError(result.error) as { fieldErrors: Record<string, string[]> }
-        const fields: Record<string, string> = {};
-        for (const [k, v] of Object.entries(flat.fieldErrors)) if (v?.[0]) fields[k] = v[0];
-        return res.status(400).json({ error: "Please check the required fields", fields });
+  } catch (err) {
+    // P2002 = unique-constraint violation, i.e. two signups raced for the same
+    // email between the check above and the insert.
+    if (isUniqueViolation(err)) {
+      return res.status(409).json(
+        { error: "Please check the required fields", fields: { email: "Email already exists" } },
+      );
     }
 
-    const { email, password } = result.data;
-    const INVALID = "Invalid email or password";
+    // Unexpected failure: log server-side, return a generic message.
+    console.error("signup failed:", err);
+    return res.status(500).json(
+      { error: "Something went wrong. Please try again." },
+    );
+  }
+});
 
-    const dummyHash = hashPassword(crypto.randomUUID());
-    const user = await prisma.user.findUnique({ where: { email }, select: { id: true, password: true } });
-    const ok = await verifyPassword(user?.password ?? (await dummyHash), password);
-    if (!user || !ok) return res.status(401).json({ error: INVALID });
+function isUniqueViolation(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    (err as { code?: string }).code === "P2002"
+  );
+}
 
-    const token = await createToken(user.id);
-    res.setHeader("Set-Cookie", `token=${token}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
-    res.status(200).json({ message: 'success' });
+authRouter.post('/api/users/login', async (req: Request, res: Response) => {
+  const result = await loginSchema.safeParseAsync(req.body);
+  if (!result.success) {
+    const flat = z.flattenError(result.error) as { fieldErrors: Record<string, string[]> }
+    const fields: Record<string, string> = {};
+    for (const [k, v] of Object.entries(flat.fieldErrors)) if (v?.[0]) fields[k] = v[0];
+    return res.status(400).json({ error: "Please check the required fields", fields });
+  }
+
+  const { email, password } = result.data;
+  const INVALID = "Invalid email or password";
+
+  const dummyHash = hashPassword(crypto.randomUUID());
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, password: true } });
+  const ok = await verifyPassword(user?.password ?? (await dummyHash), password);
+  if (!user || !ok) return res.status(401).json({ error: INVALID });
+
+  const token = await createToken(user.id);
+  res.setHeader("Set-Cookie", `token=${token}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
+  res.status(200).json({ message: 'success' });
 });
 
 authRouter.delete('/api/users/logout', async (req: Request, res: Response) => {
-    res.setHeader("Set-Cookie", "token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax");
-    res.status(200).json({ message: 'logged out' });
+  res.setHeader("Set-Cookie", "token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax");
+  res.status(200).json({ message: 'logged out' });
 });
 
 export { authRouter };

@@ -37,23 +37,6 @@ dataRouter.get('/api/users/userdata', requireAuth, async (req: Request, res: Res
     });
 });
 
-// Room id used to build the sharable invite URL on the client, so the link
-// always points at whatever origin the app is actually served from.
-dataRouter.get('/api/users/link', requireAuth, async (req: Request, res: Response) => {
-    const userId = authUserId(req);
-    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
-
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true, room: true },
-    });
-
-    if (!user) return res.status(404).json({ error: 'Not found' });
-
-    const room = user.room;
-    res.status(200).json({ room });
-});
-
 dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
@@ -86,7 +69,6 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
     const valid = await checkNumberInDatabase(userId, number);
     if (!valid) return res.status(404).json({ error: 'Not found' });
 
-
     // Current user data
     const userA = await prisma.user.findUnique({
         where: { id: userId },
@@ -101,7 +83,9 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
     });
     if (!userB) return res.status(404).json({ error: 'Not found' });
 
-    const roomId = db.getDirectRoomId(userA.userId, userB.userId);
+    // DM rooms are keyed by User.id (the JWT subject), matching /join and
+    // isUserInRoom, not the public User.userId.
+    const roomId = db.getDirectRoomId(userA.id, userB.id);
 
     // store the other user name that user wants to show only on his side
     await prisma.contacts.update({
@@ -111,8 +95,7 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
             username: username,
             avatar: userB.profile?.avatar ?? "",
             userId: userB.userId,
-            number: userB.number,
-            createdAt: Date.now.toString(),
+            phone_number: userB.number,
         },
     });
 
@@ -120,9 +103,24 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
 });
 
 dataRouter.post('/api/users/userContactInfo', requireAuth, async (req: Request, res: Response) => {
+    const userId = authUserId(req);
+    console.log(userId);
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
+    const user = await prisma.contacts.findUnique({
+        where: { id: userId },
+        include: { user: true },
+    });
 
+    if (!user) return res.status(404).json({ error: 'Not found' });
+
+    res.status(200).json({
+        username: user.username,
+        userId: user.userId,
+        avatar: user?.avatar ?? "",
+        room: user.roomId,
+        number: user.phone_number
+    });
 });
-
 
 export { dataRouter };

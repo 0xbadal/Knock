@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
-import { useLogin, readNextPath } from "@/app/apis/auth-handlers"
+import { useLogin, readNextPath } from "@/app/api/handlers/auth-handlers"
 import { NextLink } from "@/components/layout/next-link"
 import { useState } from "react"
 import { Span } from "next/dist/trace"

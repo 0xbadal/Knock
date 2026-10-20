@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useUserData } from "@/app/apis/data-handlers"
+import { useUserData } from "@/app/api/handlers/data-handlers"
 import type { UserInfo } from "@/components/types/interfaces"
 
 type UserContextValue = {
