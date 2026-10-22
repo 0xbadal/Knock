@@ -12,19 +12,22 @@ const authRouter = Router();
 
 authRouter.post('/api/users/signup', async (req: Request, res: Response) => {
   try {
+    console.log("reached")
     const result = await signupSchema.safeParseAsync(req.body);
-    console.log(result.data)
-    console.log(result.error)
     if (!result.success) {
-      const flat = z.flattenError(result.error) as { formErrors: string[]; fieldErrors: Record<string, string[]> }
-      const fields: Record<string, string> = {};
+        const flat = z.flattenError(result.error);
+        const fields: Record<string, string> = {};
 
-      if (flat.fieldErrors.email) fields.email = flat.fieldErrors.email[0];
-      if (flat.fieldErrors.username) fields.username = flat.fieldErrors.username[0];
-      if (flat.fieldErrors.password) fields.password = flat.fieldErrors.password[0];
-      return res.status(400).json(
-        { error: "Please check the required fields", fields },
-      );
+        // Every field error, including confirm_password from the refine().
+        for (const [key, messages] of Object.entries(flat.fieldErrors)) {
+            if (messages?.[0]) fields[key] = messages[0];
+        }
+
+        return res.status(400).json({
+            error: "Please check the required fields",
+            fields,
+            formErrors: flat.formErrors,
+        });
     }
 
     const { username, email, password, } = result.data;

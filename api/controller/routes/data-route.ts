@@ -47,11 +47,12 @@ dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Resp
     }
 
     const { number } = req.body;
-
-    const exist = await checkNumberInDatabase(userId, number);
-    if (!exist) return res.status(404).json({ status: false });
-
-    res.status(200).json({ status: true });
+    try {
+        const exist = await checkNumberInDatabase(number);
+        return res.status(200).json({ exist });
+    } catch {
+        return res.status(500).json({ error: 'Internal server error' });
+    }
 });
 
 dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: Response) => {
@@ -66,7 +67,7 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
     const { firstName, lastName, number } = req.body;
     const username = firstName + lastName;
 
-    const valid = await checkNumberInDatabase(userId, number);
+    const valid = await checkNumberInDatabase(number);
     if (!valid) return res.status(404).json({ error: 'Not found' });
 
     // Current user data

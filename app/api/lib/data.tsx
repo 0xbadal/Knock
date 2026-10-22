@@ -12,32 +12,26 @@ let contactInfoRequest: Promise<ApiResult<ContactInfo>> | null = null;
 let invitelinkrequest: Promise<ApiResult<InviteLinkResult>> | null = null;
 let joinroomrequest: Promise<ApiResult<joinRoomList>> | null = null;
 let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null=null;
-let verifyusernumber: Promise<ApiResult<{ status: boolean }>> | null=null;
 
-export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ status: boolean }>> {
-    if (verifyusernumber) return verifyusernumber;
-
-    verifyusernumber = (async ()=> {
-
-        try {
-            const response = await fetch('api/users/number', {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ number }),
-            });
-            const data = response.ok ? await response.json() : undefined;
-            return { status: response.status, ok: response.ok, data };
-        } catch (error) {
-            throw new Error(`Something went wrong! status: ${error}`);
-        } finally {
-            verifyusernumber = null;
-        }
-    })();
-    
-    return verifyusernumber;
+export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ exist: boolean }>> {
+    try {
+        const response = await fetch('api/users/number', {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ number }),
+        });
+        // Results are per-number, so do not share one in-flight promise
+        // between lookups — a stale number would resolve the new one.
+        const data = response.ok
+            ? ((await response.json()) as { exist: boolean })
+            : undefined;
+        return { status: response.status, ok: response.ok, data };
+    } catch (error) {
+        throw new Error(`Something went wrong! status: ${error}`);
+    }
 }
 
 export async function add_newContact(contactInfo: Contacts): Promise<ApiResult<ProfileInfo>> {
@@ -135,8 +129,12 @@ export async function get_inviteLink(): Promise<ApiResult<InviteLinkResult>> {
                     "Content-Type": "application/json"
                 },
             });
-
-            const data = response.ok ? await response.json() : undefined;
+            const payload = response.ok
+                ? ((await response.json()) as Record<string, unknown>)
+                : undefined;
+            // The Express route wraps the payload in `{ data, message }`;
+            // accept a flat body too so `res.data.token` is always the token.
+            const data = (payload?.data ?? payload) as InviteLinkResult | undefined;
             return { status: response.status, ok: response.ok, data };
         } catch (error) {
             throw new Error(`Something went wrong! status: ${error}`);

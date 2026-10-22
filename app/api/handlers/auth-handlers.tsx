@@ -45,7 +45,6 @@ export function useSignup() {
         confirm_password: String(fd.get("confirm_password") ?? ""),
       };
       const res = await user_signup(data);
-      console.log(res)
 
       if (!res.ok) {
         setError(res.error ?? "Signup failed. Please try again.");

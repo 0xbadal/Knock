@@ -21,6 +21,19 @@ roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Respons
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
+    // Reuse the caller's live invite instead of inserting a new row per call.
+    const existing = await prisma.invite.findFirst({
+        where: { inviterId: userId, usedAt: null, expiresAt: { gt: new Date() } },
+        orderBy: { createdAt: 'desc' },
+        select: { token: true, inviterId: true },
+    });
+    if (existing) {
+        return res.status(200).json({
+            data: { token: existing.token, invitedId: existing.inviterId },
+            message: 'success',
+        });
+    }
+
     const token = await generateInviteToken();
     if (!token) return res.status(404).json({ error: 'Failed to generate token' });
 

@@ -19,8 +19,6 @@ import { Input } from "@/components/ui/input"
 import Link from 'next/link'
 import { useLogin, readNextPath } from "@/app/api/handlers/auth-handlers"
 import { NextLink } from "@/components/layout/next-link"
-import { useState } from "react"
-import { Span } from "next/dist/trace"
 
 export function LoginForm({
   className,
@@ -72,6 +70,7 @@ export function LoginForm({
                   name="email"
                   placeholder="m@example.com"
                   required
+                  autoComplete="current-email"
                   aria-invalid={!!fieldErrors?.email}
                   className={fieldErrors?.email ? "input-error" : ""}
                   />
@@ -91,6 +90,7 @@ export function LoginForm({
                   type="password"
                   name="password"
                   required
+                  autoComplete="current-password"
                   aria-invalid={!!fieldErrors?.password}
                 />
                 {error && <span className="text-red-500 text-xs">{error}</span>}

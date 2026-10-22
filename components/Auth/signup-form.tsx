@@ -43,6 +43,7 @@ export function SignupForm({
                   type="text"
                   placeholder="John_Doe"
                   required
+                  autoComplete="new-username"
                   aria-invalid={!!fieldErrors?.username}
                 />
                 {fieldErrors?.username && (
@@ -57,6 +58,7 @@ export function SignupForm({
                   type="email"
                   placeholder="m@example.com"
                   required
+                  autoComplete="new-email"
                   aria-invalid={!!fieldErrors?.email}
                 />
                 {fieldErrors?.email && (
@@ -72,6 +74,7 @@ export function SignupForm({
                       name="password"
                       type="password"
                       required
+                      autoComplete="new-password"
                       aria-invalid={!!fieldErrors?.password}
                     />
                     {fieldErrors?.password && (
@@ -87,6 +90,7 @@ export function SignupForm({
                       name="confirm_password"
                       type="password"
                       required
+                      autoComplete="new-password"
                       aria-invalid={!!fieldErrors?.confirm_password}
                     />
                     {fieldErrors?.confirm_password && (
@@ -114,5 +118,5 @@ export function SignupForm({
         and <Link href="policy">Privacy Policy</Link>.
       </FieldDescription>
     </div>
-  )
+  );
 }

@@ -21,9 +21,34 @@ import {
 import { Input } from "@/components/ui/input"
 import "react-phone-number-input/style.css";
 import { UserPlus2 } from "lucide-react";
-import { PhoneInputButton } from "./buttons";
+import { PhoneInputButton } from "./phoneInput";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function ContactButoon({ title, context }: ContactButtonSubmit) {
+    const [open, setOpen] = useState(false);
+    const isMobile = useIsMobile();
+
+    if (isMobile) {
+        return (
+            <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
+                <AddContactComponent title={title} context={context} />
+            </Drawer>
+        );
+    }
+
+    return (
+        <Drawer swipeDirection="left">
+            <AddContactComponent title={title} context={context} />
+        </Drawer >
+    );
+}
+
+
+export function ShowContact() {
+    
+}
+
+function AddContactComponent({ title, context }: ContactButtonSubmit) {
     const [submited, setSubmit] = useState<boolean | null>(false);
     const { handleContact, error: contactError } = useHandleContact();
 
@@ -51,17 +76,13 @@ export function ContactButoon({ title, context }: ContactButtonSubmit) {
     );
 
     return (
-        <Drawer swipeDirection="left">
-
+        <>
             <DrawerTrigger render={
                 <Button className="h-8.5 hover mt-2">
                     <UserPlus2 />
                     {title}
                 </Button>
             } />
-            {/* Base UI's Drawer focuses the popup itself by default, so ask it
-                for the first-name field instead (our DrawerContent forwards
-                this to DrawerPrimitive.Popup). */}
             <DrawerContent initialFocus={() => document.getElementById("first-name")}>
                 <DrawerHeader>
                     <DrawerTitle className="ext-center text-2xl font-semibold text-gray-900 dark:text-white">{context}</DrawerTitle>
@@ -136,6 +157,6 @@ export function ContactButoon({ title, context }: ContactButtonSubmit) {
                     </DrawerFooter>
                 </form>
             </DrawerContent>
-        </Drawer >
+        </>
     );
 }

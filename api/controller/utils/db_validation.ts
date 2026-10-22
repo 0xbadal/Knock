@@ -14,10 +14,10 @@ export async function checkPasswordHashInDatabase(email: string, password: strin
     return true;
 }
 
-export async function checkNumberInDatabase(userid: string, num: string) {
-    const host = await prisma.user.findMany({
-        where: { id: userid, number: num },
+export async function checkNumberInDatabase(num: string) {
+    const host = await prisma.user.findUnique({
+        where: { number: num },
         select: { number: true },
     });
-    return host.length > 0;
+    return host !== null;
 }

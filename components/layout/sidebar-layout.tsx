@@ -51,9 +51,9 @@ const data2 = {
 } 
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0])
-  const { data: user } = useUser()
-  const { setOpen } = useSidebar()
+  const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
+  const { data: user } = useUser();
+  const { setOpen } = useSidebar();
 
   // The account (and its chat list) is fetched once by UserProvider in the
   // app shell no per-component `/userdata` requests from here. Derived

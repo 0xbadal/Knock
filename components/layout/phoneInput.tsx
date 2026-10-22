@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -41,37 +41,7 @@ import {
 import { useUserLink } from "@/app/api/handlers/data-handlers";
 import { useNumberExist } from "@/app/api/handlers/data-handlers";
 import { PhoneInputButtonProps } from "../types/interfaces";
-
-interface CopyButtonProps {
-  param: string;
-  link: string;
-}
-
-export function CopyButton({ param, link }: CopyButtonProps) {
-  const [copy, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      if (!link) {
-        setCopyFailed(true);
-        setTimeout(() => setCopyFailed(false), 2000);
-        return;
-      }
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      setCopyFailed(true);
-      setTimeout(() => setCopyFailed(false), 2000);
-      console.error('Failed to copy link:', err);
-    }
-  }
-
-  return (
-    <div onClick={handleCopy}> {copy ? "Copied!" : copyFailed ? "Copy failed" : param} </div>
-  )
-}
+import { ShareDialog } from "./shareLink";
 
 type CountryCode = ReturnType<typeof getCountries>[number];
 const countryLabels = countryLabelsEn as Record<string, string>;
@@ -111,6 +81,13 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
 
   // Prevent older asynchronous checks from overwriting newer results.
   const lookupId = useRef(0);
+  const lookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (lookupTimer.current) clearTimeout(lookupTimer.current);
+    };
+  }, []);
 
   const parsedPhone = phone ? parsePhoneNumber(phone) : undefined;
   const wrongLength = Boolean(nationalInput) && !parsedPhone?.isPossible();
@@ -119,43 +96,30 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
   const callingCode = getCountryCallingCode(country);
   const reg = register(name, {required: true, minLength: 10 });
 
-  const handlePhoneChange = async (value?: E164Number) => {
-    setPhone(value);
-    setExist(null);
-    setLink(undefined);
-    setLookupFailed(false);
-
+  const runLookup = async (value: E164Number) => {
     const currentLookup = ++lookupId.current;
-    const parsed = value ? parsePhoneNumber(value) : undefined;
-
-    if (!parsed?.isPossible()) {
-      setChecking(false);
-      return;
-    }
-
     setChecking(true);
 
     try {
-      const shouldInvite = await checkNumberExist(value);
-
+      // true = the number is already on Knock.
+      const exists = await checkNumberExist(value);
       if (currentLookup !== lookupId.current) return;
 
       // `undefined` means the lookup itself failed (network/HTTP error) —
       // not that the number is on or off Knock.
-      if (shouldInvite === undefined) {
+      if (exists === undefined) {
         setLookupFailed(true);
         setExist(null);
         return;
       }
 
-      // shouldInvite=true → number is not on Knock → show the invite link.
-      setExist(!shouldInvite);
+      setExist(exists);
 
-      if (shouldInvite) {
+      // Not on Knock → offer an invite link.
+      if (!exists) {
         const inviteLink = await handleUserLink();
 
         if (currentLookup !== lookupId.current) return;
-        console.log(inviteLink);
         setLink(inviteLink);
       }
     } catch {
@@ -169,6 +133,33 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
         setChecking(false);
       }
     }
+  };
+
+  const handlePhoneChange = (value?: E164Number) => {
+    setPhone(value);
+    setExist(null);
+    setLink(undefined);
+    setLookupFailed(false);
+    setChecking(false);
+
+    if (lookupTimer.current) {
+      clearTimeout(lookupTimer.current);
+      lookupTimer.current = null;
+    }
+
+    // Invalidate any request already in flight for a previous value.
+    ++lookupId.current;
+
+    const parsed = value ? parsePhoneNumber(value) : undefined;
+
+    // A partial number is not worth a round-trip: wait until it is complete
+    // and valid, then fire once ~400ms after the user stops typing.
+    if (!parsed?.isValid()) return;
+
+    lookupTimer.current = setTimeout(() => {
+      lookupTimer.current = null;
+      void runLookup(parsed.number as E164Number);
+    }, 400);
   };
 
   const handleCountryChange = (nextCountry: CountryCode) => {
@@ -371,14 +362,7 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
             <span>Not on Knock yet.</span>
 
             {link && (
-              <a
-                href={link}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium underline underline-offset-4 hover:opacity-80"
-              >
-                Invite
-              </a>
+              <ShareDialog title="Invite" url={link} />
             )}
           </span>
         ) : lookupFailed ? (

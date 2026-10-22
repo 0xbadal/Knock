@@ -25,7 +25,8 @@ import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Setting
 import { useState } from "react"
 import Link from "next/link"
 import { LogoutAskButton } from "@/components/layout/pop-ops"
-import { CopyButton } from "@/components/layout/buttons"
+import { ShareDialog } from "@/components/layout/shareLink"
+import { useUserLink } from "@/app/api/handlers/data-handlers"
 import { NavUserProps } from "../types/interfaces"
 
 /**
@@ -33,9 +34,18 @@ import { NavUserProps } from "../types/interfaces"
  * @dev User profile icon
  * @returns Sidebar icons
  */
-export function NavUser({ user, inviteLink }: NavUserProps) {
+export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [inviteUrl, setInviteUrl] = useState("");
+  const { handleUserLink } = useUserLink();
+
+  const openShare = async () => {
+    const link = await handleUserLink();
+    setInviteUrl(link ?? "");
+    setShareOpen(true);
+  };
 
   return (
     <>
@@ -104,9 +114,9 @@ export function NavUser({ user, inviteLink }: NavUserProps) {
                   <BadgeCheckIcon />
                   Account
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={openShare}>
                   <CreditCardIcon />
-                  <CopyButton param="Invite" link={inviteLink ?? ""} />
+                  Invite
                 </DropdownMenuItem>
                 <DropdownMenuItem render={<Link href={"/contacts"}/>}>
                   <UserRoundPlus />
@@ -124,6 +134,15 @@ export function NavUser({ user, inviteLink }: NavUserProps) {
           </DropdownMenu>
         </SidebarMenuItem>
       </SidebarMenu>
+
+      {/* Rendered outside the dropdown: closing the menu would unmount it. */}
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        showTrigger={false}
+        title="Invite"
+        url={inviteUrl}
+      />
 
       <LogoutAskButton open={logoutOpen} onOpenChange={setLogoutOpen} />
     </>

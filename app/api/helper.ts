@@ -3,6 +3,7 @@ import { FieldErrors } from "@/components/types/interfaces";
 type ErrorPayload = {
     error?: unknown;
     message?: string;
+    formErrors?: unknown;
 };
 
 // The API replies with either `{ error: "..." }` or a zod `flattenError()`
@@ -10,7 +11,12 @@ type ErrorPayload = {
 export function toErrorMessage(payload: unknown, fallback: string): string {
     if (!payload || typeof payload !== "object") return fallback;
 
-    const { error, message } = payload as ErrorPayload;
+    const { error, message, formErrors } = payload as ErrorPayload;
+    // Form-level refinement messages are more specific than the generic
+    // "Please check the required fields" string, so prefer them.
+    if (Array.isArray(formErrors) && typeof formErrors[0] === "string" && formErrors[0]) {
+        return formErrors[0];
+    }
     if (typeof error === "string" && error) return error;
     if (typeof message === "string" && message) return message;
 

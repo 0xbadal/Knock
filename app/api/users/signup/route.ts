@@ -7,5 +7,5 @@ export const runtime = "nodejs";
 // app/api/users/signup/route.ts -> POST /api/users/signup automatically.
 // POST /api/users/signup -> Express POST /api/users/signup
 export function POST(request: Request) {
-  return forward(request, "/api/users/login");
+  return forward(request, "/api/users/signup");
 }

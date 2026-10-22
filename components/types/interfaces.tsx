@@ -56,7 +56,6 @@ export interface NavUserProps {
     email: string;
     avatar: string;
   };
-  inviteLink: string | null;
 }
 
 export type Contacts = {
@@ -95,7 +94,7 @@ export type PhoneInputButtonProps = {
 
 export interface InviteLinkResult {
     token: string;
-    name: string;
+    invitedId?: string;
 }
 
 export interface joinRoomList {

@@ -7,28 +7,15 @@ import { readNextPath } from "./auth-handlers";
 export function useNumberExist() {
   const [error, setError] = useState("");
 
-  // `false`  → 200, the number is already on Knock.
-  // `true`   → 404, the number is not on Knock (caller should offer an invite).
-  // `undefined` → the lookup failed (network / 400 / 401); the caller should
-  //               treat the result as unknown, not as "exists" or "invite".
   async function checkNumberExist(num: string | undefined): Promise<boolean | undefined> {
     try {
       setError("");
       const res = await verify_userNumber(num);
-
-      if (res.ok) return false;
-      if (res.status === 404) return true;
-
-      if (res.status === 500) {
-        if (import.meta.env.DEV) {
-          console.error(`Server is not working, correctly ${res.status}`);
-        }
-      }
-
-      setError(`Something went wrong, please try again (HTTP ${res.status})`);
+      if (res.ok) return res.data?.exist; // true = exists, false = not on Knock
+      setError(`Something went wrong (HTTP ${res.status})`);
       return undefined;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
+      setError(err instanceof Error ? err.message : 'Something went wrong');
       if (import.meta.env.DEV) {
         console.error("Number lookup failed:", err);
       }
@@ -177,7 +164,7 @@ export function useUserLink() {
   async function handleUserLink() {
     try {
       const res = await get_inviteLink();
-
+      
       if (res.status === 401) {
         setError("Session expired, please log in again");
         router.replace(loginPathForCurrentPage())
