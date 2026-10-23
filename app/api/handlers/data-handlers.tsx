@@ -102,6 +102,8 @@ export function useContactInfo() {
       }
 
       setError("");
+      console.log(res)
+      return res;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
       if (import.meta.env.DEV) {
@@ -119,7 +121,7 @@ export function useUserData() {
   async function handleUserData() {
     try {
       const res = await get_userdata();
-
+      console.log(res.data)
       if (res.status === 401) {
         setError("Session expired, please log in again");
         router.replace(loginPathForCurrentPage())

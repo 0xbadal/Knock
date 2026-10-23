@@ -26,31 +26,25 @@ export type AggregateContacts = {
 
 export type ContactsMinAggregateOutputType = {
   id: string | null
-  username: string | null
   userId: string | null
+  contactId: string | null
   roomId: string | null
-  avatar: string | null
-  phone_number: string | null
   createdAt: Date | null
 }
 
 export type ContactsMaxAggregateOutputType = {
   id: string | null
-  username: string | null
   userId: string | null
+  contactId: string | null
   roomId: string | null
-  avatar: string | null
-  phone_number: string | null
   createdAt: Date | null
 }
 
 export type ContactsCountAggregateOutputType = {
   id: number
-  username: number
   userId: number
+  contactId: number
   roomId: number
-  avatar: number
-  phone_number: number
   createdAt: number
   _all: number
 }
@@ -58,31 +52,25 @@ export type ContactsCountAggregateOutputType = {
 
 export type ContactsMinAggregateInputType = {
   id?: true
-  username?: true
   userId?: true
+  contactId?: true
   roomId?: true
-  avatar?: true
-  phone_number?: true
   createdAt?: true
 }
 
 export type ContactsMaxAggregateInputType = {
   id?: true
-  username?: true
   userId?: true
+  contactId?: true
   roomId?: true
-  avatar?: true
-  phone_number?: true
   createdAt?: true
 }
 
 export type ContactsCountAggregateInputType = {
   id?: true
-  username?: true
   userId?: true
+  contactId?: true
   roomId?: true
-  avatar?: true
-  phone_number?: true
   createdAt?: true
   _all?: true
 }
@@ -161,11 +149,9 @@ export type ContactsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type ContactsGroupByOutputType = {
   id: string
-  username: string
   userId: string
+  contactId: string
   roomId: string
-  avatar: string
-  phone_number: string
   createdAt: Date
   _count: ContactsCountAggregateOutputType | null
   _min: ContactsMinAggregateOutputType | null
@@ -192,47 +178,45 @@ export type ContactsWhereInput = {
   OR?: Prisma.ContactsWhereInput[]
   NOT?: Prisma.ContactsWhereInput | Prisma.ContactsWhereInput[]
   id?: Prisma.StringFilter<"Contacts"> | string
-  username?: Prisma.StringFilter<"Contacts"> | string
   userId?: Prisma.StringFilter<"Contacts"> | string
+  contactId?: Prisma.StringFilter<"Contacts"> | string
   roomId?: Prisma.StringFilter<"Contacts"> | string
-  avatar?: Prisma.StringFilter<"Contacts"> | string
-  phone_number?: Prisma.StringFilter<"Contacts"> | string
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  contact?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
 }
 
 export type ContactsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  username?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
-  phone_number?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  contact?: Prisma.UserOrderByWithRelationInput
+  room?: Prisma.RoomOrderByWithRelationInput
 }
 
 export type ContactsWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
   roomId?: string
-  phone_number?: string
   AND?: Prisma.ContactsWhereInput | Prisma.ContactsWhereInput[]
   OR?: Prisma.ContactsWhereInput[]
   NOT?: Prisma.ContactsWhereInput | Prisma.ContactsWhereInput[]
-  username?: Prisma.StringFilter<"Contacts"> | string
-  avatar?: Prisma.StringFilter<"Contacts"> | string
+  contactId?: Prisma.StringFilter<"Contacts"> | string
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "userId" | "roomId" | "phone_number">
+  contact?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
+}, "id" | "userId" | "roomId">
 
 export type ContactsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  username?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
-  phone_number?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ContactsCountOrderByAggregateInput
   _max?: Prisma.ContactsMaxOrderByAggregateInput
@@ -244,80 +228,62 @@ export type ContactsScalarWhereWithAggregatesInput = {
   OR?: Prisma.ContactsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ContactsScalarWhereWithAggregatesInput | Prisma.ContactsScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
-  username?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
+  contactId?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
   roomId?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
-  avatar?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
-  phone_number?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Contacts"> | Date | string
 }
 
 export type ContactsCreateInput = {
   id?: string
-  username: string
-  roomId: string
-  avatar: string
-  phone_number: string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContactsInput
+  contact: Prisma.UserCreateNestedOneWithoutContactOfInput
+  room: Prisma.RoomCreateNestedOneWithoutContactsInput
 }
 
 export type ContactsUncheckedCreateInput = {
   id?: string
-  username: string
   userId: string
+  contactId: string
   roomId: string
-  avatar: string
-  phone_number: string
   createdAt?: Date | string
 }
 
 export type ContactsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContactsNestedInput
+  contact?: Prisma.UserUpdateOneRequiredWithoutContactOfNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutContactsNestedInput
 }
 
 export type ContactsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ContactsCreateManyInput = {
   id?: string
-  username: string
   userId: string
+  contactId: string
   roomId: string
-  avatar: string
-  phone_number: string
   createdAt?: Date | string
 }
 
 export type ContactsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ContactsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -333,31 +299,25 @@ export type ContactsOrderByRelationAggregateInput = {
 
 export type ContactsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  username?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
-  phone_number?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type ContactsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  username?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
-  phone_number?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type ContactsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  username?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
-  phone_number?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -368,10 +328,24 @@ export type ContactsCreateNestedManyWithoutUserInput = {
   connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
 }
 
+export type ContactsCreateNestedManyWithoutContactInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutContactInput, Prisma.ContactsUncheckedCreateWithoutContactInput> | Prisma.ContactsCreateWithoutContactInput[] | Prisma.ContactsUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutContactInput | Prisma.ContactsCreateOrConnectWithoutContactInput[]
+  createMany?: Prisma.ContactsCreateManyContactInputEnvelope
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+}
+
 export type ContactsUncheckedCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.ContactsCreateWithoutUserInput, Prisma.ContactsUncheckedCreateWithoutUserInput> | Prisma.ContactsCreateWithoutUserInput[] | Prisma.ContactsUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutUserInput | Prisma.ContactsCreateOrConnectWithoutUserInput[]
   createMany?: Prisma.ContactsCreateManyUserInputEnvelope
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+}
+
+export type ContactsUncheckedCreateNestedManyWithoutContactInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutContactInput, Prisma.ContactsUncheckedCreateWithoutContactInput> | Prisma.ContactsCreateWithoutContactInput[] | Prisma.ContactsUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutContactInput | Prisma.ContactsCreateOrConnectWithoutContactInput[]
+  createMany?: Prisma.ContactsCreateManyContactInputEnvelope
   connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
 }
 
@@ -389,6 +363,20 @@ export type ContactsUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
 }
 
+export type ContactsUpdateManyWithoutContactNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutContactInput, Prisma.ContactsUncheckedCreateWithoutContactInput> | Prisma.ContactsCreateWithoutContactInput[] | Prisma.ContactsUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutContactInput | Prisma.ContactsCreateOrConnectWithoutContactInput[]
+  upsert?: Prisma.ContactsUpsertWithWhereUniqueWithoutContactInput | Prisma.ContactsUpsertWithWhereUniqueWithoutContactInput[]
+  createMany?: Prisma.ContactsCreateManyContactInputEnvelope
+  set?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  disconnect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  delete?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  update?: Prisma.ContactsUpdateWithWhereUniqueWithoutContactInput | Prisma.ContactsUpdateWithWhereUniqueWithoutContactInput[]
+  updateMany?: Prisma.ContactsUpdateManyWithWhereWithoutContactInput | Prisma.ContactsUpdateManyWithWhereWithoutContactInput[]
+  deleteMany?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
+}
+
 export type ContactsUncheckedUpdateManyWithoutUserNestedInput = {
   create?: Prisma.XOR<Prisma.ContactsCreateWithoutUserInput, Prisma.ContactsUncheckedCreateWithoutUserInput> | Prisma.ContactsCreateWithoutUserInput[] | Prisma.ContactsUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutUserInput | Prisma.ContactsCreateOrConnectWithoutUserInput[]
@@ -403,21 +391,73 @@ export type ContactsUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
 }
 
+export type ContactsUncheckedUpdateManyWithoutContactNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutContactInput, Prisma.ContactsUncheckedCreateWithoutContactInput> | Prisma.ContactsCreateWithoutContactInput[] | Prisma.ContactsUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutContactInput | Prisma.ContactsCreateOrConnectWithoutContactInput[]
+  upsert?: Prisma.ContactsUpsertWithWhereUniqueWithoutContactInput | Prisma.ContactsUpsertWithWhereUniqueWithoutContactInput[]
+  createMany?: Prisma.ContactsCreateManyContactInputEnvelope
+  set?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  disconnect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  delete?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  update?: Prisma.ContactsUpdateWithWhereUniqueWithoutContactInput | Prisma.ContactsUpdateWithWhereUniqueWithoutContactInput[]
+  updateMany?: Prisma.ContactsUpdateManyWithWhereWithoutContactInput | Prisma.ContactsUpdateManyWithWhereWithoutContactInput[]
+  deleteMany?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
+}
+
+export type ContactsCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutRoomInput, Prisma.ContactsUncheckedCreateWithoutRoomInput> | Prisma.ContactsCreateWithoutRoomInput[] | Prisma.ContactsUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutRoomInput | Prisma.ContactsCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.ContactsCreateManyRoomInputEnvelope
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+}
+
+export type ContactsUncheckedCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutRoomInput, Prisma.ContactsUncheckedCreateWithoutRoomInput> | Prisma.ContactsCreateWithoutRoomInput[] | Prisma.ContactsUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutRoomInput | Prisma.ContactsCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.ContactsCreateManyRoomInputEnvelope
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+}
+
+export type ContactsUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutRoomInput, Prisma.ContactsUncheckedCreateWithoutRoomInput> | Prisma.ContactsCreateWithoutRoomInput[] | Prisma.ContactsUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutRoomInput | Prisma.ContactsCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.ContactsUpsertWithWhereUniqueWithoutRoomInput | Prisma.ContactsUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.ContactsCreateManyRoomInputEnvelope
+  set?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  disconnect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  delete?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  update?: Prisma.ContactsUpdateWithWhereUniqueWithoutRoomInput | Prisma.ContactsUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.ContactsUpdateManyWithWhereWithoutRoomInput | Prisma.ContactsUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
+}
+
+export type ContactsUncheckedUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactsCreateWithoutRoomInput, Prisma.ContactsUncheckedCreateWithoutRoomInput> | Prisma.ContactsCreateWithoutRoomInput[] | Prisma.ContactsUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.ContactsCreateOrConnectWithoutRoomInput | Prisma.ContactsCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.ContactsUpsertWithWhereUniqueWithoutRoomInput | Prisma.ContactsUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.ContactsCreateManyRoomInputEnvelope
+  set?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  disconnect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  delete?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  connect?: Prisma.ContactsWhereUniqueInput | Prisma.ContactsWhereUniqueInput[]
+  update?: Prisma.ContactsUpdateWithWhereUniqueWithoutRoomInput | Prisma.ContactsUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.ContactsUpdateManyWithWhereWithoutRoomInput | Prisma.ContactsUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
+}
+
 export type ContactsCreateWithoutUserInput = {
   id?: string
-  username: string
-  roomId: string
-  avatar: string
-  phone_number: string
   createdAt?: Date | string
+  contact: Prisma.UserCreateNestedOneWithoutContactOfInput
+  room: Prisma.RoomCreateNestedOneWithoutContactsInput
 }
 
 export type ContactsUncheckedCreateWithoutUserInput = {
   id?: string
-  username: string
+  contactId: string
   roomId: string
-  avatar: string
-  phone_number: string
   createdAt?: Date | string
 }
 
@@ -428,6 +468,30 @@ export type ContactsCreateOrConnectWithoutUserInput = {
 
 export type ContactsCreateManyUserInputEnvelope = {
   data: Prisma.ContactsCreateManyUserInput | Prisma.ContactsCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ContactsCreateWithoutContactInput = {
+  id?: string
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutContactsInput
+  room: Prisma.RoomCreateNestedOneWithoutContactsInput
+}
+
+export type ContactsUncheckedCreateWithoutContactInput = {
+  id?: string
+  userId: string
+  roomId: string
+  createdAt?: Date | string
+}
+
+export type ContactsCreateOrConnectWithoutContactInput = {
+  where: Prisma.ContactsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactsCreateWithoutContactInput, Prisma.ContactsUncheckedCreateWithoutContactInput>
+}
+
+export type ContactsCreateManyContactInputEnvelope = {
+  data: Prisma.ContactsCreateManyContactInput | Prisma.ContactsCreateManyContactInput[]
   skipDuplicates?: boolean
 }
 
@@ -452,47 +516,149 @@ export type ContactsScalarWhereInput = {
   OR?: Prisma.ContactsScalarWhereInput[]
   NOT?: Prisma.ContactsScalarWhereInput | Prisma.ContactsScalarWhereInput[]
   id?: Prisma.StringFilter<"Contacts"> | string
-  username?: Prisma.StringFilter<"Contacts"> | string
   userId?: Prisma.StringFilter<"Contacts"> | string
+  contactId?: Prisma.StringFilter<"Contacts"> | string
   roomId?: Prisma.StringFilter<"Contacts"> | string
-  avatar?: Prisma.StringFilter<"Contacts"> | string
-  phone_number?: Prisma.StringFilter<"Contacts"> | string
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
+}
+
+export type ContactsUpsertWithWhereUniqueWithoutContactInput = {
+  where: Prisma.ContactsWhereUniqueInput
+  update: Prisma.XOR<Prisma.ContactsUpdateWithoutContactInput, Prisma.ContactsUncheckedUpdateWithoutContactInput>
+  create: Prisma.XOR<Prisma.ContactsCreateWithoutContactInput, Prisma.ContactsUncheckedCreateWithoutContactInput>
+}
+
+export type ContactsUpdateWithWhereUniqueWithoutContactInput = {
+  where: Prisma.ContactsWhereUniqueInput
+  data: Prisma.XOR<Prisma.ContactsUpdateWithoutContactInput, Prisma.ContactsUncheckedUpdateWithoutContactInput>
+}
+
+export type ContactsUpdateManyWithWhereWithoutContactInput = {
+  where: Prisma.ContactsScalarWhereInput
+  data: Prisma.XOR<Prisma.ContactsUpdateManyMutationInput, Prisma.ContactsUncheckedUpdateManyWithoutContactInput>
+}
+
+export type ContactsCreateWithoutRoomInput = {
+  id?: string
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutContactsInput
+  contact: Prisma.UserCreateNestedOneWithoutContactOfInput
+}
+
+export type ContactsUncheckedCreateWithoutRoomInput = {
+  id?: string
+  userId: string
+  contactId: string
+  createdAt?: Date | string
+}
+
+export type ContactsCreateOrConnectWithoutRoomInput = {
+  where: Prisma.ContactsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactsCreateWithoutRoomInput, Prisma.ContactsUncheckedCreateWithoutRoomInput>
+}
+
+export type ContactsCreateManyRoomInputEnvelope = {
+  data: Prisma.ContactsCreateManyRoomInput | Prisma.ContactsCreateManyRoomInput[]
+  skipDuplicates?: boolean
+}
+
+export type ContactsUpsertWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.ContactsWhereUniqueInput
+  update: Prisma.XOR<Prisma.ContactsUpdateWithoutRoomInput, Prisma.ContactsUncheckedUpdateWithoutRoomInput>
+  create: Prisma.XOR<Prisma.ContactsCreateWithoutRoomInput, Prisma.ContactsUncheckedCreateWithoutRoomInput>
+}
+
+export type ContactsUpdateWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.ContactsWhereUniqueInput
+  data: Prisma.XOR<Prisma.ContactsUpdateWithoutRoomInput, Prisma.ContactsUncheckedUpdateWithoutRoomInput>
+}
+
+export type ContactsUpdateManyWithWhereWithoutRoomInput = {
+  where: Prisma.ContactsScalarWhereInput
+  data: Prisma.XOR<Prisma.ContactsUpdateManyMutationInput, Prisma.ContactsUncheckedUpdateManyWithoutRoomInput>
 }
 
 export type ContactsCreateManyUserInput = {
   id?: string
-  username: string
+  contactId: string
   roomId: string
-  avatar: string
-  phone_number: string
+  createdAt?: Date | string
+}
+
+export type ContactsCreateManyContactInput = {
+  id?: string
+  userId: string
+  roomId: string
   createdAt?: Date | string
 }
 
 export type ContactsUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contact?: Prisma.UserUpdateOneRequiredWithoutContactOfNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutContactsNestedInput
 }
 
 export type ContactsUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ContactsUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  avatar?: Prisma.StringFieldUpdateOperationsInput | string
-  phone_number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ContactsUpdateWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutContactsNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutContactsNestedInput
+}
+
+export type ContactsUncheckedUpdateWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ContactsUncheckedUpdateManyWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ContactsCreateManyRoomInput = {
+  id?: string
+  userId: string
+  contactId: string
+  createdAt?: Date | string
+}
+
+export type ContactsUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutContactsNestedInput
+  contact?: Prisma.UserUpdateOneRequiredWithoutContactOfNestedInput
+}
+
+export type ContactsUncheckedUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ContactsUncheckedUpdateManyWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -500,70 +666,74 @@ export type ContactsUncheckedUpdateManyWithoutUserInput = {
 
 export type ContactsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  username?: boolean
   userId?: boolean
+  contactId?: boolean
   roomId?: boolean
-  avatar?: boolean
-  phone_number?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contacts"]>
 
 export type ContactsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  username?: boolean
   userId?: boolean
+  contactId?: boolean
   roomId?: boolean
-  avatar?: boolean
-  phone_number?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contacts"]>
 
 export type ContactsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  username?: boolean
   userId?: boolean
+  contactId?: boolean
   roomId?: boolean
-  avatar?: boolean
-  phone_number?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contacts"]>
 
 export type ContactsSelectScalar = {
   id?: boolean
-  username?: boolean
   userId?: boolean
+  contactId?: boolean
   roomId?: boolean
-  avatar?: boolean
-  phone_number?: boolean
   createdAt?: boolean
 }
 
-export type ContactsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "userId" | "roomId" | "avatar" | "phone_number" | "createdAt", ExtArgs["result"]["contacts"]>
+export type ContactsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "contactId" | "roomId" | "createdAt", ExtArgs["result"]["contacts"]>
 export type ContactsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }
 export type ContactsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }
 export type ContactsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }
 
 export type $ContactsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Contacts"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    contact: Prisma.$UserPayload<ExtArgs>
+    room: Prisma.$RoomPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    username: string
     userId: string
+    contactId: string
     roomId: string
-    avatar: string
-    phone_number: string
     createdAt: Date
   }, ExtArgs["result"]["contacts"]>
   composites: {}
@@ -960,6 +1130,8 @@ readonly fields: ContactsFieldRefs;
 export interface Prisma__ContactsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  contact<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -990,11 +1162,9 @@ export interface Prisma__ContactsClient<T, Null = never, ExtArgs extends runtime
  */
 export interface ContactsFieldRefs {
   readonly id: Prisma.FieldRef<"Contacts", 'String'>
-  readonly username: Prisma.FieldRef<"Contacts", 'String'>
   readonly userId: Prisma.FieldRef<"Contacts", 'String'>
+  readonly contactId: Prisma.FieldRef<"Contacts", 'String'>
   readonly roomId: Prisma.FieldRef<"Contacts", 'String'>
-  readonly avatar: Prisma.FieldRef<"Contacts", 'String'>
-  readonly phone_number: Prisma.FieldRef<"Contacts", 'String'>
   readonly createdAt: Prisma.FieldRef<"Contacts", 'DateTime'>
 }
     

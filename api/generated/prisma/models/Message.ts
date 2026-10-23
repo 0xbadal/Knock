@@ -224,6 +224,7 @@ export type MessageWhereInput = {
   text?: Prisma.StringFilter<"Message"> | string
   seq?: Prisma.IntFilter<"Message"> | number
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -234,6 +235,7 @@ export type MessageOrderByWithRelationInput = {
   text?: Prisma.SortOrder
   seq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  room?: Prisma.RoomOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -248,6 +250,7 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   text?: Prisma.StringFilter<"Message"> | string
   seq?: Prisma.IntFilter<"Message"> | number
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "roomSeqUnique">
 
@@ -279,10 +282,10 @@ export type MessageScalarWhereWithAggregatesInput = {
 
 export type MessageCreateInput = {
   id?: string
-  roomId: string
   text: string
   seq: number
   createdAt?: Date | string
+  room: Prisma.RoomCreateNestedOneWithoutMessagesInput
   user: Prisma.UserCreateNestedOneWithoutMessagesInput
 }
 
@@ -297,10 +300,10 @@ export type MessageUncheckedCreateInput = {
 
 export type MessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  room?: Prisma.RoomUpdateOneRequiredWithoutMessagesNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMessagesNestedInput
 }
 
@@ -324,7 +327,6 @@ export type MessageCreateManyInput = {
 
 export type MessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -439,12 +441,54 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type MessageCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutRoomInput, Prisma.MessageUncheckedCreateWithoutRoomInput> | Prisma.MessageCreateWithoutRoomInput[] | Prisma.MessageUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutRoomInput | Prisma.MessageCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.MessageCreateManyRoomInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutRoomInput, Prisma.MessageUncheckedCreateWithoutRoomInput> | Prisma.MessageCreateWithoutRoomInput[] | Prisma.MessageUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutRoomInput | Prisma.MessageCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.MessageCreateManyRoomInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutRoomInput, Prisma.MessageUncheckedCreateWithoutRoomInput> | Prisma.MessageCreateWithoutRoomInput[] | Prisma.MessageUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutRoomInput | Prisma.MessageCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutRoomInput | Prisma.MessageUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.MessageCreateManyRoomInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutRoomInput | Prisma.MessageUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutRoomInput | Prisma.MessageUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutRoomInput, Prisma.MessageUncheckedCreateWithoutRoomInput> | Prisma.MessageCreateWithoutRoomInput[] | Prisma.MessageUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutRoomInput | Prisma.MessageCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutRoomInput | Prisma.MessageUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.MessageCreateManyRoomInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutRoomInput | Prisma.MessageUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutRoomInput | Prisma.MessageUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
 export type MessageCreateWithoutUserInput = {
   id?: string
-  roomId: string
   text: string
   seq: number
   createdAt?: Date | string
+  room: Prisma.RoomCreateNestedOneWithoutMessagesInput
 }
 
 export type MessageUncheckedCreateWithoutUserInput = {
@@ -493,6 +537,48 @@ export type MessageScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
 }
 
+export type MessageCreateWithoutRoomInput = {
+  id?: string
+  text: string
+  seq: number
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutMessagesInput
+}
+
+export type MessageUncheckedCreateWithoutRoomInput = {
+  id?: string
+  fromId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
+}
+
+export type MessageCreateOrConnectWithoutRoomInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutRoomInput, Prisma.MessageUncheckedCreateWithoutRoomInput>
+}
+
+export type MessageCreateManyRoomInputEnvelope = {
+  data: Prisma.MessageCreateManyRoomInput | Prisma.MessageCreateManyRoomInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutRoomInput, Prisma.MessageUncheckedUpdateWithoutRoomInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutRoomInput, Prisma.MessageUncheckedCreateWithoutRoomInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutRoomInput, Prisma.MessageUncheckedUpdateWithoutRoomInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutRoomInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutRoomInput>
+}
+
 export type MessageCreateManyUserInput = {
   id?: string
   roomId: string
@@ -503,10 +589,10 @@ export type MessageCreateManyUserInput = {
 
 export type MessageUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  room?: Prisma.RoomUpdateOneRequiredWithoutMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutUserInput = {
@@ -525,6 +611,38 @@ export type MessageUncheckedUpdateManyWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type MessageCreateManyRoomInput = {
+  id?: string
+  fromId: string
+  text: string
+  seq: number
+  createdAt?: Date | string
+}
+
+export type MessageUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fromId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MessageUncheckedUpdateManyWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fromId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -534,6 +652,7 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   text?: boolean
   seq?: boolean
   createdAt?: boolean
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
@@ -544,6 +663,7 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   text?: boolean
   seq?: boolean
   createdAt?: boolean
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
@@ -554,6 +674,7 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   text?: boolean
   seq?: boolean
   createdAt?: boolean
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
@@ -568,18 +689,22 @@ export type MessageSelectScalar = {
 
 export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "fromId" | "text" | "seq" | "createdAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type MessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Message"
   objects: {
+    room: Prisma.$RoomPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -983,6 +1108,7 @@ readonly fields: MessageFieldRefs;
  */
 export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.

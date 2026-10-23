@@ -1,4 +1,4 @@
-// This is the Prisma schema file
+// prisma database
 
 generator client {
   provider = "prisma-client"
@@ -11,64 +11,62 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(uuid())       // UUID v4
-  name      String    
-  userId    String    @unique           
-  email     String    @unique
-  password  String
-  number    String    @unique @default("")
-  createdAt DateTime  @default(now())
-  // The single room this user is currently sitting in; /api/users/join writes it
-  // and it is what the WebSocket `join` authorises against.
-  room      String?
-  messages  Message[]          
-  profile   Profile?           
-  groupMembers GroupMembers[]
-  contacts  Contacts[]
-  invite    Invite[]
+  id            String        @id @default(uuid())
+  username      String        @unique          
+  email         String        @unique
+  password      String
+  number        String        @unique @default("")
+  createdAt     DateTime      @default(now())
+  room          String?
+  messages      Message[]
+  profile       Profile?
+  groupMembers  GroupMembers[]
+  contacts      Contacts[]
+  contactOf     Contacts[]    @relation("ContactTarget")
+  invites       Invite[]
+  createdGroups GroupRoom[]
 }
 
-// message schema
 model Message {
-  id        String     @id @default(uuid())         // UUID v4
-  roomId    String                          // "dm:aaa:bbb" or "grp_xxx"
-  fromId    String                          // userId (from verified token)
+  id        String   @id @default(uuid())
+  roomId    String
+  fromId    String
   text      String
   seq       Int
-  createdAt DateTime   @default(now())              // epoch
-  user      User       @relation(fields: [fromId], references: [id])
-  @@unique([roomId, seq], name: "roomSeqUnique")    // prevents duplicate seq per room
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id])
+  user      User     @relation(fields: [fromId], references: [id])
+  @@unique([roomId, seq], name: "roomSeqUnique")
 }
 
-// rooms schema (tracks the latest seq per room)
-model Rooms {
-  id        String    @id                     // the roomId whose sequence lives here
-  lastseq   Int       @default(0)             // next seq for that room
-  createdAt DateTime  @default(now())     
+model Room {
+  id        String         @id              // "dm:aaa:bbb" or "grp_xxx"
+  lastseq   Int            @default(0)
+  createdAt DateTime       @default(now())
+  messages  Message[]
+  members   GroupMembers[]
+  group     GroupRoom?
+  contacts  Contacts[]
 }
 
-model RoomMember {
-  roomId   String
-  userId   String
-  joinedAt DateTime @default(now())
-  @@id([roomId, userId])
+model GroupRoom {
+  id        String   @id @default(uuid())
+  roomId    String   @unique
+  name      String?
+  createdBy String
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id])
+  creator   User     @relation(fields: [createdBy], references: [id])
 }
 
 model GroupMembers {
-  id       String    @id @default(uuid())
-  roomId   String                       // a room can hold many members
-  userId   String                       // a user can be in many rooms
-  JoinedAt DateTime  @default(now())
-  user     User      @relation(fields: [userId], references: [id])
+  id       String   @id @default(uuid())
+  roomId   String
+  userId   String
+  joinedAt DateTime @default(now())
+  room     Room     @relation(fields: [roomId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
   @@unique([roomId, userId])
-}
-
-// one row per group
-model GroupRooms {
-  id         String   @id @default(uuid())  // "grp_<uuid>"
-  name       String                         // optional group name
-  createdBy  String                         // userId of who created this
-  createdAt  DateTime
 }
 
 model Profile {
@@ -79,23 +77,24 @@ model Profile {
 }
 
 model Contacts {
-  id        String @id @default(uuid())
-  username  String
-  userId    String @unique           // userId of other users
-  roomId    String @unique           // shared roomId by both users
-  avatar    String                   // other user avatar image that need to show on user end
-  phone_number  String @unique           // number of another user
-  createdAt DateTime    @default(now())
-  user       User      @relation(fields: [userId], references: [id])
+  id        String   @id @default(uuid())
+  userId    String   @unique            // the owner of this contact list
+  contactId String                      // the other user (join to User at read time)
+  roomId    String   @unique            // shared DM roomId
+  contactName String?                   // the other user name only seen by current user
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  contact   User     @relation("ContactTarget", fields: [contactId], references: [id])
+  room      Room     @relation(fields: [roomId], references: [id])
 }
 
 model Invite {
-  id         String   @id @default(uuid())
-  token      String   @unique
-  inviterId  String
-  joinerId   String?
-  inviter    User     @relation(fields: [inviterId], references: [id])
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  usedAt     DateTime?
+  id        String    @id @default(uuid())
+  token     String    @unique
+  inviterId String
+  joinerId  String?
+  inviter   User      @relation(fields: [inviterId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  usedAt    DateTime?
 }

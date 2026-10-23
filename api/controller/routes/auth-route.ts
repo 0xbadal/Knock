@@ -45,12 +45,12 @@ authRouter.post('/api/users/signup', async (req: Request, res: Response) => {
     await prisma.user.create({
       data: {
         id: uuidv4(),
-        name: username,
-        userId: uuidv4(), // must be unique per row; '' collides on the 2nd signup
-        number: `pending:${crypto.randomUUID()}`, // updated later on next git request
+        username: username,
         email: email,
         password: hash,
+        number: `pending:${crypto.randomUUID()}`, // updated later on next git request
         createdAt: new Date(),
+        room: null,
       }
     });
 

@@ -21,18 +21,22 @@ dataRouter.get('/api/users/userdata', requireAuth, async (req: Request, res: Res
 
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: { profile: true, messages: true },
+        include: { contacts: true, profile: true, messages: true },
     });
 
     if (!user) return res.status(404).json({ error: 'Not found' });
 
+    const roomId = user.contacts && user.contacts.length > 0 
+    ? user.contacts[0].roomId 
+    : null;   
+
     res.status(200).json({
-        username: user.name,
-        userId: user.userId,
+        username: user.username,
+        userId: user.id,
         email: user.email,
         avatar: user.profile?.avatar ?? "",
         // The client needs this to know which room to `join` on the socket.
-        room: user.room,
+        room: roomId,
         messages: user.messages,
     });
 });
@@ -92,11 +96,11 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
     await prisma.contacts.update({
         where: { id: userId },
         data: {
+            userId: userA.id,
+            contactId: userB.id,
             roomId: roomId,
-            username: username,
-            avatar: userB.profile?.avatar ?? "",
-            userId: userB.userId,
-            phone_number: userB.number,
+            createdAt: new Date(),
+            username: username, // tempory name that userA wants to see userA name on his side, only be seen by userA
         },
     });
 
@@ -110,17 +114,16 @@ dataRouter.post('/api/users/userContactInfo', requireAuth, async (req: Request, 
 
     const user = await prisma.contacts.findUnique({
         where: { id: userId },
-        include: { user: true },
+        include: { user: true, contact: true },
     });
 
     if (!user) return res.status(404).json({ error: 'Not found' });
 
     res.status(200).json({
-        username: user.username,
-        userId: user.userId,
-        avatar: user?.avatar ?? "",
+        username: user.contact.contactName ?? user.contact.number,
+        avatar: user.user.avatar ?? "",
         room: user.roomId,
-        number: user.phone_number
+        number: user.contact.number
     });
 });
 

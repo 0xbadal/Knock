@@ -22,9 +22,9 @@ function getDirectRoomId(userIdA: string, userIdB: string) {
 async function getUserDisplayName(userId: string) {
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: { name: true },
+        select: { username: true },
     });
-    return user?.name ?? 'Unknown';
+    return user?.username ?? 'Unknown';
 }
 
 async function isUserInRoom(roomId: string, userId: string) {
@@ -46,7 +46,7 @@ async function isUserInRoom(roomId: string, userId: string) {
 
 // Atomic sequence counter, one row per room.
 async function nextSeqForRoom(roomId: string) {
-    const row = await prisma.rooms.upsert({
+    const row = await prisma.room.upsert({
         where: { id: roomId },
         create: { id: roomId, lastseq: 1 },
         update: { lastseq: { increment: 1 } },
@@ -104,9 +104,10 @@ async function createGroupRoom(creatorId: string, name = "") {
     const roomId = `grp_${uuidv4()}`;
     const now = new Date();
 
-    await prisma.groupRooms.createMany({
+    await prisma.groupRoom.createMany({
         data: {
             id: roomId, // must match what we return, not the DB default
+            roomId: roomId,
             name: name,
             createdBy: creatorId,
             createdAt: now,
@@ -127,7 +128,7 @@ async function createGroupRoom(creatorId: string, name = "") {
 
 async function addGroupMember(roomId: string, userId: string) {
     // Verify room exists and is a group
-    const exist = await prisma.groupRooms.findUnique({
+    const exist = await prisma.groupRoom.findUnique({
         where: { id: roomId },
     });
 
@@ -144,7 +145,7 @@ async function addGroupMember(roomId: string, userId: string) {
 
 async function removeGroupMember(roomId: string, userId: string) {
     // 1. Fetch the room to check the creator
-    const room = await prisma.groupRooms.findUnique({
+    const room = await prisma.groupRoom.findUnique({
         where: { id: roomId },
         select: { createdBy: true },
     });
@@ -191,4 +192,4 @@ const db = {
     getGroupMembers
 }
 
-export default db
+export default db;

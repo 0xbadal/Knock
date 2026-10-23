@@ -259,7 +259,7 @@ export type InviteCreateInput = {
   expiresAt: Date | string
   createdAt?: Date | string
   usedAt?: Date | string | null
-  inviter: Prisma.UserCreateNestedOneWithoutInviteInput
+  inviter: Prisma.UserCreateNestedOneWithoutInvitesInput
 }
 
 export type InviteUncheckedCreateInput = {
@@ -279,7 +279,7 @@ export type InviteUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  inviter?: Prisma.UserUpdateOneRequiredWithoutInviteNestedInput
+  inviter?: Prisma.UserUpdateOneRequiredWithoutInvitesNestedInput
 }
 
 export type InviteUncheckedUpdateInput = {

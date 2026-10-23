@@ -399,10 +399,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   Message: 'Message',
-  Rooms: 'Rooms',
-  RoomMember: 'RoomMember',
+  Room: 'Room',
+  GroupRoom: 'GroupRoom',
   GroupMembers: 'GroupMembers',
-  GroupRooms: 'GroupRooms',
   Profile: 'Profile',
   Contacts: 'Contacts',
   Invite: 'Invite'
@@ -421,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "message" | "rooms" | "roomMember" | "groupMembers" | "groupRooms" | "profile" | "contacts" | "invite"
+    modelProps: "user" | "message" | "room" | "groupRoom" | "groupMembers" | "profile" | "contacts" | "invite"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -573,151 +572,151 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Rooms: {
-      payload: Prisma.$RoomsPayload<ExtArgs>
-      fields: Prisma.RoomsFieldRefs
+    Room: {
+      payload: Prisma.$RoomPayload<ExtArgs>
+      fields: Prisma.RoomFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.RoomsFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload> | null
+          args: Prisma.RoomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.RoomsFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>
+          args: Prisma.RoomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>
         }
         findFirst: {
-          args: Prisma.RoomsFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload> | null
+          args: Prisma.RoomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.RoomsFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>
+          args: Prisma.RoomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>
         }
         findMany: {
-          args: Prisma.RoomsFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>[]
+          args: Prisma.RoomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>[]
         }
         create: {
-          args: Prisma.RoomsCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>
+          args: Prisma.RoomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>
         }
         createMany: {
-          args: Prisma.RoomsCreateManyArgs<ExtArgs>
+          args: Prisma.RoomCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.RoomsCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>[]
+          args: Prisma.RoomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>[]
         }
         delete: {
-          args: Prisma.RoomsDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>
+          args: Prisma.RoomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>
         }
         update: {
-          args: Prisma.RoomsUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>
+          args: Prisma.RoomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>
         }
         deleteMany: {
-          args: Prisma.RoomsDeleteManyArgs<ExtArgs>
+          args: Prisma.RoomDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.RoomsUpdateManyArgs<ExtArgs>
+          args: Prisma.RoomUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.RoomsUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>[]
+          args: Prisma.RoomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>[]
         }
         upsert: {
-          args: Prisma.RoomsUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomsPayload>
+          args: Prisma.RoomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPayload>
         }
         aggregate: {
-          args: Prisma.RoomsAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateRooms>
+          args: Prisma.RoomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRoom>
         }
         groupBy: {
-          args: Prisma.RoomsGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomsGroupByOutputType>[]
+          args: Prisma.RoomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoomGroupByOutputType>[]
         }
         count: {
-          args: Prisma.RoomsCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomsCountAggregateOutputType> | number
+          args: Prisma.RoomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoomCountAggregateOutputType> | number
         }
       }
     }
-    RoomMember: {
-      payload: Prisma.$RoomMemberPayload<ExtArgs>
-      fields: Prisma.RoomMemberFieldRefs
+    GroupRoom: {
+      payload: Prisma.$GroupRoomPayload<ExtArgs>
+      fields: Prisma.GroupRoomFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.RoomMemberFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload> | null
+          args: Prisma.GroupRoomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.RoomMemberFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>
+          args: Prisma.GroupRoomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>
         }
         findFirst: {
-          args: Prisma.RoomMemberFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload> | null
+          args: Prisma.GroupRoomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.RoomMemberFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>
+          args: Prisma.GroupRoomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>
         }
         findMany: {
-          args: Prisma.RoomMemberFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>[]
+          args: Prisma.GroupRoomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>[]
         }
         create: {
-          args: Prisma.RoomMemberCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>
+          args: Prisma.GroupRoomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>
         }
         createMany: {
-          args: Prisma.RoomMemberCreateManyArgs<ExtArgs>
+          args: Prisma.GroupRoomCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.RoomMemberCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>[]
+          args: Prisma.GroupRoomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>[]
         }
         delete: {
-          args: Prisma.RoomMemberDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>
+          args: Prisma.GroupRoomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>
         }
         update: {
-          args: Prisma.RoomMemberUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>
+          args: Prisma.GroupRoomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>
         }
         deleteMany: {
-          args: Prisma.RoomMemberDeleteManyArgs<ExtArgs>
+          args: Prisma.GroupRoomDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.RoomMemberUpdateManyArgs<ExtArgs>
+          args: Prisma.GroupRoomUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.RoomMemberUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>[]
+          args: Prisma.GroupRoomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>[]
         }
         upsert: {
-          args: Prisma.RoomMemberUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomMemberPayload>
+          args: Prisma.GroupRoomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomPayload>
         }
         aggregate: {
-          args: Prisma.RoomMemberAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateRoomMember>
+          args: Prisma.GroupRoomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGroupRoom>
         }
         groupBy: {
-          args: Prisma.RoomMemberGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomMemberGroupByOutputType>[]
+          args: Prisma.GroupRoomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GroupRoomGroupByOutputType>[]
         }
         count: {
-          args: Prisma.RoomMemberCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomMemberCountAggregateOutputType> | number
+          args: Prisma.GroupRoomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GroupRoomCountAggregateOutputType> | number
         }
       }
     }
@@ -792,80 +791,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.GroupMembersCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.GroupMembersCountAggregateOutputType> | number
-        }
-      }
-    }
-    GroupRooms: {
-      payload: Prisma.$GroupRoomsPayload<ExtArgs>
-      fields: Prisma.GroupRoomsFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.GroupRoomsFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.GroupRoomsFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>
-        }
-        findFirst: {
-          args: Prisma.GroupRoomsFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.GroupRoomsFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>
-        }
-        findMany: {
-          args: Prisma.GroupRoomsFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>[]
-        }
-        create: {
-          args: Prisma.GroupRoomsCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>
-        }
-        createMany: {
-          args: Prisma.GroupRoomsCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.GroupRoomsCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>[]
-        }
-        delete: {
-          args: Prisma.GroupRoomsDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>
-        }
-        update: {
-          args: Prisma.GroupRoomsUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>
-        }
-        deleteMany: {
-          args: Prisma.GroupRoomsDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.GroupRoomsUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.GroupRoomsUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>[]
-        }
-        upsert: {
-          args: Prisma.GroupRoomsUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupRoomsPayload>
-        }
-        aggregate: {
-          args: Prisma.GroupRoomsAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateGroupRooms>
-        }
-        groupBy: {
-          args: Prisma.GroupRoomsGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GroupRoomsGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.GroupRoomsCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GroupRoomsCountAggregateOutputType> | number
         }
       }
     }
@@ -1132,8 +1057,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const UserScalarFieldEnum = {
   id: 'id',
-  name: 'name',
-  userId: 'userId',
+  username: 'username',
   email: 'email',
   password: 'password',
   number: 'number',
@@ -1156,42 +1080,34 @@ export const MessageScalarFieldEnum = {
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
-export const RoomsScalarFieldEnum = {
+export const RoomScalarFieldEnum = {
   id: 'id',
   lastseq: 'lastseq',
   createdAt: 'createdAt'
 } as const
 
-export type RoomsScalarFieldEnum = (typeof RoomsScalarFieldEnum)[keyof typeof RoomsScalarFieldEnum]
+export type RoomScalarFieldEnum = (typeof RoomScalarFieldEnum)[keyof typeof RoomScalarFieldEnum]
 
 
-export const RoomMemberScalarFieldEnum = {
+export const GroupRoomScalarFieldEnum = {
+  id: 'id',
   roomId: 'roomId',
-  userId: 'userId',
-  joinedAt: 'joinedAt'
+  name: 'name',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt'
 } as const
 
-export type RoomMemberScalarFieldEnum = (typeof RoomMemberScalarFieldEnum)[keyof typeof RoomMemberScalarFieldEnum]
+export type GroupRoomScalarFieldEnum = (typeof GroupRoomScalarFieldEnum)[keyof typeof GroupRoomScalarFieldEnum]
 
 
 export const GroupMembersScalarFieldEnum = {
   id: 'id',
   roomId: 'roomId',
   userId: 'userId',
-  JoinedAt: 'JoinedAt'
+  joinedAt: 'joinedAt'
 } as const
 
 export type GroupMembersScalarFieldEnum = (typeof GroupMembersScalarFieldEnum)[keyof typeof GroupMembersScalarFieldEnum]
-
-
-export const GroupRoomsScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  createdBy: 'createdBy',
-  createdAt: 'createdAt'
-} as const
-
-export type GroupRoomsScalarFieldEnum = (typeof GroupRoomsScalarFieldEnum)[keyof typeof GroupRoomsScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {
@@ -1205,11 +1121,9 @@ export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeo
 
 export const ContactsScalarFieldEnum = {
   id: 'id',
-  username: 'username',
   userId: 'userId',
+  contactId: 'contactId',
   roomId: 'roomId',
-  avatar: 'avatar',
-  phone_number: 'phone_number',
   createdAt: 'createdAt'
 } as const
 
@@ -1467,10 +1381,9 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   message?: Prisma.MessageOmit
-  rooms?: Prisma.RoomsOmit
-  roomMember?: Prisma.RoomMemberOmit
+  room?: Prisma.RoomOmit
+  groupRoom?: Prisma.GroupRoomOmit
   groupMembers?: Prisma.GroupMembersOmit
-  groupRooms?: Prisma.GroupRoomsOmit
   profile?: Prisma.ProfileOmit
   contacts?: Prisma.ContactsOmit
   invite?: Prisma.InviteOmit

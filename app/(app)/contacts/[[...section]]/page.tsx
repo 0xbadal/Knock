@@ -1,8 +1,13 @@
-"use client"
-
 import { ContactButoon } from "@/components/layout/contact";
+import { Metadata } from "next";
 
-export default function page() {    
+export const metadata: Metadata = {
+  title: "Settings",
+}
+
+export default async function page(props: PageProps<"/contacts/[[...section]]">) {  
+  const { section } = await props.params
+      
     return (
         <>
             <div className="flex flex-col items-center justify-center h-screen">
@@ -13,7 +18,7 @@ export default function page() {
                 <span className="text-gray-600">
                     <pre /> How about adding them?
                 </span>
-                <ContactButoon title={"New Contacts"} context={"New Contact"} />
+                <ContactButoon title={"New Contacts"} context={"New Contact"} slug={section?.[0] ?? null} />
             </div>
         </>
     );

@@ -40,7 +40,6 @@ export function CopyButton({ param, link }: CopyButtonProps) {
     try {
       // Generate the link only when it is actually needed.
       const value = link || await handleUserLink();
-      console.log("reached", value)
       if (!value) {
         setCopyFailed(true);
         setTimeout(() => setCopyFailed(false), 2000);

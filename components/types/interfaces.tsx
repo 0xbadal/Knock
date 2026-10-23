@@ -31,13 +31,22 @@ export interface Userdata {
     confirm_password?: string;
 }
 
+export interface UserMessage {
+    id: string;
+    roomId: string;
+    fromId: string;
+    text: string;
+    seq: number;
+    createdAt: string;
+}
+
 export interface UserInfo {
     username: string,
     userId: string,
-    room: string | null,
     email: string,
     avatar: string,
-    messages: []
+    room: string | null,
+    messages: UserMessage[]
 }
 
 export type FieldErrors = Record<string, string>;
@@ -83,6 +92,7 @@ export type ContactFormValues = {
 export type ContactButtonSubmit = {
   title: string;
   context: string;
+  slug?: string | null;
 }
 
 export type PhoneInputButtonProps = {

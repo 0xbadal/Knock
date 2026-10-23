@@ -20,45 +20,18 @@ import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
 import { useUser } from "@/components/providers/user-provider"
 import { NavSecondary } from "../Nav-bar/navbar-layout"
-import * as types from "@/components/types/interfaces"
 import { sidebarIcons } from "../types/icons"
 import { NavUserWrapper } from "../Nav-bar/navWrapper"
 
-const data2 = {
- Chats: [
-    {
-      username: "Bob", // from
-      email: "Bob@example.com",
-      To: "Alice", // to
-      date: new Date,
-      active: true, // active account
-      message:[
-        "Hi team, just a reminder about our meeting tomorrow at 10 AM.\nPlease come prepared with your project updates.",
-        "good morning", "Hello Alice"
-      ]
-      },
-    {
-      username: "Alice",
-      email: "Alice@example.com",
-      To: "Bob",
-      date: new Date,
-      active: true,
-      message:[
-        "Hi team, just a reminder about our meeting tomorrow at 10 AM",
-      ]
-      },
-  ],
-} 
-
+/**
+ * 
+ * @dev Main sidebar layout of chat.
+ * @dev Handle connnection between different UI components.
+ */
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
   const { data: user } = useUser();
   const { setOpen } = useSidebar();
-
-  // The account (and its chat list) is fetched once by UserProvider in the
-  // app shell no per-component `/userdata` requests from here. Derived
-  // straight from that shared state, so there is nothing to sync.
-  const messages: types.MessageStructure[] = user?.messages ?? data2.Chats
 
   return (
     <Sidebar
@@ -102,7 +75,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       }}
                       onClick={async () => {
                         setActiveItem(item);
-                        messages.slice(0, Math.max(5, Math.floor(Math.random() * 10) + 1));
                         setOpen(true);
                       }}
                       isActive={activeItem?.title === item.title}
@@ -141,21 +113,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarContent>
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
-              {messages.map((msg) => (
+              {user?.messages.map((msg) => (
                 <Link
                   href="#"
-                  key={msg.email}
+                  key={msg.id}
                   className="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 >
                   <div className="flex w-full items-center gap-2">
-                    <span>{msg.To}</span>{" "}
+                    <span>{msg.roomId}</span>{" "}
                     <span className="ml-auto text-xs">
-                      {msg.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {new Date(msg.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                   </div>
-                  <span className="font-medium">{msg.active}</span>
+                  <span className="font-medium">{msg.fromId}</span>
                   <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces">
-                    {msg.message}
+                    {msg.text}
                   </span>
                 </Link>
               ))}
@@ -164,5 +136,5 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarContent>
       </Sidebar>
     </Sidebar>
-  )
+  );
 }

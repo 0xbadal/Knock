@@ -36,7 +36,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       if (!alive) return
       if (result) setData(result)
       setLoading(false)
-    })
+    });
 
     return () => {
       alive = false

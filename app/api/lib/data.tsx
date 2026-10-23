@@ -99,7 +99,7 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo>> {
                 },
             });
 
-            const data = response.ok ? ((await response.json()) as UserInfo) : undefined;
+            const data = response.ok ? ((await response.json()) as ContactInfo) : undefined;
             return { status: response.status, ok: response.ok, data };
         } catch (error) {
             throw new Error(`Something went wrong! status: ${error}`);

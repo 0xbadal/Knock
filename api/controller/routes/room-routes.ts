@@ -41,7 +41,7 @@ roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Respons
 
         const user = await tx.user.findUnique({
             where: { id: userId },
-            select: { name: true, id: true },
+            select: { username: true, id: true },
         });
         if (!user) return null;
 
@@ -64,6 +64,7 @@ roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Respons
         if (!inviter) return null;
         return {token: inviter.token, inviterId: inviter.inviterId};
     });
+    console.log(outcome?.token)
     if (!outcome) return res.status(410).json({ error: 'Invalid link' });
 
     res.status(200).json({
@@ -114,12 +115,12 @@ roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
                 data: [{ roomId, userId: joinerId }], skipDuplicates: true,
             });
         }
-        await tx.roomMember.createMany({
+        await tx.groupMembers.createMany({
             data: [{ roomId, userId: joinerId }], skipDuplicates: true,
         });
 
         // 5. optional eager seq row
-        await tx.rooms.upsert({ where: { id: roomId }, create: { id: roomId }, update: {} });
+        // await tx.groupRoom.upsert({ where: { id: roomId }, create: { id: roomId }, update: {} });
         return { roomId };
     });
 

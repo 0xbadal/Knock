@@ -8,23 +8,34 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/components/ui/drawer"
-import { useHandleContact } from "@/app/api/handlers/data-handlers";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { useForm } from "react-hook-form";
-import { ContactButtonSubmit, ContactFormValues } from "../types/interfaces";
-import { useState } from "react";
 import { Button } from "@/components/ui/button"
 import {
     Field,
     FieldLabel,
     FieldGroup
 } from "@/components/ui/field"
+import {
+    Avatar,
+    AvatarFallback,
+    AvatarImage,
+} from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
-import "react-phone-number-input/style.css";
-import { UserPlus2 } from "lucide-react";
-import { PhoneInputButton } from "./phoneInput";
 import { useIsMobile } from "@/hooks/use-mobile";
+import "react-phone-number-input/style.css";
+import { Search, UserPlus2 } from "lucide-react";
+import { useState } from "react";
+import { ContactButtonSubmit, ContactFormValues } from "../types/interfaces";
+import { useHandleContact } from "@/app/api/handlers/data-handlers";
+import { PhoneInputButton } from "./phoneInput";
+import { useUserContactInfo } from "../providers/contact-provider";
 
-export function ContactButoon({ title, context }: ContactButtonSubmit) {
+export function ContactButoon({ title, context, slug }: ContactButtonSubmit) {
     const [open, setOpen] = useState(false);
     const isMobile = useIsMobile();
 
@@ -43,9 +54,51 @@ export function ContactButoon({ title, context }: ContactButtonSubmit) {
     );
 }
 
+type ShowAddedContactsProps = {
+    connected: boolean;
+}
 
-export function ShowContact() {
-    
+export function ShowAddedContacts({connected}: ShowAddedContactsProps) {
+    const { userContactInfo, connection, refresh } = useUserContactInfo();
+    const isMobile = useIsMobile();
+
+    if (isMobile) {
+        return (
+            <>
+                {connection
+                    ? <div className="text-2xl font-black text-black">Connected</div>
+                    : <div className="text-2xl font-black text-black">Connecting...</div>
+                }
+                <div className="m-4 p-4">
+                    <Search />
+                    <input placeholder="Search Contacts" />
+                </div>
+                <div className="m-4">
+                    <button className="m-4 text-left">Invite Friends</button>
+                    <button className="m-4 text-left">Recent Calls</button>
+                </div>
+                <div className="m-4">
+                    <label className="text-blue-500 font-bold">Sorted by last seen time</label>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger render={
+                            <Avatar>
+                                <AvatarImage src={userContactInfo?.avatar} alt="shadcn" />
+                                <AvatarFallback>N</AvatarFallback>
+                            </Avatar>
+                        } />
+                        <DropdownMenuContent className="w-32 text-black font-bold">
+                            {userContactInfo?.username}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </>
+        );
+    }
+
+    return (
+        <>
+        </>
+    );
 }
 
 function AddContactComponent({ title, context }: ContactButtonSubmit) {

@@ -28,21 +28,21 @@ export type GroupMembersMinAggregateOutputType = {
   id: string | null
   roomId: string | null
   userId: string | null
-  JoinedAt: Date | null
+  joinedAt: Date | null
 }
 
 export type GroupMembersMaxAggregateOutputType = {
   id: string | null
   roomId: string | null
   userId: string | null
-  JoinedAt: Date | null
+  joinedAt: Date | null
 }
 
 export type GroupMembersCountAggregateOutputType = {
   id: number
   roomId: number
   userId: number
-  JoinedAt: number
+  joinedAt: number
   _all: number
 }
 
@@ -51,21 +51,21 @@ export type GroupMembersMinAggregateInputType = {
   id?: true
   roomId?: true
   userId?: true
-  JoinedAt?: true
+  joinedAt?: true
 }
 
 export type GroupMembersMaxAggregateInputType = {
   id?: true
   roomId?: true
   userId?: true
-  JoinedAt?: true
+  joinedAt?: true
 }
 
 export type GroupMembersCountAggregateInputType = {
   id?: true
   roomId?: true
   userId?: true
-  JoinedAt?: true
+  joinedAt?: true
   _all?: true
 }
 
@@ -145,7 +145,7 @@ export type GroupMembersGroupByOutputType = {
   id: string
   roomId: string
   userId: string
-  JoinedAt: Date
+  joinedAt: Date
   _count: GroupMembersCountAggregateOutputType | null
   _min: GroupMembersMinAggregateOutputType | null
   _max: GroupMembersMaxAggregateOutputType | null
@@ -173,7 +173,8 @@ export type GroupMembersWhereInput = {
   id?: Prisma.StringFilter<"GroupMembers"> | string
   roomId?: Prisma.StringFilter<"GroupMembers"> | string
   userId?: Prisma.StringFilter<"GroupMembers"> | string
-  JoinedAt?: Prisma.DateTimeFilter<"GroupMembers"> | Date | string
+  joinedAt?: Prisma.DateTimeFilter<"GroupMembers"> | Date | string
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -181,7 +182,8 @@ export type GroupMembersOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  JoinedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrder
+  room?: Prisma.RoomOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -193,7 +195,8 @@ export type GroupMembersWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.GroupMembersWhereInput | Prisma.GroupMembersWhereInput[]
   roomId?: Prisma.StringFilter<"GroupMembers"> | string
   userId?: Prisma.StringFilter<"GroupMembers"> | string
-  JoinedAt?: Prisma.DateTimeFilter<"GroupMembers"> | Date | string
+  joinedAt?: Prisma.DateTimeFilter<"GroupMembers"> | Date | string
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "roomId_userId">
 
@@ -201,7 +204,7 @@ export type GroupMembersOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  JoinedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrder
   _count?: Prisma.GroupMembersCountOrderByAggregateInput
   _max?: Prisma.GroupMembersMaxOrderByAggregateInput
   _min?: Prisma.GroupMembersMinOrderByAggregateInput
@@ -214,13 +217,13 @@ export type GroupMembersScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"GroupMembers"> | string
   roomId?: Prisma.StringWithAggregatesFilter<"GroupMembers"> | string
   userId?: Prisma.StringWithAggregatesFilter<"GroupMembers"> | string
-  JoinedAt?: Prisma.DateTimeWithAggregatesFilter<"GroupMembers"> | Date | string
+  joinedAt?: Prisma.DateTimeWithAggregatesFilter<"GroupMembers"> | Date | string
 }
 
 export type GroupMembersCreateInput = {
   id?: string
-  roomId: string
-  JoinedAt?: Date | string
+  joinedAt?: Date | string
+  room: Prisma.RoomCreateNestedOneWithoutMembersInput
   user: Prisma.UserCreateNestedOneWithoutGroupMembersInput
 }
 
@@ -228,13 +231,13 @@ export type GroupMembersUncheckedCreateInput = {
   id?: string
   roomId: string
   userId: string
-  JoinedAt?: Date | string
+  joinedAt?: Date | string
 }
 
 export type GroupMembersUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  room?: Prisma.RoomUpdateOneRequiredWithoutMembersNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutGroupMembersNestedInput
 }
 
@@ -242,27 +245,26 @@ export type GroupMembersUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GroupMembersCreateManyInput = {
   id?: string
   roomId: string
   userId: string
-  JoinedAt?: Date | string
+  joinedAt?: Date | string
 }
 
 export type GroupMembersUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GroupMembersUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GroupMembersListRelationFilter = {
@@ -284,21 +286,21 @@ export type GroupMembersCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  JoinedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrder
 }
 
 export type GroupMembersMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  JoinedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrder
 }
 
 export type GroupMembersMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  JoinedAt?: Prisma.SortOrder
+  joinedAt?: Prisma.SortOrder
 }
 
 export type GroupMembersCreateNestedManyWithoutUserInput = {
@@ -343,16 +345,58 @@ export type GroupMembersUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.GroupMembersScalarWhereInput | Prisma.GroupMembersScalarWhereInput[]
 }
 
+export type GroupMembersCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.GroupMembersCreateWithoutRoomInput, Prisma.GroupMembersUncheckedCreateWithoutRoomInput> | Prisma.GroupMembersCreateWithoutRoomInput[] | Prisma.GroupMembersUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.GroupMembersCreateOrConnectWithoutRoomInput | Prisma.GroupMembersCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.GroupMembersCreateManyRoomInputEnvelope
+  connect?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+}
+
+export type GroupMembersUncheckedCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.GroupMembersCreateWithoutRoomInput, Prisma.GroupMembersUncheckedCreateWithoutRoomInput> | Prisma.GroupMembersCreateWithoutRoomInput[] | Prisma.GroupMembersUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.GroupMembersCreateOrConnectWithoutRoomInput | Prisma.GroupMembersCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.GroupMembersCreateManyRoomInputEnvelope
+  connect?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+}
+
+export type GroupMembersUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.GroupMembersCreateWithoutRoomInput, Prisma.GroupMembersUncheckedCreateWithoutRoomInput> | Prisma.GroupMembersCreateWithoutRoomInput[] | Prisma.GroupMembersUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.GroupMembersCreateOrConnectWithoutRoomInput | Prisma.GroupMembersCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.GroupMembersUpsertWithWhereUniqueWithoutRoomInput | Prisma.GroupMembersUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.GroupMembersCreateManyRoomInputEnvelope
+  set?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  disconnect?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  delete?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  connect?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  update?: Prisma.GroupMembersUpdateWithWhereUniqueWithoutRoomInput | Prisma.GroupMembersUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.GroupMembersUpdateManyWithWhereWithoutRoomInput | Prisma.GroupMembersUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.GroupMembersScalarWhereInput | Prisma.GroupMembersScalarWhereInput[]
+}
+
+export type GroupMembersUncheckedUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.GroupMembersCreateWithoutRoomInput, Prisma.GroupMembersUncheckedCreateWithoutRoomInput> | Prisma.GroupMembersCreateWithoutRoomInput[] | Prisma.GroupMembersUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.GroupMembersCreateOrConnectWithoutRoomInput | Prisma.GroupMembersCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.GroupMembersUpsertWithWhereUniqueWithoutRoomInput | Prisma.GroupMembersUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.GroupMembersCreateManyRoomInputEnvelope
+  set?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  disconnect?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  delete?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  connect?: Prisma.GroupMembersWhereUniqueInput | Prisma.GroupMembersWhereUniqueInput[]
+  update?: Prisma.GroupMembersUpdateWithWhereUniqueWithoutRoomInput | Prisma.GroupMembersUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.GroupMembersUpdateManyWithWhereWithoutRoomInput | Prisma.GroupMembersUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.GroupMembersScalarWhereInput | Prisma.GroupMembersScalarWhereInput[]
+}
+
 export type GroupMembersCreateWithoutUserInput = {
   id?: string
-  roomId: string
-  JoinedAt?: Date | string
+  joinedAt?: Date | string
+  room: Prisma.RoomCreateNestedOneWithoutMembersInput
 }
 
 export type GroupMembersUncheckedCreateWithoutUserInput = {
   id?: string
   roomId: string
-  JoinedAt?: Date | string
+  joinedAt?: Date | string
 }
 
 export type GroupMembersCreateOrConnectWithoutUserInput = {
@@ -388,31 +432,93 @@ export type GroupMembersScalarWhereInput = {
   id?: Prisma.StringFilter<"GroupMembers"> | string
   roomId?: Prisma.StringFilter<"GroupMembers"> | string
   userId?: Prisma.StringFilter<"GroupMembers"> | string
-  JoinedAt?: Prisma.DateTimeFilter<"GroupMembers"> | Date | string
+  joinedAt?: Prisma.DateTimeFilter<"GroupMembers"> | Date | string
+}
+
+export type GroupMembersCreateWithoutRoomInput = {
+  id?: string
+  joinedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutGroupMembersInput
+}
+
+export type GroupMembersUncheckedCreateWithoutRoomInput = {
+  id?: string
+  userId: string
+  joinedAt?: Date | string
+}
+
+export type GroupMembersCreateOrConnectWithoutRoomInput = {
+  where: Prisma.GroupMembersWhereUniqueInput
+  create: Prisma.XOR<Prisma.GroupMembersCreateWithoutRoomInput, Prisma.GroupMembersUncheckedCreateWithoutRoomInput>
+}
+
+export type GroupMembersCreateManyRoomInputEnvelope = {
+  data: Prisma.GroupMembersCreateManyRoomInput | Prisma.GroupMembersCreateManyRoomInput[]
+  skipDuplicates?: boolean
+}
+
+export type GroupMembersUpsertWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.GroupMembersWhereUniqueInput
+  update: Prisma.XOR<Prisma.GroupMembersUpdateWithoutRoomInput, Prisma.GroupMembersUncheckedUpdateWithoutRoomInput>
+  create: Prisma.XOR<Prisma.GroupMembersCreateWithoutRoomInput, Prisma.GroupMembersUncheckedCreateWithoutRoomInput>
+}
+
+export type GroupMembersUpdateWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.GroupMembersWhereUniqueInput
+  data: Prisma.XOR<Prisma.GroupMembersUpdateWithoutRoomInput, Prisma.GroupMembersUncheckedUpdateWithoutRoomInput>
+}
+
+export type GroupMembersUpdateManyWithWhereWithoutRoomInput = {
+  where: Prisma.GroupMembersScalarWhereInput
+  data: Prisma.XOR<Prisma.GroupMembersUpdateManyMutationInput, Prisma.GroupMembersUncheckedUpdateManyWithoutRoomInput>
 }
 
 export type GroupMembersCreateManyUserInput = {
   id?: string
   roomId: string
-  JoinedAt?: Date | string
+  joinedAt?: Date | string
 }
 
 export type GroupMembersUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  room?: Prisma.RoomUpdateOneRequiredWithoutMembersNestedInput
 }
 
 export type GroupMembersUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GroupMembersUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
-  JoinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type GroupMembersCreateManyRoomInput = {
+  id?: string
+  userId: string
+  joinedAt?: Date | string
+}
+
+export type GroupMembersUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutGroupMembersNestedInput
+}
+
+export type GroupMembersUncheckedUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type GroupMembersUncheckedUpdateManyWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -421,7 +527,8 @@ export type GroupMembersSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   roomId?: boolean
   userId?: boolean
-  JoinedAt?: boolean
+  joinedAt?: boolean
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["groupMembers"]>
 
@@ -429,7 +536,8 @@ export type GroupMembersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   roomId?: boolean
   userId?: boolean
-  JoinedAt?: boolean
+  joinedAt?: boolean
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["groupMembers"]>
 
@@ -437,7 +545,8 @@ export type GroupMembersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   roomId?: boolean
   userId?: boolean
-  JoinedAt?: boolean
+  joinedAt?: boolean
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["groupMembers"]>
 
@@ -445,30 +554,34 @@ export type GroupMembersSelectScalar = {
   id?: boolean
   roomId?: boolean
   userId?: boolean
-  JoinedAt?: boolean
+  joinedAt?: boolean
 }
 
-export type GroupMembersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "userId" | "JoinedAt", ExtArgs["result"]["groupMembers"]>
+export type GroupMembersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "userId" | "joinedAt", ExtArgs["result"]["groupMembers"]>
 export type GroupMembersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type GroupMembersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type GroupMembersIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $GroupMembersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GroupMembers"
   objects: {
+    room: Prisma.$RoomPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     roomId: string
     userId: string
-    JoinedAt: Date
+    joinedAt: Date
   }, ExtArgs["result"]["groupMembers"]>
   composites: {}
 }
@@ -863,6 +976,7 @@ readonly fields: GroupMembersFieldRefs;
  */
 export interface Prisma__GroupMembersClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -896,7 +1010,7 @@ export interface GroupMembersFieldRefs {
   readonly id: Prisma.FieldRef<"GroupMembers", 'String'>
   readonly roomId: Prisma.FieldRef<"GroupMembers", 'String'>
   readonly userId: Prisma.FieldRef<"GroupMembers", 'String'>
-  readonly JoinedAt: Prisma.FieldRef<"GroupMembers", 'DateTime'>
+  readonly joinedAt: Prisma.FieldRef<"GroupMembers", 'DateTime'>
 }
     
 

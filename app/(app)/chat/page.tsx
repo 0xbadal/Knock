@@ -8,9 +8,10 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { NavActions } from "@/components/Nav-bar/navActions"
-import { MessageDemo } from "@/components/layout/message-layout"
+import { MessageLayout } from "@/components/layout/message-layout"
 
-export default function Page() {
+export default function Chat() {
+
   return (
     <>
       <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
@@ -38,8 +39,8 @@ export default function Page() {
             className="aspect-video h-12 w-full rounded-lg bg-muted/50"
           />
         ))}
+      <MessageLayout />
       </div>
-      <MessageDemo />
     </>
-  )
+  );
 }
