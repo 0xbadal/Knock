@@ -8,7 +8,6 @@ import {
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { ChatInput } from "./input-layout"
 import { MessageContext } from "@/components/types/interfaces"
 import RoomConnection from "@/app/api/lib/room-connections"
@@ -18,7 +17,7 @@ import logo1 from "@/public/background1.jpg"
 
 export function MessageLayout() {
     const { data } = useUser()
-    const { messages, connection, sendMessage } = RoomConnection({ data });
+    const { messages, sendMessage } = RoomConnection({ data });
     const mine = (msg: MessageContext) => msg.from === data?.userId
 
     const handleVoice = () => {
@@ -33,56 +32,65 @@ export function MessageLayout() {
     if (!data?.room) {
 
         return (
-            <>
-                <ScrollArea className="h-[200px] w-[350px] rounded-md border p-4">
-                    <Image
-                        src={logo1}
-                        alt="chat_background"
-                    />
-                </ScrollArea>
-                <label>
-                    There is no contact, you may want to add
-                </label>
-            </>
+            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+                <Image
+                    src={logo1}
+                    alt="chat_background"
+                    fill
+                    className="object-cover z-0"
+                    priority
+                />
+                <div className="relative z-10 flex flex-1 items-center justify-center p-4">
+                    <h1 className="text-white text-4xl font-bold text-center">
+                        There is no contact, you may want to add
+                    </h1>
+                </div>
+                <div className="relative z-10 shrink-0 p-2">
+                    <ChatInput onSend={sendMessage} onFileSelect={handleFiles} onVoiceStart={handleVoice} />
+                </div>
+            </div>
         );
     }
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col">
-            <div>Hello</div>
-            <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-                <MessageScroller>
-                    <MessageScrollerViewport>
-                        <MessageScrollerContent>
-                            {messages.map((msg) => (
-                                <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor>
-                                    <Message align={mine(msg) ? "end" : "start"}>
-                                        <MessageAvatar>
-                                            <Avatar>
-                                                <AvatarFallback>
-                                                    {mine(msg)
-                                                        ? (data?.username ?? "ME").slice(0, 2).toUpperCase()
-                                                        : msg.from.slice(0, 2).toUpperCase()}
-                                                </AvatarFallback>
-                                            </Avatar>
-                                        </MessageAvatar>
-                                        <MessageContent>
-                                            <Bubble>
-                                                <BubbleContent>
-                                                    {msg.text}
-                                                </BubbleContent>
-                                            </Bubble>
-                                        </MessageContent>
-                                    </Message>
-                                </MessageScrollerItem>
-                            ))}
-                        </MessageScrollerContent>
-                    </MessageScrollerViewport>
-                    <MessageScrollerButton />
-                </MessageScroller>
-            </MessageScrollerProvider>
+        <div className="flex min-h-0 w-full flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col">
+                <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+                    <MessageScroller>
+                        <MessageScrollerViewport>
+                            <MessageScrollerContent>
+                                {messages.map((msg) => (
+                                    <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor>
+                                        <Message align={mine(msg) ? "end" : "start"}>
+                                            <MessageAvatar>
+                                                <Avatar>
+                                                    <AvatarFallback>
+                                                        {mine(msg)
+                                                            ? (data?.username ?? "ME").slice(0, 2).toUpperCase()
+                                                            : msg.from.slice(0, 2).toUpperCase()}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                            </MessageAvatar>
+                                            <MessageContent>
+                                                <Bubble>
+                                                    <BubbleContent>
+                                                        {msg.text}
+                                                    </BubbleContent>
+                                                </Bubble>
+                                            </MessageContent>
+                                        </Message>
+                                    </MessageScrollerItem>
+                                ))}
+                            </MessageScrollerContent>
+                        </MessageScrollerViewport>
+                        <MessageScrollerButton />
+                    </MessageScroller>
+                </MessageScrollerProvider>
+            </div>
 
-            <ChatInput onSend={sendMessage} onFileSelect={handleFiles} onVoiceStart={handleVoice} />
+            <div className="shrink-0 p-2">
+                <ChatInput onSend={sendMessage} onFileSelect={handleFiles} onVoiceStart={handleVoice} />
+            </div>
         </div>
     );
 }

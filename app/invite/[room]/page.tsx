@@ -16,8 +16,8 @@ import {
 import { useJoinRoom } from "@/app/api/handlers/auth-handlers"
 
 export default function InvitePage() {
-    const params = useParams<{ token: string }>()
-    const token = typeof params?.token === "string" ? params.token : ""
+    const params = useParams<{ room: string }>()
+    const token = typeof params?.room === "string" ? params.room : ""
     const { error, handleJoinRoom } = useJoinRoom()
     const [status, setStatus] = React.useState<"joining" | "joined" | "failed">("joining")
     const startedRef = React.useRef(false)
@@ -52,7 +52,7 @@ export default function InvitePage() {
 
                 {status === "joined" && (
                     <CardContent className="text-muted-foreground">
-                        Room <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">{room}</code>
+                        Invite <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">{token.slice(0, 8)}…</code>
                     </CardContent>
                 )}
 

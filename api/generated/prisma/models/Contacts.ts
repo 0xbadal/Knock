@@ -29,6 +29,7 @@ export type ContactsMinAggregateOutputType = {
   userId: string | null
   contactId: string | null
   roomId: string | null
+  contactName: string | null
   createdAt: Date | null
 }
 
@@ -37,6 +38,7 @@ export type ContactsMaxAggregateOutputType = {
   userId: string | null
   contactId: string | null
   roomId: string | null
+  contactName: string | null
   createdAt: Date | null
 }
 
@@ -45,6 +47,7 @@ export type ContactsCountAggregateOutputType = {
   userId: number
   contactId: number
   roomId: number
+  contactName: number
   createdAt: number
   _all: number
 }
@@ -55,6 +58,7 @@ export type ContactsMinAggregateInputType = {
   userId?: true
   contactId?: true
   roomId?: true
+  contactName?: true
   createdAt?: true
 }
 
@@ -63,6 +67,7 @@ export type ContactsMaxAggregateInputType = {
   userId?: true
   contactId?: true
   roomId?: true
+  contactName?: true
   createdAt?: true
 }
 
@@ -71,6 +76,7 @@ export type ContactsCountAggregateInputType = {
   userId?: true
   contactId?: true
   roomId?: true
+  contactName?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +158,7 @@ export type ContactsGroupByOutputType = {
   userId: string
   contactId: string
   roomId: string
+  contactName: string | null
   createdAt: Date
   _count: ContactsCountAggregateOutputType | null
   _min: ContactsMinAggregateOutputType | null
@@ -181,6 +188,7 @@ export type ContactsWhereInput = {
   userId?: Prisma.StringFilter<"Contacts"> | string
   contactId?: Prisma.StringFilter<"Contacts"> | string
   roomId?: Prisma.StringFilter<"Contacts"> | string
+  contactName?: Prisma.StringNullableFilter<"Contacts"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   contact?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -192,6 +200,7 @@ export type ContactsOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   contact?: Prisma.UserOrderByWithRelationInput
@@ -206,6 +215,7 @@ export type ContactsWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ContactsWhereInput[]
   NOT?: Prisma.ContactsWhereInput | Prisma.ContactsWhereInput[]
   contactId?: Prisma.StringFilter<"Contacts"> | string
+  contactName?: Prisma.StringNullableFilter<"Contacts"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   contact?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -217,6 +227,7 @@ export type ContactsOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ContactsCountOrderByAggregateInput
   _max?: Prisma.ContactsMaxOrderByAggregateInput
@@ -231,11 +242,13 @@ export type ContactsScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
   contactId?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
   roomId?: Prisma.StringWithAggregatesFilter<"Contacts"> | string
+  contactName?: Prisma.StringNullableWithAggregatesFilter<"Contacts"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Contacts"> | Date | string
 }
 
 export type ContactsCreateInput = {
   id?: string
+  contactName?: string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContactsInput
   contact: Prisma.UserCreateNestedOneWithoutContactOfInput
@@ -247,11 +260,13 @@ export type ContactsUncheckedCreateInput = {
   userId: string
   contactId: string
   roomId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
 export type ContactsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContactsNestedInput
   contact?: Prisma.UserUpdateOneRequiredWithoutContactOfNestedInput
@@ -263,6 +278,7 @@ export type ContactsUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -271,11 +287,13 @@ export type ContactsCreateManyInput = {
   userId: string
   contactId: string
   roomId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
 export type ContactsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -284,6 +302,7 @@ export type ContactsUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -302,6 +321,7 @@ export type ContactsCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -310,6 +330,7 @@ export type ContactsMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -318,6 +339,7 @@ export type ContactsMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -449,6 +471,7 @@ export type ContactsUncheckedUpdateManyWithoutRoomNestedInput = {
 
 export type ContactsCreateWithoutUserInput = {
   id?: string
+  contactName?: string | null
   createdAt?: Date | string
   contact: Prisma.UserCreateNestedOneWithoutContactOfInput
   room: Prisma.RoomCreateNestedOneWithoutContactsInput
@@ -458,6 +481,7 @@ export type ContactsUncheckedCreateWithoutUserInput = {
   id?: string
   contactId: string
   roomId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
@@ -473,6 +497,7 @@ export type ContactsCreateManyUserInputEnvelope = {
 
 export type ContactsCreateWithoutContactInput = {
   id?: string
+  contactName?: string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContactsInput
   room: Prisma.RoomCreateNestedOneWithoutContactsInput
@@ -482,6 +507,7 @@ export type ContactsUncheckedCreateWithoutContactInput = {
   id?: string
   userId: string
   roomId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
@@ -519,6 +545,7 @@ export type ContactsScalarWhereInput = {
   userId?: Prisma.StringFilter<"Contacts"> | string
   contactId?: Prisma.StringFilter<"Contacts"> | string
   roomId?: Prisma.StringFilter<"Contacts"> | string
+  contactName?: Prisma.StringNullableFilter<"Contacts"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
 }
 
@@ -540,6 +567,7 @@ export type ContactsUpdateManyWithWhereWithoutContactInput = {
 
 export type ContactsCreateWithoutRoomInput = {
   id?: string
+  contactName?: string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContactsInput
   contact: Prisma.UserCreateNestedOneWithoutContactOfInput
@@ -549,6 +577,7 @@ export type ContactsUncheckedCreateWithoutRoomInput = {
   id?: string
   userId: string
   contactId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
@@ -582,6 +611,7 @@ export type ContactsCreateManyUserInput = {
   id?: string
   contactId: string
   roomId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
@@ -589,11 +619,13 @@ export type ContactsCreateManyContactInput = {
   id?: string
   userId: string
   roomId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
 export type ContactsUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contact?: Prisma.UserUpdateOneRequiredWithoutContactOfNestedInput
   room?: Prisma.RoomUpdateOneRequiredWithoutContactsNestedInput
@@ -603,6 +635,7 @@ export type ContactsUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -610,11 +643,13 @@ export type ContactsUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ContactsUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContactsNestedInput
   room?: Prisma.RoomUpdateOneRequiredWithoutContactsNestedInput
@@ -624,6 +659,7 @@ export type ContactsUncheckedUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -631,6 +667,7 @@ export type ContactsUncheckedUpdateManyWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -638,11 +675,13 @@ export type ContactsCreateManyRoomInput = {
   id?: string
   userId: string
   contactId: string
+  contactName?: string | null
   createdAt?: Date | string
 }
 
 export type ContactsUpdateWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContactsNestedInput
   contact?: Prisma.UserUpdateOneRequiredWithoutContactOfNestedInput
@@ -652,6 +691,7 @@ export type ContactsUncheckedUpdateWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -659,6 +699,7 @@ export type ContactsUncheckedUpdateManyWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -669,6 +710,7 @@ export type ContactsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   userId?: boolean
   contactId?: boolean
   roomId?: boolean
+  contactName?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -680,6 +722,7 @@ export type ContactsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   userId?: boolean
   contactId?: boolean
   roomId?: boolean
+  contactName?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -691,6 +734,7 @@ export type ContactsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   userId?: boolean
   contactId?: boolean
   roomId?: boolean
+  contactName?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -702,10 +746,11 @@ export type ContactsSelectScalar = {
   userId?: boolean
   contactId?: boolean
   roomId?: boolean
+  contactName?: boolean
   createdAt?: boolean
 }
 
-export type ContactsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "contactId" | "roomId" | "createdAt", ExtArgs["result"]["contacts"]>
+export type ContactsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "contactId" | "roomId" | "contactName" | "createdAt", ExtArgs["result"]["contacts"]>
 export type ContactsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -734,6 +779,7 @@ export type $ContactsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     userId: string
     contactId: string
     roomId: string
+    contactName: string | null
     createdAt: Date
   }, ExtArgs["result"]["contacts"]>
   composites: {}
@@ -1165,6 +1211,7 @@ export interface ContactsFieldRefs {
   readonly userId: Prisma.FieldRef<"Contacts", 'String'>
   readonly contactId: Prisma.FieldRef<"Contacts", 'String'>
   readonly roomId: Prisma.FieldRef<"Contacts", 'String'>
+  readonly contactName: Prisma.FieldRef<"Contacts", 'String'>
   readonly createdAt: Prisma.FieldRef<"Contacts", 'DateTime'>
 }
     

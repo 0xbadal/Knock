@@ -108,19 +108,27 @@ roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
         // Room is derived server-side, never taken from the client
         const roomId = db.getDirectRoomId(inviter.id, joinerId);
 
-        // 4. Membership: groups keep their GroupMembers row; RoomMember is the
-        // general membership record for both DMs and groups.
+        // Room must exist before anything references it (FK on Messages,
+        // GroupMembers and Contacts).
+        await tx.room.upsert({
+            where: { id: roomId },
+            create: { id: roomId },
+            update: {},
+        });
+
+        // DMs are authorised by the roomId itself; only groups need a row.
         if (roomId.startsWith('grp_')) {
             await tx.groupMembers.createMany({
                 data: [{ roomId, userId: joinerId }], skipDuplicates: true,
             });
         }
-        await tx.groupMembers.createMany({
-            data: [{ roomId, userId: joinerId }], skipDuplicates: true,
+
+        // This is what `/userdata` reads to know where to send the joiner.
+        await tx.user.update({
+            where: { id: joinerId },
+            data: { room: roomId },
         });
 
-        // 5. optional eager seq row
-        // await tx.groupRoom.upsert({ where: { id: roomId }, create: { id: roomId }, update: {} });
         return { roomId };
     });
 

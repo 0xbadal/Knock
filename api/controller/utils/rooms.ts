@@ -104,6 +104,9 @@ async function createGroupRoom(creatorId: string, name = "") {
     const roomId = `grp_${uuidv4()}`;
     const now = new Date();
 
+    // The Room row owns the roomId; GroupRoom/GroupMembers reference it.
+    await prisma.room.create({ data: { id: roomId } });
+
     await prisma.groupRoom.createMany({
         data: {
             id: roomId, // must match what we return, not the DB default
@@ -119,7 +122,7 @@ async function createGroupRoom(creatorId: string, name = "") {
         data: {
             roomId: roomId,
             userId: creatorId,
-            JoinedAt: now,
+            joinedAt: now,
         },
     });
 
@@ -138,7 +141,7 @@ async function addGroupMember(roomId: string, userId: string) {
         data: {
             roomId: roomId,
             userId: userId,
-            JoinedAt: new Date(),
+            joinedAt: new Date(),
         },
     });
 }

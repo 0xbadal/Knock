@@ -32,14 +32,8 @@ export default function Chat() {
           <NavActions />
         </div>
       </header>
-      <div className="flex flex-1 flex-col gap-4 p-4">
-        {Array.from({ length: 24 }).map((_, index) => (
-          <div
-            key={index}
-            className="aspect-video h-12 w-full rounded-lg bg-muted/50"
-          />
-        ))}
-      <MessageLayout />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4">
+        <MessageLayout />
       </div>
     </>
   );

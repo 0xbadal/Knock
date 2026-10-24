@@ -146,6 +146,7 @@ export const ContactsScalarFieldEnum = {
   userId: 'userId',
   contactId: 'contactId',
   roomId: 'roomId',
+  contactName: 'contactName',
   createdAt: 'createdAt'
 } as const
 
