@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useUserData } from "@/app/api/handlers/data-handlers"
+import { useUserData } from "@/app/api/_handlers/data-handlers"
 import type { UserInfo } from "@/components/types/interfaces"
 
 type UserContextValue = {
@@ -41,10 +41,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false
     }
-
-    // `handleUserData` is re-created on every render of useUserData, so it is
-    // deliberately not a dependency: refetch only happens on an explicit retry.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt])
 
   const refresh = React.useCallback(() => {
@@ -59,22 +55,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <UserContext.Provider value={value}>
-      {error && !data && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 border-b border-destructive/30 bg-destructive/10 px-4 py-2 text-sm text-destructive"
-        >
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={refresh}
-            className="rounded-md border border-destructive/40 px-2 py-0.5 text-xs font-medium hover:bg-destructive/10"
-          >
-            Retry
-          </button>
-        </div>
-      )}
       {children}
     </UserContext.Provider>
-  )
+  );
 }

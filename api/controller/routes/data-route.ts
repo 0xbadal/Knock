@@ -20,49 +20,47 @@ dataRouter.get('/api/users/userdata', requireAuth, async (req: Request, res: Res
 
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: {
-            profile: true,
-            contacts: { select: { roomId: true }, take: 1 },
-            groupMembers: { select: { roomId: true }, take: 1 },
-        },
+        include: { roomMember: true }
     });
+    console.log(user?.username)
 
-    if (!user) return res.status(404).json({ error: 'Not found' });
-
-    // The client needs one room to `join` on the socket. Prefer the explicitly
-    // assigned room, then a DM contact, then a group the user was invited to —
-    // otherwise a user who joined via an invite link would look room-less.
-    const roomId =
-        user.room ??
-        user.contacts[0]?.roomId ??
-        user.groupMembers[0]?.roomId ??
-        null;
-
-    // Only this room's messages belong in the chat history. Returning
-    // `user.messages` leaked every message the user ever sent across rooms.
-    const messages = roomId
-        ? await prisma.message.findMany({
-            where: { roomId },
-            orderBy: { seq: 'desc' },
-            take: 50,
-        })
-        : [];
+    if (!user) return res.status(404).json({ error: "User not found" });
 
     res.status(200).json({
-        username: user.username,
+        username: user?.username,
         userId: user.id,
         email: user.email,
-        avatar: user.profile?.avatar ?? "",
-        room: roomId,
-        messages: messages.reverse().map((m) => ({
-            id: m.id,
-            roomId: m.roomId,
-            fromId: m.fromId,
-            text: m.text,
-            seq: m.seq,
-            createdAt: m.createdAt.toISOString(),
-        })),
+        avatar: user.avatar ?? "",
+        timestamp: user.createdAt,
+        hasConversations: user.roomMember.length > 0, // optional, for empty state
     });
+});
+
+dataRouter.get('/api/users/userContactInfo', requireAuth, async (req: Request, res: Response) => {
+    const userId = authUserId(req);
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+
+    const contacts = await prisma.contacts.findMany({
+        where: { userId },
+        select: {
+            userId: true,
+            contactId: true,
+            contactName: true,
+            contact: {
+                select: { username: true, number: true, avatar: true },
+            },
+        },
+        orderBy: { createdAt: 'asc' },
+    });
+
+    return res.status(200).json(
+        contacts.map(({ contactId, contactName, contact }) => ({
+            contactId: contactId,
+            username: contactName ?? contact.username,
+            avatar: contact.avatar ?? "",
+            number: contact.number,
+        })),
+    );
 });
 
 dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Response) => {
@@ -82,6 +80,41 @@ dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Resp
         return res.status(500).json({ error: 'Internal server error' });
     }
 });
+
+dataRouter.get('/api/conversations/:id/messages', requireAuth, async (req: Request, res: Response) => {
+        const userId = authUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+        
+        const {cursor, limit } = req.query;
+        const cursorNum = cursor ? Number(cursor as string) : undefined;
+        const limitNum = limit ? Number(limit as string) : undefined;
+
+        const user = await prisma.message.findUnique({
+            where: { id: userId },
+            select: { roomId: true }
+        });
+
+        const roomId = user?.roomId;
+        if (!roomId) return res.status(401).json({ error: 'No room associated' });
+
+        // authorize first
+        const membership = await prisma.roomMember.findUnique({
+            where: { roomId_userId: { roomId, userId } },
+        });
+        if (!membership) return res.status(403).json({ error: "Not a member" });
+
+        const rows = await prisma.message.findMany({
+            where: { roomId, ...(cursorNum ? { seq: { lt: cursorNum } } : {}) },
+            orderBy: { seq: "desc" },          // fetch newest first...
+            take: limitNum,
+        });
+        const messages = rows.reverse();      // ...then flip for display
+
+        res.json({
+            messages,
+            nextCursor: rows.length === 50 ? rows[0].seq : null, // oldest in this page
+        });
+    });
 
 dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: Response) => {
     const userId = authUserId(req);
@@ -108,7 +141,7 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
     // other user data that user is going to add it in contacts
     const userB = await prisma.user.findUnique({
         where: { number: number },
-        include: { profile: true },
+        select: { id: true },
     });
     if (!userB) return res.status(404).json({ error: 'Not found' });
 
@@ -129,7 +162,7 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
         prisma.user.update({ where: { id: userB.id }, data: { room: roomId } }),
         // `contactName` is the name only this user sees for the other side.
         prisma.contacts.upsert({
-            where: { userId: userA.id },
+            where: { id: userA.id },
             create: {
                 userId: userA.id,
                 contactId: userB.id,
@@ -145,29 +178,6 @@ dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: 
     ]);
 
     res.status(200).json({ status: true });
-});
-
-// GET to match the client (`get_userContactInfo`) and the Next proxy route.
-dataRouter.get('/api/users/userContactInfo', requireAuth, async (req: Request, res: Response) => {
-    const userId = authUserId(req);
-    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
-
-    // `userId` is the unique owner key on Contacts, not the row id.
-    const contact = await prisma.contacts.findUnique({
-        where: { userId },
-        include: {
-            contact: { include: { profile: true } },
-        },
-    });
-
-    if (!contact) return res.status(404).json({ error: 'Not found' });
-
-    res.status(200).json({
-        username: contact.contactName ?? contact.contact.username ?? contact.contact.number,
-        avatar: contact.contact.profile?.avatar ?? "",
-        room: contact.roomId,
-        number: contact.contact.number,
-    });
 });
 
 export { dataRouter };

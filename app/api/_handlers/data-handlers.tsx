@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ApiResult, ContactFormValues, Contacts, ProfileInfo } from "@/components/types/interfaces";
-import { add_newContact, buildInviteLink, get_inviteLink, get_userContactInfo, get_userdata, verify_userNumber } from "../lib/data";
+import { add_newContact, get_inviteLink, get_userContactInfo, get_userdata, get_userMessages, verify_userNumber } from "../_lib/data";
 import { useRouter } from "next/navigation";
-import { readNextPath } from "./auth-handlers";
+import { buildInviteLink, loginPathForCurrentPage } from "@/app/api/helper"
 
 export function useNumberExist() {
   const [error, setError] = useState("");
@@ -54,12 +54,6 @@ export function useHandleContact() {
         return null;
       }
 
-      if (res.status === 500) {
-        if (import.meta.env.DEV) {
-          console.error(`Server is not working, correctly ${res.status}`);
-        }
-      }
-
       router.replace('/chat');
       return res;
     } catch (err) {
@@ -79,26 +73,23 @@ export function useHandleContact() {
 export function useContactInfo() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const redirected = useRef(false);
 
   async function handleUserContacInfo() {
     try {
       const res = await get_userContactInfo();
 
       if (res.status === 401) {
+        if (redirected.current) return;
+        redirected.current = true;
         setError("Session expired, please log in again");
-        router.replace(loginPathForCurrentPage())
+        router.replace(loginPathForCurrentPage());
         return;
       }
 
       if (!res.ok) {
         setError(`Could not load contact info (HTTP ${res.status})`)
         return;
-      }
-
-      if (res.status === 500) {
-        if (import.meta.env.DEV) {
-          console.error(`Server is not working, correctly ${res.status}`);
-        }
       }
 
       setError("");
@@ -117,26 +108,22 @@ export function useContactInfo() {
 export function useUserData() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const redirected = useRef(false);
 
   async function handleUserData() {
     try {
       const res = await get_userdata();
-      console.log(res.data)
       if (res.status === 401) {
+        if (redirected.current) return;
+        redirected.current = true;
         setError("Session expired, please log in again");
-        router.replace(loginPathForCurrentPage())
+        router.replace(loginPathForCurrentPage());
         return;
       }
 
       if (!res.ok) {
         setError(`Could not load account (HTTP ${res.status})`)
         return;
-      }
-
-      if (res.status === 500) {
-        if (import.meta.env.DEV) {
-          console.error(`Server is not working, correctly ${res.status}`);
-        }
       }
 
       setError("");
@@ -151,37 +138,26 @@ export function useUserData() {
   return { error, handleUserData };
 }
 
-// Where to send an unauthenticated API caller: /login, carrying the page they
-// were on (or an already-parked ?next= from the invite flow).
-function loginPathForCurrentPage(): string {
-  const next = readNextPath() ?? window.location.pathname;
-  if (!next || next === "/login") return "/login";
-  return `/login?next=${encodeURIComponent(next)}`;
-}
-
 export function useUserLink() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const redirected = useRef(false);
 
   async function handleUserLink() {
     try {
       const res = await get_inviteLink();
       
       if (res.status === 401) {
+        if (redirected.current) return;
+        redirected.current = true;
         setError("Session expired, please log in again");
-        router.replace(loginPathForCurrentPage())
+        router.replace(loginPathForCurrentPage());
         return;
       }
 
       if (!res.ok) {
         setError(`Could not load invite link (HTTP ${res.status})`)
         return;
-      }
-
-      if (res.status === 500) {
-        if (import.meta.env.DEV) {
-          console.error(`Server is not working, correctly ${res.status}`);
-        }
       }
 
       setError("");

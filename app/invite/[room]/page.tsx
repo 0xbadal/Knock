@@ -13,7 +13,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
-import { useJoinRoom } from "@/app/api/handlers/auth-handlers"
+import { useJoinRoom } from "@/app/api/_handlers/auth-handlers"
 
 export default function InvitePage() {
     const params = useParams<{ room: string }>()

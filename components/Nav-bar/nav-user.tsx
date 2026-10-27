@@ -26,7 +26,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { LogoutAskButton } from "@/components/layout/pop-ops"
 import { ShareDialog } from "@/components/layout/shareLink"
-import { useUserLink } from "@/app/api/handlers/data-handlers"
+import { useUserLink } from "@/app/api/_handlers/data-handlers"
 import { NavUserProps } from "../types/interfaces"
 
 /**

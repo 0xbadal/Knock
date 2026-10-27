@@ -209,18 +209,19 @@ export type ContactsOrderByWithRelationInput = {
 
 export type ContactsWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  userId?: string
   roomId?: string
+  userId_contactId?: Prisma.ContactsUserIdContactIdCompoundUniqueInput
   AND?: Prisma.ContactsWhereInput | Prisma.ContactsWhereInput[]
   OR?: Prisma.ContactsWhereInput[]
   NOT?: Prisma.ContactsWhereInput | Prisma.ContactsWhereInput[]
+  userId?: Prisma.StringFilter<"Contacts"> | string
   contactId?: Prisma.StringFilter<"Contacts"> | string
   contactName?: Prisma.StringNullableFilter<"Contacts"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contacts"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   contact?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
-}, "id" | "userId" | "roomId">
+}, "id" | "roomId" | "userId_contactId">
 
 export type ContactsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -314,6 +315,11 @@ export type ContactsListRelationFilter = {
 
 export type ContactsOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ContactsUserIdContactIdCompoundUniqueInput = {
+  userId: string
+  contactId: string
 }
 
 export type ContactsCountOrderByAggregateInput = {

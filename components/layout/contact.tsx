@@ -31,9 +31,9 @@ import "react-phone-number-input/style.css";
 import { Search, UserPlus2 } from "lucide-react";
 import { useState } from "react";
 import { ContactButtonSubmit, ContactFormValues } from "../types/interfaces";
-import { useHandleContact } from "@/app/api/handlers/data-handlers";
+import { useHandleContact } from "@/app/api/_handlers/data-handlers";
 import { PhoneInputButton } from "./phoneInput";
-import { useUserContactInfo } from "../providers/contact-provider";
+import { useUserContactInfo } from "../../app/api/_providers/contact-provider";
 
 export function ContactButoon({ title, context, slug }: ContactButtonSubmit) {
     const [open, setOpen] = useState(false);

@@ -62,15 +62,10 @@ export type Room = Prisma.RoomModel
  */
 export type GroupRoom = Prisma.GroupRoomModel
 /**
- * Model GroupMembers
+ * Model RoomMember
  * 
  */
-export type GroupMembers = Prisma.GroupMembersModel
-/**
- * Model Profile
- * 
- */
-export type Profile = Prisma.ProfileModel
+export type RoomMember = Prisma.RoomMemberModel
 /**
  * Model Contacts
  * 

@@ -1,12 +1,11 @@
 "use client"
 
-import { useContactInfo } from '@/app/api/handlers/data-handlers';
+import { useContactInfo } from '@/app/api/_handlers/data-handlers';
 import React, { ReactNode, useContext, useEffect, useMemo, useState } from 'react'
-import { UserInfo } from '../types/interfaces';
+import { ContactInfo } from '../../../components/types/interfaces';
 
-type ContactInfo = UserInfo;
 type UserContactInfoContext = {
-    userContactInfo: ContactInfo | undefined;
+    userContactInfo: ContactInfo[] | undefined;
     connection: boolean;
     loading: boolean;
     error: string;
@@ -21,12 +20,12 @@ export function useUserContactInfo(): UserContactInfoContext {
     return value;
 }
 
-function ContactProvider({ children }: { children: ReactNode }) {
+export function ContactProvider({ children }: { children: ReactNode }) {
 
     const { error: contactError, handleUserContacInfo } = useContactInfo();
     const [error, setError] = useState<string | null>('');
     const [connection, setConnection] = useState(false);
-    const [userContactInfo, setUserContactInfo] = useState<ContactInfo | undefined>(undefined);
+    const [userContactInfo, setUserContactInfo] = useState<ContactInfo[] | undefined>(undefined);
 
     const [loading, setLoading] = React.useState(true)
     const [attempt, setAttempt] = React.useState(0)
@@ -43,7 +42,7 @@ function ContactProvider({ children }: { children: ReactNode }) {
 
                 // Only update state if the component is still mounted and the request was successful
                 if (alive && result) {
-                    setUserContactInfo(result?.data);
+                    setUserContactInfo(result.data);
                     setConnection(true);
                 }
             } catch (error) {
@@ -79,5 +78,3 @@ function ContactProvider({ children }: { children: ReactNode }) {
         </>
     );
 }
-
-export default ContactProvider;

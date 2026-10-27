@@ -1,17 +1,14 @@
-import { ApiResult, Contacts, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo } from "@/components/types/interfaces";
-
-// Placeholder until /userContactInfo has a real response shape the route
-// currently returns the same profile payload as /userdata.
-type ContactInfo = UserInfo;
+import { ApiResult, Contacts, ContactInfo, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo, MessageContext, MessagePage } from "@/components/types/interfaces";
 
 // Reused while a request is still in flight so concurrent callers (two
 // components mounting in the same tick, or React StrictMode's double effect)
 // share one network round-trip instead of stacking duplicates.
 let userdataRequest: Promise<ApiResult<UserInfo>> | null = null;
-let contactInfoRequest: Promise<ApiResult<ContactInfo>> | null = null;
+let contactInfoRequest: Promise<ApiResult<ContactInfo[]>> | null = null;
 let invitelinkrequest: Promise<ApiResult<InviteLinkResult>> | null = null;
 let joinroomrequest: Promise<ApiResult<joinRoomList>> | null = null;
 let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null=null;
+let userMessagesRequest: Promise<ApiResult<MessagePage>> | null = null;
 
 export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ exist: boolean }>> {
     try {
@@ -86,7 +83,7 @@ export function get_userdata(): Promise<ApiResult<UserInfo>> {
     return userdataRequest;
 }
 
-export async function get_userContactInfo(): Promise<ApiResult<ContactInfo>> {
+export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
     if (contactInfoRequest) return contactInfoRequest;
 
     contactInfoRequest = (async () => {
@@ -99,7 +96,7 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo>> {
                 },
             });
 
-            const data = response.ok ? ((await response.json()) as ContactInfo) : undefined;
+            const data = response.ok ? ((await response.json()) as ContactInfo[]) : undefined;
             return { status: response.status, ok: response.ok, data };
         } catch (error) {
             throw new Error(`Something went wrong! status: ${error}`);
@@ -111,10 +108,30 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo>> {
     return contactInfoRequest;
 }
 
-export function buildInviteLink(room: string): string {
-    const path = `/invite/${encodeURIComponent(room)}`;
-    if (typeof window === "undefined") return path;
-    return `${window.location.origin}${path}`;
+export async function get_userMessages(cursor: number, limit: number): Promise<ApiResult<MessagePage>> {
+     if (userMessagesRequest) return userMessagesRequest;
+
+    userMessagesRequest = (async () => {
+        try {
+            const response = await fetch('api/conversations/:id/messages', {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({cursor, limit}),
+            });
+
+            const data = response.ok ? ((await response.json()) as MessagePage) : undefined;
+            return { status: response.status, ok: response.ok, data };
+        } catch (error) {
+            throw new Error(`Something went wrong! status: ${error}`);
+        } finally {
+            userMessagesRequest = null;
+        }
+    })();
+
+    return userMessagesRequest;
 }
 
 export async function get_inviteLink(): Promise<ApiResult<InviteLinkResult>> {

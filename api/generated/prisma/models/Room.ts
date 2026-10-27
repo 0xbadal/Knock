@@ -201,7 +201,7 @@ export type RoomWhereInput = {
   lastseq?: Prisma.IntFilter<"Room"> | number
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   messages?: Prisma.MessageListRelationFilter
-  members?: Prisma.GroupMembersListRelationFilter
+  members?: Prisma.RoomMemberListRelationFilter
   group?: Prisma.XOR<Prisma.GroupRoomNullableScalarRelationFilter, Prisma.GroupRoomWhereInput> | null
   contacts?: Prisma.ContactsListRelationFilter
 }
@@ -211,7 +211,7 @@ export type RoomOrderByWithRelationInput = {
   lastseq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   messages?: Prisma.MessageOrderByRelationAggregateInput
-  members?: Prisma.GroupMembersOrderByRelationAggregateInput
+  members?: Prisma.RoomMemberOrderByRelationAggregateInput
   group?: Prisma.GroupRoomOrderByWithRelationInput
   contacts?: Prisma.ContactsOrderByRelationAggregateInput
 }
@@ -224,7 +224,7 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   lastseq?: Prisma.IntFilter<"Room"> | number
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   messages?: Prisma.MessageListRelationFilter
-  members?: Prisma.GroupMembersListRelationFilter
+  members?: Prisma.RoomMemberListRelationFilter
   group?: Prisma.XOR<Prisma.GroupRoomNullableScalarRelationFilter, Prisma.GroupRoomWhereInput> | null
   contacts?: Prisma.ContactsListRelationFilter
 }, "id">
@@ -254,7 +254,7 @@ export type RoomCreateInput = {
   lastseq?: number
   createdAt?: Date | string
   messages?: Prisma.MessageCreateNestedManyWithoutRoomInput
-  members?: Prisma.GroupMembersCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberCreateNestedManyWithoutRoomInput
   group?: Prisma.GroupRoomCreateNestedOneWithoutRoomInput
   contacts?: Prisma.ContactsCreateNestedManyWithoutRoomInput
 }
@@ -264,7 +264,7 @@ export type RoomUncheckedCreateInput = {
   lastseq?: number
   createdAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRoomInput
-  members?: Prisma.GroupMembersUncheckedCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutRoomInput
   group?: Prisma.GroupRoomUncheckedCreateNestedOneWithoutRoomInput
   contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutRoomInput
 }
@@ -274,7 +274,7 @@ export type RoomUpdateInput = {
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUpdateManyWithoutRoomNestedInput
-  members?: Prisma.GroupMembersUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUpdateManyWithoutRoomNestedInput
   group?: Prisma.GroupRoomUpdateOneWithoutRoomNestedInput
   contacts?: Prisma.ContactsUpdateManyWithoutRoomNestedInput
 }
@@ -284,7 +284,7 @@ export type RoomUncheckedUpdateInput = {
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRoomNestedInput
-  members?: Prisma.GroupMembersUncheckedUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUncheckedUpdateManyWithoutRoomNestedInput
   group?: Prisma.GroupRoomUncheckedUpdateOneWithoutRoomNestedInput
   contacts?: Prisma.ContactsUncheckedUpdateManyWithoutRoomNestedInput
 }
@@ -398,7 +398,7 @@ export type RoomCreateWithoutMessagesInput = {
   id: string
   lastseq?: number
   createdAt?: Date | string
-  members?: Prisma.GroupMembersCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberCreateNestedManyWithoutRoomInput
   group?: Prisma.GroupRoomCreateNestedOneWithoutRoomInput
   contacts?: Prisma.ContactsCreateNestedManyWithoutRoomInput
 }
@@ -407,7 +407,7 @@ export type RoomUncheckedCreateWithoutMessagesInput = {
   id: string
   lastseq?: number
   createdAt?: Date | string
-  members?: Prisma.GroupMembersUncheckedCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutRoomInput
   group?: Prisma.GroupRoomUncheckedCreateNestedOneWithoutRoomInput
   contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutRoomInput
 }
@@ -432,7 +432,7 @@ export type RoomUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  members?: Prisma.GroupMembersUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUpdateManyWithoutRoomNestedInput
   group?: Prisma.GroupRoomUpdateOneWithoutRoomNestedInput
   contacts?: Prisma.ContactsUpdateManyWithoutRoomNestedInput
 }
@@ -441,7 +441,7 @@ export type RoomUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  members?: Prisma.GroupMembersUncheckedUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUncheckedUpdateManyWithoutRoomNestedInput
   group?: Prisma.GroupRoomUncheckedUpdateOneWithoutRoomNestedInput
   contacts?: Prisma.ContactsUncheckedUpdateManyWithoutRoomNestedInput
 }
@@ -451,7 +451,7 @@ export type RoomCreateWithoutGroupInput = {
   lastseq?: number
   createdAt?: Date | string
   messages?: Prisma.MessageCreateNestedManyWithoutRoomInput
-  members?: Prisma.GroupMembersCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberCreateNestedManyWithoutRoomInput
   contacts?: Prisma.ContactsCreateNestedManyWithoutRoomInput
 }
 
@@ -460,7 +460,7 @@ export type RoomUncheckedCreateWithoutGroupInput = {
   lastseq?: number
   createdAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRoomInput
-  members?: Prisma.GroupMembersUncheckedCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutRoomInput
   contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutRoomInput
 }
 
@@ -485,7 +485,7 @@ export type RoomUpdateWithoutGroupInput = {
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUpdateManyWithoutRoomNestedInput
-  members?: Prisma.GroupMembersUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUpdateManyWithoutRoomNestedInput
   contacts?: Prisma.ContactsUpdateManyWithoutRoomNestedInput
 }
 
@@ -494,7 +494,7 @@ export type RoomUncheckedUpdateWithoutGroupInput = {
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRoomNestedInput
-  members?: Prisma.GroupMembersUncheckedUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUncheckedUpdateManyWithoutRoomNestedInput
   contacts?: Prisma.ContactsUncheckedUpdateManyWithoutRoomNestedInput
 }
 
@@ -555,7 +555,7 @@ export type RoomCreateWithoutContactsInput = {
   lastseq?: number
   createdAt?: Date | string
   messages?: Prisma.MessageCreateNestedManyWithoutRoomInput
-  members?: Prisma.GroupMembersCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberCreateNestedManyWithoutRoomInput
   group?: Prisma.GroupRoomCreateNestedOneWithoutRoomInput
 }
 
@@ -564,7 +564,7 @@ export type RoomUncheckedCreateWithoutContactsInput = {
   lastseq?: number
   createdAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRoomInput
-  members?: Prisma.GroupMembersUncheckedCreateNestedManyWithoutRoomInput
+  members?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutRoomInput
   group?: Prisma.GroupRoomUncheckedCreateNestedOneWithoutRoomInput
 }
 
@@ -589,7 +589,7 @@ export type RoomUpdateWithoutContactsInput = {
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUpdateManyWithoutRoomNestedInput
-  members?: Prisma.GroupMembersUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUpdateManyWithoutRoomNestedInput
   group?: Prisma.GroupRoomUpdateOneWithoutRoomNestedInput
 }
 
@@ -598,7 +598,7 @@ export type RoomUncheckedUpdateWithoutContactsInput = {
   lastseq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRoomNestedInput
-  members?: Prisma.GroupMembersUncheckedUpdateManyWithoutRoomNestedInput
+  members?: Prisma.RoomMemberUncheckedUpdateManyWithoutRoomNestedInput
   group?: Prisma.GroupRoomUncheckedUpdateOneWithoutRoomNestedInput
 }
 
@@ -640,7 +640,7 @@ export type RoomCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.E
  * RoomCountOutputType without action
  */
 export type RoomCountOutputTypeCountMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.GroupMembersWhereInput
+  where?: Prisma.RoomMemberWhereInput
 }
 
 /**
@@ -695,7 +695,7 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Room"
   objects: {
     messages: Prisma.$MessagePayload<ExtArgs>[]
-    members: Prisma.$GroupMembersPayload<ExtArgs>[]
+    members: Prisma.$RoomMemberPayload<ExtArgs>[]
     group: Prisma.$GroupRoomPayload<ExtArgs> | null
     contacts: Prisma.$ContactsPayload<ExtArgs>[]
   }
@@ -1098,7 +1098,7 @@ readonly fields: RoomFieldRefs;
 export interface Prisma__RoomClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   messages<T extends Prisma.Room$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  members<T extends Prisma.Room$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GroupMembersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  members<T extends Prisma.Room$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   group<T extends Prisma.Room$groupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$groupArgs<ExtArgs>>): Prisma.Prisma__GroupRoomClient<runtime.Types.Result.GetResult<Prisma.$GroupRoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   contacts<T extends Prisma.Room$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1554,23 +1554,23 @@ export type Room$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
  */
 export type Room$membersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the GroupMembers
+   * Select specific fields to fetch from the RoomMember
    */
-  select?: Prisma.GroupMembersSelect<ExtArgs> | null
+  select?: Prisma.RoomMemberSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the GroupMembers
+   * Omit specific fields from the RoomMember
    */
-  omit?: Prisma.GroupMembersOmit<ExtArgs> | null
+  omit?: Prisma.RoomMemberOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.GroupMembersInclude<ExtArgs> | null
-  where?: Prisma.GroupMembersWhereInput
-  orderBy?: Prisma.GroupMembersOrderByWithRelationInput | Prisma.GroupMembersOrderByWithRelationInput[]
-  cursor?: Prisma.GroupMembersWhereUniqueInput
+  include?: Prisma.RoomMemberInclude<ExtArgs> | null
+  where?: Prisma.RoomMemberWhereInput
+  orderBy?: Prisma.RoomMemberOrderByWithRelationInput | Prisma.RoomMemberOrderByWithRelationInput[]
+  cursor?: Prisma.RoomMemberWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.GroupMembersScalarFieldEnum | Prisma.GroupMembersScalarFieldEnum[]
+  distinct?: Prisma.RoomMemberScalarFieldEnum | Prisma.RoomMemberScalarFieldEnum[]
 }
 
 /**

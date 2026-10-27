@@ -133,7 +133,8 @@ roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
     });
 
     if (!outcome) return res.status(410).json({ error: 'Invalid or expired invite' });
-    return res.json({ room: outcome.roomId, alreadyJoined: false });
+    // The joiner's active room is persisted above; do not hand its id back.
+    return res.json({ joined: true, alreadyJoined: false });
 });
 
 export { roomRouter };

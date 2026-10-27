@@ -38,8 +38,8 @@ import {
   LoaderCircle,
   Search,
 } from "lucide-react";
-import { useUserLink } from "@/app/api/handlers/data-handlers";
-import { useNumberExist } from "@/app/api/handlers/data-handlers";
+import { useUserLink } from "@/app/api/_handlers/data-handlers";
+import { useNumberExist } from "@/app/api/_handlers/data-handlers";
 import { PhoneInputButtonProps } from "../types/interfaces";
 import { ShareDialog } from "./shareLink";
 

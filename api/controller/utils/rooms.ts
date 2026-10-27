@@ -3,28 +3,45 @@ import { prisma } from '../../lib/prisma.ts';
 
 // --- Rooms ---
 
-// Which room a user is actually sitting in. `/api/users/join` writes
-// `User.room`, so this is the authoritative check the WebSocket `join` uses.
-async function userRoom(userId: string) {
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { room: true },
-    });
-    return user?.room ?? null;
+type userData = {
+    username: string;
+    error?: string | undefined;
 }
 
+// Which room a user is actually sitting in. `/api/users/join` writes
+// `User.room`, so this is the authoritative check the WebSocket `join` uses.
+async function getUserRoomId(userId: string) {
+    const user = await prisma.contacts.findUnique({
+        where: { id: userId },
+        select: { roomId: true },
+    });
+    return user?.roomId ?? null;
+}
+
+async function getUserDetails(userId: string): Promise<userData> {
+    const user = await prisma.user.findFirst({
+        where: { id: userId },
+        select: { username: true },
+    });
+    return user as userData ?? "Unknown";
+}
+
+// These three are pure string builders — no DB call, so they must stay
+// synchronous; callers use the return value directly.
+// Personal room (1:1 with self)
+function getPersonalRoomId(userId: string) {
+    return `dm:${userId}`;
+}
+
+// Two-user DM
 function getDirectRoomId(userIdA: string, userIdB: string) {
-    // Sort so both users always get the same roomId regardless of who "starts" the chat
     const [first, second] = [userIdA, userIdB].sort();
     return `dm:${first}:${second}`;
 }
 
-async function getUserDisplayName(userId: string) {
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { username: true },
-    });
-    return user?.username ?? 'Unknown';
+// Group room
+function getGroupRoomId(groupId: string) {
+    return `group:${groupId}`;
 }
 
 async function isUserInRoom(roomId: string, userId: string) {
@@ -41,7 +58,7 @@ async function isUserInRoom(roomId: string, userId: string) {
         if (await isGroupMember(roomId, userId)) return true;
     }
 
-    return (await userRoom(userId)) === roomId;
+    return (await getUserRoomId(userId)) === roomId;
 }
 
 // Atomic sequence counter, one row per room.
@@ -183,8 +200,11 @@ async function isGroupMember(roomId: string, userId: string) {
 }
 
 const db = {
+    getUserRoomId,
+    getUserDetails,
+    getPersonalRoomId,
     getDirectRoomId,
-    getUserDisplayName,
+    getGroupRoomId,
     isUserInRoom,
     nextSeqForRoom,
     insertMessage,

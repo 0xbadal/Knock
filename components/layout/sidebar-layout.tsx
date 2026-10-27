@@ -18,10 +18,11 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
-import { useUser } from "@/components/providers/user-provider"
+import { useUser } from "@/app/api/_providers/user-provider"
 import { NavSecondary } from "../Nav-bar/navbar-layout"
 import { sidebarIcons } from "../types/icons"
 import { NavUserWrapper } from "../Nav-bar/navWrapper"
+import { useMessages } from "@/app/api/_providers/message-provider"
 
 /**
  * 
@@ -32,6 +33,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
   const { data: user } = useUser();
   const { setOpen } = useSidebar();
+  const { loading, loadingMore, error, messages, hasMore, loadMore } = useMessages();
 
   return (
     <Sidebar
@@ -107,25 +109,24 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <Switch className="shadow-none" />
             </Label>
           </div>
-          <SidebarInput placeholder="Type to search..." />
+          <SidebarInput placeholder="Type to search..." onChange={()=> {}}/>
         </SidebarHeader>
         {/* This section shows the sidbar users chat history */}
         <SidebarContent>
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
-              {user?.messages.map((msg) => (
+              {messages?.messages?.map((msg) => (
                 <Link
                   href="#"
                   key={msg.id}
                   className="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 >
                   <div className="flex w-full items-center gap-2">
-                    <span>{msg.roomId}</span>{" "}
                     <span className="ml-auto text-xs">
                       {new Date(msg.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                   </div>
-                  <span className="font-medium">{msg.fromId}</span>
+                  <span className="font-medium">{msg.from}</span>
                   <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces">
                     {msg.text}
                   </span>

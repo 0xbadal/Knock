@@ -55,8 +55,7 @@ export const ModelName = {
   Message: 'Message',
   Room: 'Room',
   GroupRoom: 'GroupRoom',
-  GroupMembers: 'GroupMembers',
-  Profile: 'Profile',
+  RoomMember: 'RoomMember',
   Contacts: 'Contacts',
   Invite: 'Invite'
 } as const
@@ -83,8 +82,8 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   number: 'number',
-  createdAt: 'createdAt',
-  room: 'room'
+  avatar: 'avatar',
+  createdAt: 'createdAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -122,23 +121,15 @@ export const GroupRoomScalarFieldEnum = {
 export type GroupRoomScalarFieldEnum = (typeof GroupRoomScalarFieldEnum)[keyof typeof GroupRoomScalarFieldEnum]
 
 
-export const GroupMembersScalarFieldEnum = {
+export const RoomMemberScalarFieldEnum = {
   id: 'id',
   roomId: 'roomId',
   userId: 'userId',
-  joinedAt: 'joinedAt'
+  joinedAt: 'joinedAt',
+  lastReadSeq: 'lastReadSeq'
 } as const
 
-export type GroupMembersScalarFieldEnum = (typeof GroupMembersScalarFieldEnum)[keyof typeof GroupMembersScalarFieldEnum]
-
-
-export const ProfileScalarFieldEnum = {
-  id: 'id',
-  avatar: 'avatar',
-  userId: 'userId'
-} as const
-
-export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+export type RoomMemberScalarFieldEnum = (typeof RoomMemberScalarFieldEnum)[keyof typeof RoomMemberScalarFieldEnum]
 
 
 export const ContactsScalarFieldEnum = {

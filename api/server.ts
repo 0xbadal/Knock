@@ -43,18 +43,17 @@ const mqttClient = mqtt.connect(`mqtt://${BROKER}:${BROKER_PORT}`, {
     clean: true,
 });
 
-type SocketInfo = { username: string, roomId: string, userId: string, statusTopic: string }
+type SocketInfo = { username: string, fromUserId: string, roomId: string, statusTopic: string }
 
 // Everything a client may send us. Kept loose on purpose — each handler
 // validates the fields it actually needs.
 type WsMessage = {
     type?: string
-    room?: string
-    username?: string
     text?: string
+    roomId?: string
     lastSeq?: number
     name?: string
-    targetUserId?: string
+    toUserId?: string
 }
 
 // What we publish to the broker and read back.
@@ -107,9 +106,9 @@ function broadcastToRoom(roomId: string, payload: unknown) {
     });
 }
 
-function findSocketByUserId(targetUserId: string) {
+function findSocketByUserId(toUserId: string) {
     for (const [socket, info] of clients) {
-        if (info.userId === targetUserId && socket.readyState === WebSocket.OPEN) {
+        if (info.fromUserId === toUserId && socket.readyState === WebSocket.OPEN) {
             return socket;
         }
     }
@@ -170,18 +169,18 @@ httpServer.on('upgrade', async (request, socket, head) => {
         console.error('WS upgrade rejected:', err instanceof Error ? err.message : err)
         reject(401, 'Unauthorized')
     }
-})
+});
 
 // --- Connections ----------------------------------------------------------
 wss.on('connection', (ws) => {
-    const foundUserId = userIdBySocket.get(ws)
-    if (!foundUserId) {
+    const fromId = userIdBySocket.get(ws)
+    if (!fromId) {
         ws.close(4001, 'Unauthorized')
         return
     }
     // Re-declared as `string` so handleMessage() (a hoisted closure) sees the
     // narrowed type rather than `string | undefined`.
-    const userId: string = foundUserId
+    const fromUserId: string = fromId;
 
     // A throw here would become an unhandled rejection (async listener), so
     // every handler failure is caught and reported to that one socket.
@@ -194,19 +193,45 @@ wss.on('connection', (ws) => {
 
     async function handleMessage(raw: RawData) {
         let msg: WsMessage
+
         try {
             msg = JSON.parse(raw.toString())
         } catch {
             return
         }
+        console.log(msg.text)
+        console.log(msg)
 
         if (msg.type === 'join') {
-            const room = msg.room
-            const username = msg.username
-            if (!room || !username) return
+            let room: string;
+
+            if (msg.toUserId) {
+                // DM: derive from the pair (O(1), no DB)
+                room = db.getDirectRoomId(fromUserId, msg.toUserId);
+                console.log("toUserId", room);
+            } else if (msg.roomId) {
+                // Group: trust the ID, validate membership
+                room = msg.roomId;
+            } else if (fromUserId === msg.toUserId) {
+                // DM: self room, personal room of user
+                room = db.getPersonalRoomId(fromUserId);
+                console.log("fromUserId", room);
+            } else {
+                sendError(ws, 'Missing room identifier');
+                return;
+            }
+
+            // Validate the user is actually in this room
+            if (!(await db.isUserInRoom(room, fromUserId))) {
+                sendError(ws, 'Not authorized for this room');
+                return;
+            }
+
+            const userDetails = await db.getUserDetails(fromUserId)
+            const fromUsername = userDetails.username;
 
             // Room membership comes from the verified token, never the client.
-            if (!(await db.isUserInRoom(room, userId))) {
+            if (!(await db.isUserInRoom(room, fromUserId))) {
                 sendError(ws, 'Not authorized for this room')
                 return
             }
@@ -217,20 +242,19 @@ wss.on('connection', (ws) => {
                 acquireRoom(room)
             }
 
-            const statusTopic = `chat/${room}/${username}/status`
+            const statusTopic = `chat/${room}/${fromUsername}/status`
             mqttClient.publish(statusTopic, JSON.stringify({
                 status: "Online",
                 timestamp: Math.floor(Date.now() / 1000),
             }), { qos: 1, retain: true })
 
-            clients.set(ws, { username, roomId: room, userId, statusTopic })
+            clients.set(ws, { username: fromUsername, roomId: room, fromUserId, statusTopic })
 
-            ws.send(JSON.stringify({ type: 'status', user: username, status: 'Online' }))
+            ws.send(JSON.stringify({ type: 'status', user: fromUsername, status: 'Online' }))
 
-            const displayName = await db.getUserDisplayName(userId)
             for (const [socket, info] of clients) {
-                if (socket === ws || info.roomId !== room || info.userId === userId) continue
-                socket.send(JSON.stringify({ type: 'user-joined', userId, username: displayName }))
+                if (socket === ws || info.roomId !== room || info.fromUserId === fromUserId) continue
+                socket.send(JSON.stringify({ type: 'user-joined', fromUserId, username: fromUsername }))
             }
             return
         }
@@ -240,13 +264,10 @@ wss.on('connection', (ws) => {
         if (!info) return
 
         if (msg.type === 'message') {
-            const { room, text } = msg
-            if (typeof room !== 'string' || typeof text !== 'string' || !text.trim()) return
-            if (room !== info.roomId) {
-                sendError(ws, 'Not in room')
-                return
-            }
-            if (!(await db.isUserInRoom(room, userId))) {
+            const { text } = msg
+            const room = info.roomId
+            if (typeof text !== 'string' || !text.trim()) return
+            if (!(await db.isUserInRoom(room, fromUserId))) {
                 sendError(ws, 'Not in room')
                 return
             }
@@ -256,13 +277,13 @@ wss.on('connection', (ws) => {
             const timestamp = Date.now()
 
             // Persist first: if MQTT is down the message still exists for backfill.
-            await db.insertMessage({ id, roomId: room, fromId: userId, text, seq, timestamp: new Date(timestamp) })
+            await db.insertMessage({ id, roomId: room, fromId: fromUserId, text, seq, timestamp: new Date(timestamp) })
 
             // Publish under the wildcard the room subscribed to (chat/<room>/+/receive)
             // so the broker echoes it back to every socket in the room, us included.
             mqttClient.publish(`chat/${room}/${info.username}/receive`, JSON.stringify({
                 id,
-                from: userId,
+                from: fromUserId,
                 text,
                 seq,
                 timestamp,
@@ -278,53 +299,55 @@ wss.on('connection', (ws) => {
         }
 
         if (msg.type === 'create-group') {
-            const roomId = await db.createGroupRoom(userId, String(msg.name ?? ''))
-            ws.send(JSON.stringify({ type: 'group-created', roomId }))
+            await db.createGroupRoom(fromUserId, String(msg.name ?? ''))
+            ws.send(JSON.stringify({ type: 'group-created' }))
             return
         }
 
         if (msg.type === 'add-member') {
-            const { room, targetUserId } = msg
-            if (!room || !targetUserId || room !== info.roomId || !(await db.isUserInRoom(room, userId))) {
+            const { toUserId } = msg
+            const room = info.roomId
+            if (!toUserId || !(await db.isUserInRoom(room, fromUserId))) {
                 sendError(ws, 'Not in room')
                 return
             }
 
             try {
-                await db.addGroupMember(room, targetUserId)
+                await db.addGroupMember(room, toUserId)
             } catch (e) {
                 sendError(ws, e instanceof Error ? e.message : 'Could not add member')
                 return
             }
 
-            broadcastToRoom(room, { type: 'member-added', userId: targetUserId })
+            broadcastToRoom(room, { type: 'member-added', userId: toUserId })
 
-            const targetSocket = findSocketByUserId(targetUserId)
+            const targetSocket = findSocketByUserId(toUserId)
             if (targetSocket) {
-                targetSocket.send(JSON.stringify({ type: 'invited', room, invitedBy: userId }))
+                targetSocket.send(JSON.stringify({ type: 'invited', invitedBy: fromUserId }))
             }
             return
         }
 
         if (msg.type === 'remove-member') {
-            const { room, targetUserId } = msg
-            if (!room || !targetUserId || room !== info.roomId || !(await db.isUserInRoom(room, userId))) {
+            const { toUserId } = msg
+            const room = info.roomId
+            if (!toUserId || !(await db.isUserInRoom(room, fromUserId))) {
                 sendError(ws, 'Not in room')
                 return
             }
 
             try {
-                await db.removeGroupMember(room, targetUserId)
+                await db.removeGroupMember(room, toUserId)
             } catch (e) {
                 sendError(ws, e instanceof Error ? e.message : 'Could not remove member')
                 return
             }
 
-            broadcastToRoom(room, { type: 'member-removed', userId: targetUserId })
+            broadcastToRoom(room, { type: 'member-removed', userId: toUserId })
 
-            const targetSocket = findSocketByUserId(targetUserId)
+            const targetSocket = findSocketByUserId(toUserId)
             if (targetSocket && clients.get(targetSocket)?.roomId === room) {
-                targetSocket.send(JSON.stringify({ type: 'kicked', room }))
+                targetSocket.send(JSON.stringify({ type: 'kicked' }))
             }
         }
     }
@@ -342,10 +365,10 @@ wss.on('connection', (ws) => {
 
         for (const [socket, other] of clients) {
             if (socket !== ws && other.roomId === info.roomId) {
-                socket.send(JSON.stringify({ type: 'user-left', userId: info.userId }))
+                socket.send(JSON.stringify({ type: 'user-left', userId: info.fromUserId }))
             }
         }
-
+        userIdBySocket.delete(ws);
         clients.delete(ws);
     });
 });

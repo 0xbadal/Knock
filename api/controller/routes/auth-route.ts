@@ -7,12 +7,12 @@ import { prisma } from '../../lib/prisma.ts';
 import { createToken } from '../../lib/auth.ts';
 import { v4 as uuidv4 } from 'uuid';
 import { checkEmailInDatabase } from '../utils/db_validation.ts';
+import db from '../utils/rooms.ts';
 
 const authRouter = Router();
 
 authRouter.post('/api/users/signup', async (req: Request, res: Response) => {
   try {
-    console.log("reached")
     const result = await signupSchema.safeParseAsync(req.body);
     if (!result.success) {
         const flat = z.flattenError(result.error);
@@ -31,27 +31,32 @@ authRouter.post('/api/users/signup', async (req: Request, res: Response) => {
     }
 
     const { username, email, password, } = result.data;
-    const INVALID = "Invalid email or password";
 
     const existing = await checkEmailInDatabase(email);
-    const hash = await hashPassword(password);
     if (existing) {
       return res.status(409).json(
         { error: "Please check the required fields", fields: { email: "Email already exists" } },
       );
     }
 
-    // Send to prisma/mongoose
-    await prisma.user.create({
-      data: {
-        id: uuidv4(),
-        username: username,
-        email: email,
-        password: hash,
-        number: `pending:${crypto.randomUUID()}`, // updated later on next git request
-        createdAt: new Date(),
-        room: null,
-      }
+    const hash = await hashPassword(password);
+    const id = uuidv4();
+    const roomId = db.getPersonalRoomId(id);
+
+    await prisma.$transaction(async (tx) => {
+      // The query must be awaited/returned, otherwise the transaction commits
+      // before the insert runs and no user is created.
+      await tx.user.create({
+        data: {
+          id,
+          username,
+          email,
+          password: hash,
+          number: `pending:${crypto.randomUUID()}`, // updated later on next git request
+          createdAt: new Date(),
+          room: roomId,
+        },
+      });
     });
 
     res.status(200).json({ message: 'success' });

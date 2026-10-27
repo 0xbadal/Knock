@@ -1,4 +1,5 @@
 import { FieldErrors } from "@/components/types/interfaces";
+import { readNextPath } from "./_handlers/auth-handlers";
 
 type ErrorPayload = {
     error?: unknown;
@@ -63,4 +64,21 @@ export function readFieldErrors(payload: unknown): FieldErrors | undefined {
     }
 
     return Object.keys(out).length ? out : undefined;
+}
+
+export function buildInviteLink(room: string): string {
+    const path = `/invite/${encodeURIComponent(room)}`;
+    if (typeof window === "undefined") return path;
+    return `${window.location.origin}${path}`;
+}
+
+// ── Safe-next guard ──────────────────────────────────────────────
+export function isSafeNext(next: string): boolean {
+  return next.startsWith("/") && !next.startsWith("//");
+}
+
+export function loginPathForCurrentPage(): string {
+  const next = readNextPath() ?? window.location.pathname + window.location.search;
+  if (!next || next === "/login" || !isSafeNext(next)) return "/login";
+  return `/login?next=${encodeURIComponent(next)}`;
 }

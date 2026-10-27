@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation";
-import { user_login, user_logout, user_signup } from "@/app/api/lib/authontication"
-import { join_room } from '@/app/api/lib/data'
+import { user_login, user_logout, user_signup } from "@/app/api/_lib/authontication"
+import { join_room } from '@/app/api/_lib/data'
 import type { FieldErrors } from "@/components/types/interfaces"
 
 // The invite page parks its return path in `?next=` so an unauthenticated

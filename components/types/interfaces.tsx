@@ -21,7 +21,12 @@ export interface MessageContext {
   from: string;
   text: string;
   seq: number;
-  timestamp: number;
+  createdAt: string;
+}
+
+export interface MessagePage {
+  messages: MessageContext[];
+  nextCursor: number | null;
 }
 
 export interface Userdata {
@@ -31,22 +36,13 @@ export interface Userdata {
     confirm_password?: string;
 }
 
-export interface UserMessage {
-    id: string;
-    roomId: string;
-    fromId: string;
-    text: string;
-    seq: number;
-    createdAt: string;
-}
-
 export interface UserInfo {
     username: string,
     userId: string,
     email: string,
     avatar: string,
-    room: string | null,
-    messages: UserMessage[]
+    createdAt: boolean,
+    hasConverstaions: boolean,
 }
 
 export type FieldErrors = Record<string, string>;
@@ -68,10 +64,17 @@ export interface NavUserProps {
 }
 
 export type Contacts = {
-    firstName: string,
-    lastName?: string,
-    number: string,
+    firstName: string;
+    lastName?: string;
+    number: string;
 }
+
+export type ContactInfo = {
+  contactId: string;   // the other user's id
+  username: string;    // contactName ?? username
+  avatar: string;      // other user's User.avatar ("" when null)
+  number: string;      // other user's number
+};
 
 export interface ProfileInfo {
   profile: {
@@ -108,6 +111,6 @@ export interface InviteLinkResult {
 }
 
 export interface joinRoomList {
-    token: string,
+    joined: boolean,
     alreadyJoined: boolean,
 }

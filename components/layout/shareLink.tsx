@@ -16,7 +16,7 @@ import { SiX, SiFacebook, SiWhatsapp, SiReddit, SiGmail } from '@icons-pack/reac
 import Link from "next/link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer";
-import { useUserLink } from "@/app/api/handlers/data-handlers";
+import { useUserLink } from "@/app/api/_handlers/data-handlers";
 
 type ShareDialogProps = {
   url: string;

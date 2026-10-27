@@ -15,12 +15,11 @@ model User {
   username      String        @unique          
   email         String        @unique
   password      String
-  number        String        @unique @default("")
+  number        String        @unique
+  avatar        String?
   createdAt     DateTime      @default(now())
-  room          String?
   messages      Message[]
-  profile       Profile?
-  groupMembers  GroupMembers[]
+  roomMember  RoomMember[]
   contacts      Contacts[]
   contactOf     Contacts[]    @relation("ContactTarget")
   invites       Invite[]
@@ -44,7 +43,7 @@ model Room {
   lastseq   Int            @default(0)
   createdAt DateTime       @default(now())
   messages  Message[]
-  members   GroupMembers[]
+  members   RoomMember[]
   group     GroupRoom?
   contacts  Contacts[]
 }
@@ -59,26 +58,21 @@ model GroupRoom {
   creator   User     @relation(fields: [createdBy], references: [id])
 }
 
-model GroupMembers {
+model RoomMember {
   id       String   @id @default(uuid())
   roomId   String
   userId   String
   joinedAt DateTime @default(now())
+  lastReadSeq Int      @default(0)
   room     Room     @relation(fields: [roomId], references: [id])
   user     User     @relation(fields: [userId], references: [id])
   @@unique([roomId, userId])
-}
-
-model Profile {
-  id     String @id @default(uuid())
-  avatar String
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id])
+  @@index([userId]) 
 }
 
 model Contacts {
   id        String   @id @default(uuid())
-  userId    String   @unique            // the owner of this contact list
+  userId    String                      // the owner of this contact list
   contactId String                      // the other user (join to User at read time)
   roomId    String   @unique            // shared DM roomId
   contactName String?                   // the other user name only seen by current user
@@ -86,6 +80,7 @@ model Contacts {
   user      User     @relation(fields: [userId], references: [id])
   contact   User     @relation("ContactTarget", fields: [contactId], references: [id])
   room      Room     @relation(fields: [roomId], references: [id])
+  @@unique([userId, contactId])
 }
 
 model Invite {
