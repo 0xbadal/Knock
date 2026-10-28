@@ -15,11 +15,13 @@ import { useUser } from "../../app/api/_providers/user-provider"
 import { useUserContactInfo } from "@/app/api/_providers/contact-provider"
 import Image from 'next/image';
 import logo1 from "@/public/background1.jpg"
+import MessageHistory from "./messageHistory"
 
 export function MessageLayout() {
     const { data } = useUser()
     const { userContactInfo } = useUserContactInfo()
     const { messages, sendMessage } = RoomConnection({ data, userContactInfo });
+
     const mine = (msg: MessageContext) => msg.from === data?.userId
 
     const handleVoice = () => {
@@ -47,6 +49,7 @@ export function MessageLayout() {
                         <MessageScroller>
                             <MessageScrollerViewport>
                                 <MessageScrollerContent>
+                                    <MessageHistory user={data} mine={mine} />
                                     {messages.map((msg) => (
                                         <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor>
                                             <Message align={mine(msg) ? "end" : "start"}>
@@ -54,8 +57,12 @@ export function MessageLayout() {
                                                     <Avatar>
                                                         <AvatarFallback>
                                                             {mine(msg)
-                                                                ? (data?.username ?? "ME").slice(0, 2).toUpperCase()
-                                                                : msg.from.slice(0, 2).toUpperCase()}
+                                                                ? data?.username.split(' ')
+                                                                    .map(word => word.charAt(0).toUpperCase())
+                                                                    .join('')
+                                                                : msg.from.split(' ')
+                                                                    .map(word => word.charAt(0).toUpperCase())
+                                                                    .join('')}
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 </MessageAvatar>
@@ -76,6 +83,11 @@ export function MessageLayout() {
                                             </Message>
                                         </MessageScrollerItem>
                                     ))}
+                                            {/* <Marker role="status">
+                                                <MarkerContent className="shimmer">
+                                                    <span className="font-medium">Oliver</span> is typing...
+                                                </MarkerContent>
+                                            </Marker> */}
                                 </MessageScrollerContent>
                             </MessageScrollerViewport>
                             <MessageScrollerButton />

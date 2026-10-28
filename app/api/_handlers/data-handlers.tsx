@@ -43,7 +43,9 @@ export function useHandleContact() {
     setSubmitting(true);
     try {
       setError("");
+      console.log("contact variables: ", contacts)
       const res = await add_newContact(contacts);
+      console.log("contact response: ", res)
 
       if (!res.ok) {
         setError(

@@ -23,7 +23,7 @@ export function useMessages() {
     const fetchMessages = async () => {
       try {
         setError(null);
-        const result = await get_userMessages(cursor ?? undefined, limit);
+        const result = await get_userMessages(cursor ?? 0, limit);
         if (!result.ok) throw new Error(`HTTP ${result.status}`);
         if (result.status === 401) {
           router.replace(loginPathForCurrentPage());

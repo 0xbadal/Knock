@@ -1,4 +1,4 @@
-import { ApiResult, Contacts, ContactInfo, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo, MessageContext, MessagePage } from "@/components/types/interfaces";
+import { ApiResult, Contacts, ContactInfo, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo, MessageContext, MessagePage, UserSidebarData, SidebarPage } from "@/components/types/interfaces";
 
 // Reused while a request is still in flight so concurrent callers (two
 // components mounting in the same tick, or React StrictMode's double effect)
@@ -9,6 +9,7 @@ let invitelinkrequest: Promise<ApiResult<InviteLinkResult>> | null = null;
 let joinroomrequest: Promise<ApiResult<joinRoomList>> | null = null;
 let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null=null;
 let userMessagesRequest: Promise<ApiResult<MessagePage>> | null = null;
+let userSidebarDataRequest: Promise<ApiResult<SidebarPage>> | null = null;
 
 export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ exist: boolean }>> {
     try {
@@ -83,6 +84,31 @@ export function get_userdata(): Promise<ApiResult<UserInfo>> {
     return userdataRequest;
 }
 
+export async function get_userSidbarData(): Promise<ApiResult<SidebarPage>> {
+    if (userSidebarDataRequest) return userSidebarDataRequest;
+
+     userSidebarDataRequest = (async () => {
+        try {
+            const response = await fetch('api/users/userSidebarInfo', {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            });
+
+            const data = response.ok ? ((await response.json()) as SidebarPage) : undefined;
+            return { status: response.status, ok: response.ok, data };
+        } catch (error) {
+            throw new Error(`Something went wrong! status: ${error}`);
+        } finally {
+            userSidebarDataRequest = null;
+        }
+    })();
+
+    return userSidebarDataRequest;
+}
+
 export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
     if (contactInfoRequest) return contactInfoRequest;
 
@@ -109,11 +135,15 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
 }
 
 export async function get_userMessages(cursor: number, limit: number): Promise<ApiResult<MessagePage>> {
-     if (userMessagesRequest) return userMessagesRequest;
+      const params = new URLSearchParams();
+  if (cursor) params.set('cursor', String(cursor));
+  if (limit) params.set('limit', String(limit));
+
+    if (userMessagesRequest) return userMessagesRequest;
 
     userMessagesRequest = (async () => {
         try {
-            const response = await fetch('api/conversations/:id/messages', {
+            const response = await fetch(`api/conversations/${conversationId}/messages/${params}`, {
                 method: "GET",
                 credentials: "include",
                 headers: {

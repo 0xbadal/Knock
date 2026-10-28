@@ -36,13 +36,26 @@ export interface Userdata {
     confirm_password?: string;
 }
 
+export interface UserSidebarData {
+  toUserId: string;
+  toUsername: string;
+  toUserAvatar: string;
+  lastMessage: string;
+  lastMessageAt: string;
+}
+
+export interface SidebarPage {
+  fromUsername: string;
+  sidebarData: UserSidebarData[];
+}
+
 export interface UserInfo {
     username: string,
     userId: string,
     email: string,
     avatar: string,
     createdAt: boolean,
-    hasConverstaions: boolean,
+    hasConversations: boolean,
 }
 
 export type FieldErrors = Record<string, string>;

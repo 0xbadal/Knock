@@ -15,6 +15,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Switch } from "@/components/ui/switch"
 import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
@@ -22,7 +23,7 @@ import { useUser } from "@/app/api/_providers/user-provider"
 import { NavSecondary } from "../Nav-bar/navbar-layout"
 import { sidebarIcons } from "../types/icons"
 import { NavUserWrapper } from "../Nav-bar/navWrapper"
-import { useMessages } from "@/app/api/_providers/message-provider"
+import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
 
 /**
  * 
@@ -33,7 +34,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
   const { data: user } = useUser();
   const { setOpen } = useSidebar();
-  const { loading, loadingMore, error, messages, hasMore, loadMore } = useMessages();
+  const { loading, error, data, refresh } = useSidebarDataProvider();
 
   return (
     <Sidebar
@@ -109,26 +110,38 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <Switch className="shadow-none" />
             </Label>
           </div>
-          <SidebarInput placeholder="Type to search..." onChange={()=> {}}/>
+          <SidebarInput placeholder="Type to search..." onChange={() => { }} />
         </SidebarHeader>
         {/* This section shows the sidbar users chat history */}
         <SidebarContent>
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
-              {messages?.messages?.map((msg) => (
+              {/* Use the single value directly from data */}
+              <span>{data?.fromUsername}</span>
+
+              {/* Use the array via .map */}
+              {loading && !error && data?.sidebarData.map((contact, index) => (
                 <Link
+                  key={index}
                   href="#"
-                  key={msg.id}
                   className="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 >
                   <div className="flex w-full items-center gap-2">
+                    <Avatar>
+                      <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
+                      <AvatarFallback>
+                        {contact.toUsername?.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                     <span className="ml-auto text-xs">
-                      {new Date(msg.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
+                        month: 'short', day: 'numeric', year: 'numeric',
+                      })}
                     </span>
                   </div>
-                  <span className="font-medium">{msg.from}</span>
+                  <span className="font-medium">{contact.toUsername}</span>
                   <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces">
-                    {msg.text}
+                    {contact.lastMessage}
                   </span>
                 </Link>
               ))}

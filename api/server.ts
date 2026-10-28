@@ -43,7 +43,7 @@ const mqttClient = mqtt.connect(`mqtt://${BROKER}:${BROKER_PORT}`, {
     clean: true,
 });
 
-type SocketInfo = { username: string, fromUserId: string, roomId: string, statusTopic: string }
+type SocketInfo = { fromUsername: string, fromUserId: string, toUserId: string, roomId: string, statusTopic: string }
 
 // Everything a client may send us. Kept loose on purpose — each handler
 // validates the fields it actually needs.
@@ -178,8 +178,7 @@ wss.on('connection', (ws) => {
         ws.close(4001, 'Unauthorized')
         return
     }
-    // Re-declared as `string` so handleMessage() (a hoisted closure) sees the
-    // narrowed type rather than `string | undefined`.
+    
     const fromUserId: string = fromId;
 
     // A throw here would become an unhandled rejection (async listener), so
@@ -204,7 +203,7 @@ wss.on('connection', (ws) => {
 
         if (msg.type === 'join') {
             let room: string;
-
+            console.log("connection established");
             if (msg.toUserId) {
                 // DM: derive from the pair (O(1), no DB)
                 room = db.getDirectRoomId(fromUserId, msg.toUserId);
@@ -248,7 +247,8 @@ wss.on('connection', (ws) => {
                 timestamp: Math.floor(Date.now() / 1000),
             }), { qos: 1, retain: true })
 
-            clients.set(ws, { username: fromUsername, roomId: room, fromUserId, statusTopic })
+            const toUserId: string = msg.toUserId ?? "Unknown";
+            clients.set(ws, { fromUsername: fromUsername, roomId: room, fromUserId, toUserId, statusTopic })
 
             ws.send(JSON.stringify({ type: 'status', user: fromUsername, status: 'Online' }))
 
@@ -271,17 +271,17 @@ wss.on('connection', (ws) => {
                 sendError(ws, 'Not in room')
                 return
             }
-
+            console.log("User message: ", text);
             const id = uuidv4()
             const seq = await db.nextSeqForRoom(room)
             const timestamp = Date.now()
 
             // Persist first: if MQTT is down the message still exists for backfill.
-            await db.insertMessage({ id, roomId: room, fromId: fromUserId, text, seq, timestamp: new Date(timestamp) })
+            await db.insertMessage({ id, roomId: room, fromId: fromUserId, toId: info.toUserId, text, seq, timestamp: new Date(timestamp) })
 
             // Publish under the wildcard the room subscribed to (chat/<room>/+/receive)
             // so the broker echoes it back to every socket in the room, us included.
-            mqttClient.publish(`chat/${room}/${info.username}/receive`, JSON.stringify({
+            mqttClient.publish(`chat/${room}/${info.fromUsername}/receive`, JSON.stringify({
                 id,
                 from: fromUserId,
                 text,

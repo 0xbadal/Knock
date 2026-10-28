@@ -20,9 +20,8 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
     const seenSeqsRef = useRef<Set<number>>(new Set())
     const historyRequestedRef = useRef(false)
     const router = useRouter()
-    const hasRoom = data?.hasConverstaions
-    const username = data?.username
-    // const contact = userContactInfo?.userId
+    const hasRoom = data?.hasConversations
+    const hastoUser = contact?.contactId;
 
     // Frontend user clicks on Rahul's chat in the sidebar
     // const userB = contacts.find(c => c.id === selectedContactId);
@@ -38,7 +37,8 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
         // /userdata is still loading. Opening now would abort the socket when
         // `data` arrives, which is what logs "closed before the connection is
         // established".
-        if (!hasRoom || !username) return
+        if (!hasRoom && hastoUser) return
+        console.log("hasRoom ", hastoUser);
 
         setMessages([])
         seenSeqsRef.current = new Set()
@@ -60,12 +60,12 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
             socket.onopen = () => {
                 try {
                     socket.send(JSON.stringify({ type: 'join' }))
-                    
+
                     console.log("user has joined");
                     const queued = pendingRef.current
                     pendingRef.current = []
                     queued.forEach((text) => {
-                        socket.send(JSON.stringify({ type: 'join', text, toId: userB.id }));
+                        socket.send(JSON.stringify({ type: 'join', text, toId: hastoUser }));
                     });
 
                     setConnection(true);
@@ -76,7 +76,7 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
 
             socket.onmessage = (event) => {
                 const msg = JSON.parse(event.data);
-
+                console.log("message received: ", msg)
                 if (msg.type === 'message') {
                     if (seenSeqsRef.current.has(msg.seq)) return
                     seenSeqsRef.current.add(msg.seq)
@@ -149,11 +149,10 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
                 ws.close()
             }
         }
-    }, [hasRoom, username, router]);
+    }, [hasRoom, hastoUser, router]);
 
     const sendMessage = (text: string) => {
         if (!text) return
-        console.log("this is text data", text)
         const ws = wsRef.current
         if (!ws || ws.readyState !== WebSocket.OPEN) {
             // Not connected yet, replay these once the socket opens.

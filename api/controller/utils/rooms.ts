@@ -77,19 +77,21 @@ type Message = {
     id: string,
     roomId: string,
     fromId: string,
+    toId: string,
     text: string,
     seq: number,
     timestamp: Date,
 }
 
 function insertMessage(msg: Message) {
-    const { id, roomId, fromId, text, seq, timestamp } = msg;
+    const { id, roomId, fromId, toId, text, seq, timestamp } = msg;
 
     return prisma.message.create({
         data: {
             id,
             roomId,
             fromId,
+            toId,
             text,
             seq,
             createdAt: timestamp,
