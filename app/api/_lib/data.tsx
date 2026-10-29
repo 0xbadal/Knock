@@ -13,7 +13,7 @@ let userSidebarDataRequest: Promise<ApiResult<SidebarPage>> | null = null;
 
 export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ exist: boolean }>> {
     try {
-        const response = await fetch('api/users/number', {
+        const response = await fetch('/api/users/number', {
             method: "POST",
             credentials: "include",
             headers: {
@@ -37,7 +37,7 @@ export async function add_newContact(contactInfo: Contacts): Promise<ApiResult<P
 
     addcontactrequest = (async ()=> {
         try {
-            const response = await fetch('api/users/addContact', {
+            const response = await fetch('/api/users/addContact', {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -64,7 +64,7 @@ export function get_userdata(): Promise<ApiResult<UserInfo>> {
 
     userdataRequest = (async () => {
         try {
-            const response = await fetch('api/users/userdata', {
+            const response = await fetch('/api/users/userdata', {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -89,7 +89,7 @@ export async function get_userSidbarData(): Promise<ApiResult<SidebarPage>> {
 
      userSidebarDataRequest = (async () => {
         try {
-            const response = await fetch('api/users/userSidebarInfo', {
+            const response = await fetch('/api/users/userSidebarInfo', {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -114,7 +114,7 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
 
     contactInfoRequest = (async () => {
         try {
-            const response = await fetch('api/users/userContactInfo', {
+            const response = await fetch('/api/users/userContactInfo', {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -143,7 +143,7 @@ export async function get_userMessages(cursor: number, limit: number): Promise<A
 
     userMessagesRequest = (async () => {
         try {
-            const response = await fetch(`api/conversations/${conversationId}/messages/${params}`, {
+            const response = await fetch(`/api/conversations/${conversationId}/messages/${params}`, {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -169,7 +169,7 @@ export async function get_inviteLink(): Promise<ApiResult<InviteLinkResult>> {
 
     invitelinkrequest = (async () => {
         try {
-            const response = await fetch('api/users/link', {
+            const response = await fetch('/api/users/link', {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -198,7 +198,7 @@ export async function join_room(token: string): Promise<ApiResult<joinRoomList>>
 
     joinroomrequest = (async () => {
         try {
-            const response = await fetch('api/users/join', {
+            const response = await fetch('/api/users/join', {
                 method: "POST",
                 credentials: "include",
                 headers: {

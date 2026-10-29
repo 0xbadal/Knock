@@ -171,7 +171,6 @@ export function useJoinRoom() {
     setError(null);
     try {
       const res = await join_room(room);
-
       if (res.status === 401) {
         setError("Session expired, please log in again");
         router.replace(`/login?next=${encodeURIComponent(`/invite/${room}`)}`)

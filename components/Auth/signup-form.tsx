@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
-import { useSignup, readNextPath } from "@/app/api/_handlers/auth-handlers"
 import { NextLink } from "@/components/layout/next-link"
+import { readNextPath, useSignup } from "@/app/api/_handlers/auth-handlers"
 
 export function SignupForm({
   className,

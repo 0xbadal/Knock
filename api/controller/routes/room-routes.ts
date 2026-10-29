@@ -62,7 +62,7 @@ roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Respons
             }
         });
         if (!inviter) return null;
-        return {token: inviter.token, inviterId: inviter.inviterId};
+        return { token: inviter.token, inviterId: inviter.inviterId };
     });
     console.log(outcome?.token)
     if (!outcome) return res.status(410).json({ error: 'Invalid link' });
@@ -101,32 +101,40 @@ roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
         // inviterId references User.id (the JWT subject), not User.userId
         const inviter = await tx.user.findUnique({
             where: { id: invite.inviterId },
-            select: { id: true },
+            select: { id: true , username: true },
         });
         if (!inviter) return null;
 
-        // Room is derived server-side, never taken from the client
         const roomId = db.getDirectRoomId(inviter.id, joinerId);
 
-        // Room must exist before anything references it (FK on Messages,
-        // GroupMembers and Contacts).
+        // 1. Room row (FK target for Message/RoomMember/Contacts)
         await tx.room.upsert({
             where: { id: roomId },
             create: { id: roomId },
             update: {},
         });
 
-        // DMs are authorised by the roomId itself; only groups need a row.
-        if (roomId.startsWith('grp_')) {
-            await tx.groupMembers.createMany({
-                data: [{ roomId, userId: joinerId }], skipDuplicates: true,
-            });
-        }
+        // 2. Membership for BOTH sides — this is the authoritative record.
+        await tx.roomMember.createMany({
+            data: [
+                { roomId, userId: inviter.id },
+                { roomId, userId: joinerId },
+            ],
+            skipDuplicates: true,
+        });
 
-        // This is what `/userdata` reads to know where to send the joiner.
-        await tx.user.update({
+        // 3. Optional: make them appear in each other's contact list.
+        const joiner = await tx.user.findUnique({
             where: { id: joinerId },
-            data: { room: roomId },
+            select: { username: true },
+        });
+
+        await tx.contacts.createMany({
+            data: [
+                { userId: joinerId, contactId: inviter.id, roomId, contactName: inviter.username },
+                { userId: inviter.id, contactId: joinerId, roomId, contactName: joiner?.username ?? null },
+            ],
+            skipDuplicates: true,
         });
 
         return { roomId };

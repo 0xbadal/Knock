@@ -75,13 +75,14 @@ model Contacts {
   id        String   @id @default(uuid())
   userId    String                      // the owner of this contact list
   contactId String                      // the other user (join to User at read time)
-  roomId    String   @unique            // shared DM roomId
+  roomId    String                      // shared DM roomId
   contactName String?                   // the other user name only seen by current user
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
   contact   User     @relation("ContactTarget", fields: [contactId], references: [id])
   room      Room     @relation(fields: [roomId], references: [id])
   @@unique([userId, contactId])
+  @@index([roomId])
 }
 
 model Invite {
