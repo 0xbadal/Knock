@@ -105,39 +105,6 @@ export function useContactInfo() {
   return { error, handleUserContacInfo };
 }
 
-export function useUserData() {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const redirected = useRef(false);
-
-  async function handleUserData() {
-    try {
-      const res = await get_userdata();
-      if (res.status === 401) {
-        if (redirected.current) return;
-        redirected.current = true;
-        setError("Session expired, please log in again");
-        router.replace(loginPathForCurrentPage());
-        return;
-      }
-
-      if (!res.ok) {
-        setError(`Could not load account (HTTP ${res.status})`)
-        return;
-      }
-
-      setError("");
-      return res.data;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
-      if (import.meta.env.DEV) {
-        console.error('Fetching user data failed:', err);
-      };
-    }
-  }
-  return { error, handleUserData };
-}
-
 export function useUserLink() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);

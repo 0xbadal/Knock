@@ -39,7 +39,6 @@ export function ContactProvider({ children }: { children: ReactNode }) {
 
             try {
                 const result = await handleUserContacInfo();
-
                 // Only update state if the component is still mounted and the request was successful
                 if (alive && result) {
                     setUserContactInfo(result.data);

@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { useUserData } from "@/app/api/_handlers/data-handlers"
 import type { UserInfo } from "@/components/types/interfaces"
+import { get_userdata } from "../_lib/data"
+import { useRouter } from "next/navigation"
+import { loginPathForCurrentPage } from "../helper"
 
 type UserContextValue = {
   data: UserInfo | undefined
@@ -24,20 +26,38 @@ export function useUser(): UserContextValue {
 // the chat view no longer each fire their own `/userdata` request on every
 // route. 401 handling (redirect to /login?next=…) still lives in useUserData.
 export function UserProvider({ children }: { children: React.ReactNode }) {
-  const { error, handleUserData } = useUserData()
   const [data, setData] = React.useState<UserInfo>()
   const [loading, setLoading] = React.useState(true)
   const [attempt, setAttempt] = React.useState(0)
+  const [error, setError] = React.useState<string | null>(null);
+  const redirected = React.useRef(false);
+  const router = useRouter();
 
   React.useEffect(() => {
     let alive = true
 
-    handleUserData().then((result) => {
-      if (!alive) return
-      if (result) setData(result)
-      setLoading(false)
-    });
+    const fetchUserData = async () => {
+      try {
+        setError(null);
+        const result = await get_userdata();
+        if (!alive) return
+        if (!result.ok) throw new Error(`HTTP ${result.status}`);
+        if (result.status === 401) {
+          if (redirected.current) return;
+          redirected.current = true;
+          setError("Session expired, please log in again");
+          router.replace(loginPathForCurrentPage());
+          return;
+        }
+        if (result) setData(result.data)
+      } catch (err) {
+        if (alive) setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setLoading(false);
+      }
+    }
 
+    fetchUserData();
     return () => {
       alive = false
     }
@@ -51,7 +71,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const value = React.useMemo(
     () => ({ data, loading, error: error ?? "", refresh }),
     [data, loading, error, refresh],
-  )
+  );
 
   return (
     <UserContext.Provider value={value}>

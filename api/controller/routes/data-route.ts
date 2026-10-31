@@ -56,7 +56,7 @@ dataRouter.get('/api/users/userContactInfo', requireAuth, async (req: Request, r
     return res.status(200).json(
         contacts.map(({ contactId, contactName, contact }) => ({
             contactId: contactId,
-            contactUsername: contactName ?? contact.username,
+            username: contactName ?? contact.username,
             avatar: contact.avatar ?? "",
             number: contact.number,
         })),
@@ -71,7 +71,6 @@ dataRouter.get('/api/users/userSidebarInfo', requireAuth, async (req: Request, r
         where: { id: userId },
         select: { username: true },
     });
-    if (!user) return res.status(404).json({ error: 'User not found' });
 
     const contacts = await prisma.contacts.findMany({
         where: { userId },
@@ -99,16 +98,16 @@ dataRouter.get('/api/users/userSidebarInfo', requireAuth, async (req: Request, r
         where: { id: contacts[0].contactId },
         select: { username: true },
     });
-    if (!contactUserName) return res.status(404).json({ error: 'User not found' });
+    if (!user && !contactUserName) return res.status(404).json({ error: 'User not found' });
 
     return res.status(200).json({
-        fromUser: user.username,
-        contacts: contacts.map((c) => {
+        fromUsername: user?.username,
+        sidebarData: contacts.map((c) => {
             const last = c.room.messages[0];
             return {
-                contactId: c.contactId,
+                toUserId: c.contactId,
                 toUsername: c.contactName ?? contactUserName,
-                avatar: c.contact.avatar ?? "",
+                toUserAvatar: c.contact.avatar ?? "",
                 lastMessage: last?.text ?? null,
                 lastMessageAt: last?.createdAt ?? null,
             };

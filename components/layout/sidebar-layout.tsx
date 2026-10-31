@@ -24,6 +24,8 @@ import { NavSecondary } from "../Nav-bar/navbar-layout"
 import { sidebarIcons } from "../types/icons"
 import { NavUserWrapper } from "../Nav-bar/navWrapper"
 import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
+import { Spinner } from "../ui/spinner"
+import { UserSidebarData } from "../types/interfaces"
 
 /**
  * 
@@ -32,15 +34,18 @@ import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
  */
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
+  const [selectedContact, setSelectedContact] = React.useState<UserSidebarData | null>(null);
   const { data: user } = useUser();
   const { setOpen } = useSidebar();
   const { loading, error, data, refresh } = useSidebarDataProvider();
+  console.log("loading: ", loading);
 
+  
   return (
     <Sidebar
-      collapsible="icon"
-      className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
-      {...props}
+    collapsible="icon"
+    className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
+    {...props}
     >
       <Sidebar
         collapsible="none"
@@ -116,34 +121,33 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarContent>
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
-              {/* Use the single value directly from data */}
-              <span>{data?.fromUsername}</span>
-
+              {loading && <Spinner />}
               {/* Use the array via .map */}
-              {loading && !error && data?.sidebarData.map((contact, index) => (
-                <Link
-                  key={index}
-                  href="#"
-                  className="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              {!loading && !error && data?.sidebarData.map((contact, index) => (
+                <button
+                key={index}
+                onClick={ () => {setSelectedContact(contact)} }
+                className={`flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground 
+                  ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
                 >
                   <div className="flex w-full items-center gap-2">
-                    <Avatar>
-                      <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
-                      <AvatarFallback>
-                        {contact.toUsername?.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                      <Avatar>
+                        <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
+                        <AvatarFallback>
+                          {contact.toUsername?.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                  <span className="font-medium">{contact.toUsername}</span>
                     <span className="ml-auto text-xs">
                       {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
                         month: 'short', day: 'numeric', year: 'numeric',
                       })}
                     </span>
                   </div>
-                  <span className="font-medium">{contact.toUsername}</span>
                   <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces">
                     {contact.lastMessage}
                   </span>
-                </Link>
+                </button>
               ))}
             </SidebarGroupContent>
           </SidebarGroup>

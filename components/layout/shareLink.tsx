@@ -163,7 +163,6 @@ function ShareDialogComponent({ url, title }: ShareDialogProps) {
 
   return (
     <div className="space-y-4">
-      {/* Row of 5 icon buttons, matching the image */}
       <div className="flex items-center justify-center gap-2 py-2">
         {channels.map((c) => (
           <a
@@ -180,14 +179,21 @@ function ShareDialogComponent({ url, title }: ShareDialogProps) {
         ))}
       </div>
 
-      {/* Page link field with inline copy */}
       <div>
         <div className="mb-1 text-sm text-black">Page link</div>
         <div className="flex items-center gap-2">
           <Input readOnly value={url} className="text-sm text-muted-foreground" />
-          <Button variant="ghost" size="icon" onClick={copy}>
-            {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-          </Button>
+
+          {/* group + relative now wraps ONLY the button */}
+          <div className="group relative">
+            <Button variant="ghost" size="icon" onClick={copy}>
+              {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+            </Button>
+
+            <div className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-gray-900 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              Copy
+            </div>
+          </div>
         </div>
       </div>
     </div>

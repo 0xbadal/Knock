@@ -37,8 +37,8 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
         // /userdata is still loading. Opening now would abort the socket when
         // `data` arrives, which is what logs "closed before the connection is
         // established".
-        if (!hasRoom && hastoUser) return
-        console.log("hasRoom ", hastoUser);
+        if (!hasRoom && !hastoUser) return
+        console.log("hastoUser: ", hastoUser);
 
         setMessages([])
         seenSeqsRef.current = new Set()

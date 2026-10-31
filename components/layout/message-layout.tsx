@@ -83,7 +83,7 @@ export function MessageLayout() {
                                             </Message>
                                         </MessageScrollerItem>
                                     ))}
-                                            {/* <Marker role="status">
+                                    {/* <Marker role="status">
                                                 <MarkerContent className="shimmer">
                                                     <span className="font-medium">Oliver</span> is typing...
                                                 </MarkerContent>
