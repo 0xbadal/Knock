@@ -20,26 +20,32 @@ import { Switch } from "@/components/ui/switch"
 import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
 import { useUser } from "@/app/api/_providers/user-provider"
-import { NavSecondary } from "../Nav-bar/navbar-layout"
-import { sidebarIcons } from "../types/icons"
-import { NavUserWrapper } from "../Nav-bar/navWrapper"
+import { NavSecondary } from "../../Nav-bar/navbar-layout"
+import { sidebarIcons } from "../../types/icons"
+import { NavUserWrapper } from "../../Nav-bar/navWrapper"
 import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
-import { Spinner } from "../ui/spinner"
-import { UserSidebarData } from "../types/interfaces"
+import { Spinner } from "../../ui/spinner"
+import { UserSidebarData } from "../../types/interfaces"
+
+type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
+  selectedContact: UserSidebarData | null;
+  onSelectContact: React.Dispatch<React.SetStateAction<UserSidebarData | null>>;
+};
 
 /**
  * 
  * @dev Main sidebar layout of chat.
  * @dev Handle connnection between different UI components.
  */
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function MessageSidebar({
+  selectedContact,
+  onSelectContact,
+  ...props
+}: MessageSidebarProps) {
   const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
-  const [selectedContact, setSelectedContact] = React.useState<UserSidebarData | null>(null);
   const { data: user } = useUser();
   const { setOpen } = useSidebar();
   const { loading, error, data, refresh } = useSidebarDataProvider();
-  console.log("loading: ", loading);
-
   
   return (
     <Sidebar
@@ -126,7 +132,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {!loading && !error && data?.sidebarData.map((contact, index) => (
                 <button
                 key={index}
-                onClick={ () => {setSelectedContact(contact)} }
+                onClick={ () => {onSelectContact(contact)} }
                 className={`flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground 
                   ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
                 >

@@ -24,8 +24,8 @@ import {
 import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Settings2, UserRoundPlus } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
-import { LogoutAskButton } from "@/components/layout/pop-ops"
-import { ShareDialog } from "@/components/layout/shareLink"
+import { LogoutAskButton } from "@/components/features/pop-ops"
+import { ShareDialog } from "@/components/features/shareLink"
 import { useUserLink } from "@/app/api/_handlers/data-handlers"
 import { NavUserProps } from "../types/interfaces"
 

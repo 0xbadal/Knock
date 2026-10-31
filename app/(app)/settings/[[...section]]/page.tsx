@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SettingsView } from "@/components/layout/settings-layout"
+import { SettingsView } from "@/components/features/settings-layout"
 
 export const metadata: Metadata = {
   title: "Settings",

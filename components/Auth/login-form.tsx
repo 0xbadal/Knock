@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
 import { useLogin, readNextPath } from "@/app/api/_handlers/auth-handlers"
-import { NextLink } from "@/components/layout/next-link"
+import { NextLink } from "@/components/features/next-link"
 
 export function LoginForm({
   className,

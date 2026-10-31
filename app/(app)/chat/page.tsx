@@ -8,7 +8,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { NavActions } from "@/components/Nav-bar/navActions"
-import { MessageLayout } from "@/components/layout/message-layout"
+import { ChatShell } from "@/components/features/Message/chat-shell"
 
 export default function Chat() {
 
@@ -33,7 +33,7 @@ export default function Chat() {
         </div>
       </header>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4">
-        <MessageLayout />
+          <ChatShell />
       </div>
     </>
   );

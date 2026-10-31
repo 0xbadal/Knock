@@ -1,15 +1,12 @@
 "use client"
 
-import { MessageContext, UserInfo, ContactInfo } from '@/components/types/interfaces';
+import { MessageContext } from '@/components/types/interfaces';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react'
 
-type RoomConnectionProps = {
-    data: UserInfo | undefined;
-    contact: ContactInfo | undefined;
-}
+type RoomConnectionProps = { toUserId: string | null }
 
-export function RoomConnection({ data, contact }: RoomConnectionProps) {
+export function RoomConnection({ toUserId }: RoomConnectionProps) {
     const [messages, setMessages] = useState<MessageContext[]>([]);
     const [connection, setConnection] = useState(false);
     const wsRef = useRef<WebSocket | null>(null)
@@ -20,11 +17,6 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
     const seenSeqsRef = useRef<Set<number>>(new Set())
     const historyRequestedRef = useRef(false)
     const router = useRouter()
-    const hasRoom = data?.hasConversations
-    const hastoUser = contact?.contactId;
-
-    // Frontend user clicks on Rahul's chat in the sidebar
-    // const userB = contacts.find(c => c.id === selectedContactId);
 
     useEffect(() => {
         // Next only inlines NEXT_PUBLIC_* vars into the browser bundle.
@@ -34,11 +26,7 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
             return
         }
 
-        // /userdata is still loading. Opening now would abort the socket when
-        // `data` arrives, which is what logs "closed before the connection is
-        // established".
-        if (!hasRoom && !hastoUser) return
-        console.log("hastoUser: ", hastoUser);
+        if (!toUserId) return
 
         setMessages([])
         seenSeqsRef.current = new Set()
@@ -56,18 +44,14 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
             ws = socket
             wsRef.current = socket
 
-            // user clicks on a chat with specific user on sidebar
+            // user clicks on a chat with specific user on messageSidebar
             socket.onopen = () => {
                 try {
-                    socket.send(JSON.stringify({ type: 'join' }))
-
-                    console.log("user has joined");
-                    const queued = pendingRef.current
-                    pendingRef.current = []
-                    queued.forEach((text) => {
-                        socket.send(JSON.stringify({ type: 'join', text, toId: hastoUser }));
+                    socket.send(JSON.stringify({ type: 'join', toUserId }))
+                    pendingRef.current.forEach((text) => {
+                        socket.send(JSON.stringify({ type: 'join', text, toId: toUserId }));
                     });
-
+                    pendingRef.current = []
                     setConnection(true);
                 } catch (error) {
                     console.log("Connection lost...", error);
@@ -142,6 +126,7 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
             }
         }, 0)
 
+        console.log("room message: ", messages);
         return () => {
             clearTimeout(timer)
             if (ws) {
@@ -149,7 +134,7 @@ export function RoomConnection({ data, contact }: RoomConnectionProps) {
                 ws.close()
             }
         }
-    }, [hasRoom, hastoUser, router]);
+    }, [toUserId]);
 
     const sendMessage = (text: string) => {
         if (!text) return

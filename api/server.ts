@@ -198,8 +198,6 @@ wss.on('connection', (ws) => {
         } catch {
             return
         }
-        console.log(msg.text)
-        console.log(msg)
 
         if (msg.type === 'join') {
             let room: string;
@@ -253,9 +251,10 @@ wss.on('connection', (ws) => {
             ws.send(JSON.stringify({ type: 'status', user: fromUsername, status: 'Online' }))
 
             for (const [socket, info] of clients) {
-                if (socket === ws || info.roomId !== room || info.fromUserId === fromUserId) continue
+                if (socket === ws || info.fromUserId === fromUserId, info.toUserId === toUserId) continue
                 socket.send(JSON.stringify({ type: 'user-joined', fromUserId, username: fromUsername }))
             }
+            console.log("toUserId: ", toUserId)
             return
         }
 

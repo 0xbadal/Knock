@@ -17,15 +17,16 @@ import {
     MessageFooter,
 } from "@/components/ui/message"
 import { useMessages } from '@/app/api/_providers/message-provider';
-import { MessageContext, UserInfo } from "../types/interfaces";
+import { MessageContext, UserInfo } from "../../types/interfaces";
 
 type MessageHistoryProps = {
     user: UserInfo | undefined;
+    contactId: string | null;
     mine?: (msg: MessageContext) => boolean;
 }
 
-export default function MessageHistory({ user, mine }: MessageHistoryProps) {
-    const { loading, loadingMore, error, messages: historyMessages, hasMore, loadMore } = useMessages();
+export default function MessageHistory({ user, contactId = null }: MessageHistoryProps) {
+    const { loading, loadingMore, error, messages: historyMessages, hasMore, loadMore } = useMessages({ toUserId: contactId });
 
     return (
         <>

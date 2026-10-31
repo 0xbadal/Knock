@@ -91,7 +91,6 @@ function insertMessage(msg: Message) {
             id,
             roomId,
             fromId,
-            toId,
             text,
             seq,
             createdAt: timestamp,

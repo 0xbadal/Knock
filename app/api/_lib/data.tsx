@@ -7,7 +7,7 @@ let userdataRequest: Promise<ApiResult<UserInfo>> | null = null;
 let contactInfoRequest: Promise<ApiResult<ContactInfo[]>> | null = null;
 let invitelinkrequest: Promise<ApiResult<InviteLinkResult>> | null = null;
 let joinroomrequest: Promise<ApiResult<joinRoomList>> | null = null;
-let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null=null;
+let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null = null;
 let userMessagesRequest: Promise<ApiResult<MessagePage>> | null = null;
 let userSidebarDataRequest: Promise<ApiResult<SidebarPage>> | null = null;
 
@@ -35,7 +35,7 @@ export async function verify_userNumber(number: string | undefined): Promise<Api
 export async function add_newContact(contactInfo: Contacts): Promise<ApiResult<ProfileInfo>> {
     if (addcontactrequest) return addcontactrequest;
 
-    addcontactrequest = (async ()=> {
+    addcontactrequest = (async () => {
         try {
             const response = await fetch('/api/users/addContact', {
                 method: "POST",
@@ -46,7 +46,7 @@ export async function add_newContact(contactInfo: Contacts): Promise<ApiResult<P
                 // Flat body: the route reads `req.body.number` (must be E.164).
                 body: JSON.stringify(contactInfo),
             });
-            
+
             const data = response.ok ? ((await response.json()) as ProfileInfo) : undefined;
             return { status: response.status, ok: response.ok, data };
         } catch (error) {
@@ -87,7 +87,7 @@ export function get_userdata(): Promise<ApiResult<UserInfo>> {
 export async function get_userSidbarData(): Promise<ApiResult<SidebarPage>> {
     if (userSidebarDataRequest) return userSidebarDataRequest;
 
-     userSidebarDataRequest = (async () => {
+    userSidebarDataRequest = (async () => {
         try {
             const response = await fetch('/api/users/userSidebarInfo', {
                 method: "GET",
@@ -134,10 +134,10 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
     return contactInfoRequest;
 }
 
-export async function get_userMessages(cursor: number, limit: number): Promise<ApiResult<MessagePage>> {
-      const params = new URLSearchParams();
-  if (cursor) params.set('cursor', String(cursor));
-  if (limit) params.set('limit', String(limit));
+export async function get_userMessages(cursor: number, limit: number, conversationId: string | null): Promise<ApiResult<MessagePage>> {
+    const params = new URLSearchParams();
+    if (cursor) params.set('cursor', String(cursor));
+    if (limit) params.set('limit', String(limit));
 
     if (userMessagesRequest) return userMessagesRequest;
 
@@ -149,7 +149,7 @@ export async function get_userMessages(cursor: number, limit: number): Promise<A
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({cursor, limit}),
+                body: JSON.stringify({ cursor, limit }),
             });
 
             const data = response.ok ? ((await response.json()) as MessagePage) : undefined;

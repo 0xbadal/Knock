@@ -6,7 +6,8 @@ import { get_userMessages } from "../_lib/data";
 import { useRouter } from "next/navigation";
 import { loginPathForCurrentPage } from "../helper";
 
-export function useMessages() {
+type useMessagesProps = {toUserId: string | null}
+export function useMessages({toUserId}: useMessagesProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -23,7 +24,7 @@ export function useMessages() {
     const fetchMessages = async () => {
       try {
         setError(null);
-        const result = await get_userMessages(cursor ?? 0, limit);
+        const result = await get_userMessages(cursor ?? 0, limit, toUserId);
         if (!result.ok) throw new Error(`HTTP ${result.status}`);
         if (result.status === 401) {
           router.replace(loginPathForCurrentPage());

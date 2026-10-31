@@ -8,19 +8,20 @@ import {
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { ChatInput } from "./input-layout"
+import { ChatInput } from "./input-box"
 import { MessageContext } from "@/components/types/interfaces"
 import RoomConnection from "@/app/api/_lib/room-connections"
-import { useUser } from "../../app/api/_providers/user-provider"
-import { useUserContactInfo } from "@/app/api/_providers/contact-provider"
+import { useUser } from "../../../app/api/_providers/user-provider"
 import Image from 'next/image';
 import logo1 from "@/public/background1.jpg"
 import MessageHistory from "./messageHistory"
 
-export function MessageLayout() {
+type MessageLayoutProps = { contactId: string | null }
+
+export function MessageLayout({contactId}: MessageLayoutProps) {
     const { data } = useUser()
-    const { userContactInfo } = useUserContactInfo()
-    const { messages, sendMessage } = RoomConnection({ data, userContactInfo });
+    const { messages, sendMessage } = RoomConnection({ toUserId: contactId })
+    console.log("message: ", messages)
 
     const mine = (msg: MessageContext) => msg.from === data?.userId
 
@@ -49,7 +50,7 @@ export function MessageLayout() {
                         <MessageScroller>
                             <MessageScrollerViewport>
                                 <MessageScrollerContent>
-                                    <MessageHistory user={data} mine={mine} />
+                                    <MessageHistory user={data} contactId={contactId} mine={mine} />
                                     {messages.map((msg) => (
                                         <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor>
                                             <Message align={mine(msg) ? "end" : "start"}>
@@ -66,6 +67,7 @@ export function MessageLayout() {
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 </MessageAvatar>
+                                                <MessageHistory user={data} contactId={contactId} />
                                                 <MessageContent>
                                                     <Bubble>
                                                         <BubbleContent>
