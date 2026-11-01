@@ -5,8 +5,8 @@ import React, { useState } from "react";
 import { get_userMessages } from "../_lib/data";
 import { useRouter } from "next/navigation";
 import { loginPathForCurrentPage } from "../helper";
+import { useMessagesProps } from "@/components/types/providerTypes";
 
-type useMessagesProps = {toUserId: string | null}
 export function useMessages({toUserId}: useMessagesProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

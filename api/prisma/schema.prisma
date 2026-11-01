@@ -33,7 +33,6 @@ model Message {
   text      String
   seq       Int
   createdAt DateTime @default(now())
-  lastSeen  DateTime @updatedAt()          // last time when user was online
   room      Room     @relation(fields: [roomId], references: [id])
   user      User     @relation(fields: [fromId], references: [id])
   @@unique([roomId, seq], name: "roomSeqUnique")

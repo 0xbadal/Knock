@@ -1,22 +1,46 @@
 "use client"
 
 import React from "react"
-import { UserSidebarData } from "@/components/types/interfaces"
-import { MessageLayout } from "./messages"
+import { MessageLayout } from "./messageLayout"
 import { MessageSidebar } from "./messageSidebar"
+import { useUser } from "@/app/api/_providers/user-provider"
+import { useChat } from "@/app/api/_providers/chat-provider"
+import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
+import { sidebarIcons } from "@/components/types/icons"
+import { useSidebar } from "@/components/ui/sidebar"
+import { NavItem } from "@/components/types/interfaces"
 
 export function ChatShell() {
-  const [selectedContact, setSelectedContact] =
-    React.useState<UserSidebarData | null>(null)
+  const { data:userData } = useUser()
+  const { selectedContact, setSelectedContact, messages, sendMessage } = useChat()
+  const { loading:sidebarLoading, error, data:userSidebarData, refresh } = useSidebarDataProvider();
+  const [ activeItem, setActiveItem ] = React.useState<NavItem>(sidebarIcons.navMain[0]);
+  const { setOpen } = useSidebar();
+
+  if (error) {
+    refresh();
+    console.error("something went wrong: ", error);
+  }
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
       <MessageSidebar
         selectedContact={selectedContact}
         onSelectContact={setSelectedContact}
+        userData={userData}
+        sidebarData={userSidebarData}
+        sidebarLoading={sidebarLoading}
+        activeItem={activeItem}
+        setActiveIteam={setActiveItem}
+        setOpen={setOpen}
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <MessageLayout contactId={selectedContact?.toUserId ?? null} />
+        <MessageLayout 
+        userData={userData}
+        messages={messages}
+        sendMessage={sendMessage}
+        toUserId={selectedContact?.toUserId ?? null}
+        />
       </div>
     </div>
   );

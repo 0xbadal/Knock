@@ -3,14 +3,7 @@
 import { useContactInfo } from '@/app/api/_handlers/data-handlers';
 import React, { ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import { ContactInfo } from '../../../components/types/interfaces';
-
-type UserContactInfoContext = {
-    userContactInfo: ContactInfo[] | undefined;
-    connection: boolean;
-    loading: boolean;
-    error: string;
-    refresh: () => void;
-}
+import { UserContactInfoContext } from '@/components/types/providerTypes';
 
 const userContactContext = React.createContext<UserContactInfoContext | null>(null);
 

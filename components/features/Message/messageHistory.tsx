@@ -17,13 +17,7 @@ import {
     MessageFooter,
 } from "@/components/ui/message"
 import { useMessages } from '@/app/api/_providers/message-provider';
-import { MessageContext, UserInfo } from "../../types/interfaces";
-
-type MessageHistoryProps = {
-    user: UserInfo | undefined;
-    contactId: string | null;
-    mine?: (msg: MessageContext) => boolean;
-}
+import { MessageHistoryProps } from "@/components/types/props";
 
 export default function MessageHistory({ user, contactId = null }: MessageHistoryProps) {
     const { loading, loadingMore, error, messages: historyMessages, hasMore, loadMore } = useMessages({ toUserId: contactId });

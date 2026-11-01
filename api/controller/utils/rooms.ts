@@ -103,6 +103,7 @@ async function getMessagesAfter(roomId: string, lastSeq = 0) {
         where: { roomId, seq: { gt: lastSeq } },
         orderBy: { seq: 'asc' },
         take: 50,
+        select: { id: true, fromId: true, text: true, seq: true, createdAt: true },
     });
 
     // Same shape the MQTT `/receive` fan-out sends, so the client's history
@@ -112,7 +113,7 @@ async function getMessagesAfter(roomId: string, lastSeq = 0) {
         seq: m.seq,
         from: m.fromId,
         text: m.text,
-        timestamp: m.createdAt.getTime(),
+        timeStamp: m.createdAt.getTime(),
     }));
 }
 
@@ -136,7 +137,7 @@ async function createGroupRoom(creatorId: string, name = "") {
     });
 
     // Creator is always a member
-    await prisma.groupMembers.createMany({
+    await prisma.roomMember.createMany({
         data: {
             roomId: roomId,
             userId: creatorId,
@@ -155,7 +156,7 @@ async function addGroupMember(roomId: string, userId: string) {
 
     if (!exist) throw new Error('Group not found');
 
-    await prisma.groupMembers.createMany({
+    await prisma.roomMember.createMany({
         data: {
             roomId: roomId,
             userId: userId,

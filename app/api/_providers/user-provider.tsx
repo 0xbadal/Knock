@@ -5,13 +5,7 @@ import type { UserInfo } from "@/components/types/interfaces"
 import { get_userdata } from "../_lib/data"
 import { useRouter } from "next/navigation"
 import { loginPathForCurrentPage } from "../helper"
-
-type UserContextValue = {
-  data: UserInfo | undefined
-  loading: boolean
-  error: string
-  refresh: () => void
-}
+import { UserContextValue } from "@/components/types/providerTypes"
 
 const UserContext = React.createContext<UserContextValue | null>(null)
 

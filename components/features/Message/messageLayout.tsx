@@ -1,5 +1,3 @@
-"use client"
-
 import {
     Message,
     MessageAvatar,
@@ -9,21 +7,15 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { ChatInput } from "./input-box"
-import { MessageContext } from "@/components/types/interfaces"
-import RoomConnection from "@/app/api/_lib/room-connections"
-import { useUser } from "../../../app/api/_providers/user-provider"
+import { MessageContext, UserInfo } from "@/components/types/interfaces"
 import Image from 'next/image';
 import logo1 from "@/public/background1.jpg"
 import MessageHistory from "./messageHistory"
+import { MessageLayoutProps } from "@/components/types/props"
 
-type MessageLayoutProps = { contactId: string | null }
+export function MessageLayout({userData, messages, sendMessage, toUserId}: MessageLayoutProps) {
 
-export function MessageLayout({contactId}: MessageLayoutProps) {
-    const { data } = useUser()
-    const { messages, sendMessage } = RoomConnection({ toUserId: contactId })
-    console.log("message: ", messages)
-
-    const mine = (msg: MessageContext) => msg.from === data?.userId
+    const mine = (msg: MessageContext) => msg.from === userData?.userId
 
     const handleVoice = () => {
         // your recording logic
@@ -50,7 +42,7 @@ export function MessageLayout({contactId}: MessageLayoutProps) {
                         <MessageScroller>
                             <MessageScrollerViewport>
                                 <MessageScrollerContent>
-                                    <MessageHistory user={data} contactId={contactId} mine={mine} />
+                                    <MessageHistory user={userData} contactId={toUserId} mine={mine} />
                                     {messages.map((msg) => (
                                         <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor>
                                             <Message align={mine(msg) ? "end" : "start"}>
@@ -58,7 +50,7 @@ export function MessageLayout({contactId}: MessageLayoutProps) {
                                                     <Avatar>
                                                         <AvatarFallback>
                                                             {mine(msg)
-                                                                ? data?.username.split(' ')
+                                                                ? userData?.username.split(' ')
                                                                     .map(word => word.charAt(0).toUpperCase())
                                                                     .join('')
                                                                 : msg.from.split(' ')
@@ -67,17 +59,9 @@ export function MessageLayout({contactId}: MessageLayoutProps) {
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 </MessageAvatar>
-                                                <MessageHistory user={data} contactId={contactId} />
                                                 <MessageContent>
                                                     <Bubble>
                                                         <BubbleContent>
-                                                            {msg.text.length <= 0 &&
-                                                                <div className="relative z-10 flex flex-1 items-center justify-center p-4">
-                                                                    <h1 className="text-black text-4xl font-bold text-center">
-                                                                        There is no contact, you may want to add
-                                                                    </h1>
-                                                                </div>
-                                                            }
                                                             {msg.text}
                                                         </BubbleContent>
                                                     </Bubble>

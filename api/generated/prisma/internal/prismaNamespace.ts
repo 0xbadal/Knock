@@ -999,8 +999,7 @@ export const MessageScalarFieldEnum = {
   fromId: 'fromId',
   text: 'text',
   seq: 'seq',
-  createdAt: 'createdAt',
-  lastSeen: 'lastSeen'
+  createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]

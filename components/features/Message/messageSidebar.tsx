@@ -1,6 +1,3 @@
-"use client"
-
-import * as React from "react"
 import { Label } from "@/components/ui/label"
 import {
   Sidebar,
@@ -13,24 +10,16 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Switch } from "@/components/ui/switch"
 import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
-import { useUser } from "@/app/api/_providers/user-provider"
 import { NavSecondary } from "../../Nav-bar/navbar-layout"
 import { sidebarIcons } from "../../types/icons"
 import { NavUserWrapper } from "../../Nav-bar/navWrapper"
-import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
 import { Spinner } from "../../ui/spinner"
-import { UserSidebarData } from "../../types/interfaces"
-
-type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  selectedContact: UserSidebarData | null;
-  onSelectContact: React.Dispatch<React.SetStateAction<UserSidebarData | null>>;
-};
+import { MessageSidebarProps } from "@/components/types/props"
 
 /**
  * 
@@ -40,12 +29,14 @@ type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
 export function MessageSidebar({
   selectedContact,
   onSelectContact,
+  userData,
+  userSidebarData,
+  sidebarLoading,
+  activeItem,
+  setActiveItem,
+  setOpen,
   ...props
 }: MessageSidebarProps) {
-  const [activeItem, setActiveItem] = React.useState(sidebarIcons.navMain[0]);
-  const { data: user } = useUser();
-  const { setOpen } = useSidebar();
-  const { loading, error, data, refresh } = useSidebarDataProvider();
   
   return (
     <Sidebar
@@ -105,7 +96,7 @@ export function MessageSidebar({
           <NavSecondary items={sidebarIcons.navSecondary} className="mt-auto" />
         </SidebarContent>
         <SidebarFooter>
-          {user ? <NavUserWrapper user={user} /> : <span> <UserRoundPen size={18} /></span>}
+          {userData ? <NavUserWrapper user={userData} /> : <span> <UserRoundPen size={18} /></span>}
         </SidebarFooter>
       </Sidebar>
 
@@ -127,9 +118,9 @@ export function MessageSidebar({
         <SidebarContent>
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
-              {loading && <Spinner />}
+              {sidebarLoading && <Spinner />}
               {/* Use the array via .map */}
-              {!loading && !error && data?.sidebarData.map((contact, index) => (
+              {!sidebarLoading && userSidebarData?.sidebarData.map((contact, index) => (
                 <button
                 key={index}
                 onClick={ () => {onSelectContact(contact)} }
@@ -150,7 +141,7 @@ export function MessageSidebar({
                       })}
                     </span>
                   </div>
-                  <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces">
+                  <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces text-left">
                     {contact.lastMessage}
                   </span>
                 </button>

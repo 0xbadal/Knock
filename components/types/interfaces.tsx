@@ -127,3 +127,10 @@ export interface joinRoomList {
     joined: boolean,
     alreadyJoined: boolean,
 }
+
+export type NavItem = {
+  title: string;
+  url: string;
+  icon: React.JSX.Element;
+  isActive: boolean;
+};
