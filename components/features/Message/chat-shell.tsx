@@ -12,7 +12,7 @@ import { NavItem } from "@/components/types/interfaces"
 
 export function ChatShell() {
   const { data:userData } = useUser()
-  const { selectedContact, setSelectedContact, messages, sendMessage } = useChat()
+  const { selectedContact, setSelectedContact, messages, sendMessage, status } = useChat()
   const { loading:sidebarLoading, error, data:userSidebarData, refresh } = useSidebarDataProvider();
   const [ activeItem, setActiveItem ] = React.useState<NavItem>(sidebarIcons.navMain[0]);
   const { setOpen } = useSidebar();
@@ -22,16 +22,18 @@ export function ChatShell() {
     console.error("something went wrong: ", error);
   }
 
+  const seen = status === 'Online' ? true : false;
+
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
       <MessageSidebar
         selectedContact={selectedContact}
         onSelectContact={setSelectedContact}
         userData={userData}
-        sidebarData={userSidebarData}
+        userSidebarData={userSidebarData}
         sidebarLoading={sidebarLoading}
         activeItem={activeItem}
-        setActiveIteam={setActiveItem}
+        setActiveItem={setActiveItem}
         setOpen={setOpen}
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">

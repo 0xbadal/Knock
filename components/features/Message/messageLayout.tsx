@@ -1,21 +1,30 @@
+"use client"
+
+import * as React from "react"
 import {
     Message,
     MessageAvatar,
     MessageContent,
 } from "@/components/ui/message"
-import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import { Bubble, BubbleContent, BubbleReactions } from "@/components/ui/bubble"
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { ChatInput } from "./input-box"
-import { MessageContext, UserInfo } from "@/components/types/interfaces"
+import { MessageContext } from "@/components/types/interfaces"
 import Image from 'next/image';
 import logo1 from "@/public/background1.jpg"
 import MessageHistory from "./messageHistory"
 import { MessageLayoutProps } from "@/components/types/props"
+import { EmojiPicker } from "./emoji-picker"
 
-export function MessageLayout({userData, messages, sendMessage, toUserId}: MessageLayoutProps) {
+export function MessageLayout({ userData, messages, sendMessage, toUserId }: MessageLayoutProps) {
+    const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
 
     const mine = (msg: MessageContext) => msg.from === userData?.userId
+
+    const setMessageReactions = (messageId: string, next: string[]) => {
+        setReactions((prev) => ({ ...prev, [messageId]: next }))
+    }
 
     const handleVoice = () => {
         // your recording logic
@@ -41,10 +50,10 @@ export function MessageLayout({userData, messages, sendMessage, toUserId}: Messa
                     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
                         <MessageScroller>
                             <MessageScrollerViewport>
-                                <MessageScrollerContent>
+                                <MessageScrollerContent className="gap-8 px-3 pb-8">
                                     <MessageHistory user={userData} contactId={toUserId} mine={mine} />
                                     {messages.map((msg) => (
-                                        <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor>
+                                        <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor className="[content-visibility:visible]">
                                             <Message align={mine(msg) ? "end" : "start"}>
                                                 <MessageAvatar>
                                                     <Avatar>
@@ -60,10 +69,26 @@ export function MessageLayout({userData, messages, sendMessage, toUserId}: Messa
                                                     </Avatar>
                                                 </MessageAvatar>
                                                 <MessageContent>
-                                                    <Bubble>
+                                                    <Bubble variant={mine(msg) ? "default" : "tinted"}>
                                                         <BubbleContent>
-                                                            {msg.text}
+                                                            <span>{msg.text}</span>
                                                         </BubbleContent>
+                                                        <BubbleReactions
+                                                            role="group"
+                                                            aria-label="Reactions"
+                                                            side="bottom"
+                                                            align={mine(msg) ? "end" : "start"}
+                                                            className="top-full bottom-auto translate-y-0 bg-transparent ring-0"
+                                                        >
+                                                            <EmojiPicker
+                                                                mode="reaction"
+                                                                align={mine(msg) ? "end" : "start"}
+                                                                reactions={reactions[msg.id] ?? []}
+                                                                onReactionChange={(next) =>
+                                                                    setMessageReactions(msg.id, next)
+                                                                }
+                                                            />
+                                                        </BubbleReactions>
                                                     </Bubble>
                                                 </MessageContent>
                                             </Message>
@@ -81,8 +106,12 @@ export function MessageLayout({userData, messages, sendMessage, toUserId}: Messa
                     </MessageScrollerProvider>
                 </div>
 
-                <div className="relative z-10 shrink-0 p-2">
-                    <ChatInput onSend={sendMessage} onFileSelect={handleFiles} onVoiceStart={handleVoice} />
+                <div className="relative z-10 shrink-0">
+                    <ChatInput
+                        onSend={sendMessage}
+                        onFileSelect={handleFiles}
+                        onVoiceStart={handleVoice}
+                    />
                 </div>
             </div>
         </div>

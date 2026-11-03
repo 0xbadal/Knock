@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useContext } from "react"
 import { createContext } from "react"
 import useRoomConnection from "@/app/api/_lib/room-connections"

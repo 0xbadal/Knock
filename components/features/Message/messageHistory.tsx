@@ -19,7 +19,7 @@ import {
 import { useMessages } from '@/app/api/_providers/message-provider';
 import { MessageHistoryProps } from "@/components/types/props";
 
-export default function MessageHistory({ user, contactId = null }: MessageHistoryProps) {
+export default function MessageHistory({ user, contactId = null, mine }: MessageHistoryProps) {
     const { loading, loadingMore, error, messages: historyMessages, hasMore, loadMore } = useMessages({ toUserId: contactId });
 
     return (
@@ -30,13 +30,13 @@ export default function MessageHistory({ user, contactId = null }: MessageHistor
                         <Avatar>
                             <AvatarImage src={user?.avatar} alt="@me" />
                             <AvatarFallback>
-                                {/* {mine
+                                {mine
                                 ? user?.username.split(' ')
                                         .map(word => word.charAt(0).toUpperCase())
                                 .join('')
-                                : msg.from.split(' ')
+                                : historyMessages?.messages[0].from.split(' ')
                                         .map(word => word.charAt(0).toUpperCase())
-                                        .join('')} */}
+                                        .join('')}
                             </AvatarFallback>
                         </Avatar>
                     </MessageAvatar>

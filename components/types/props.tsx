@@ -5,9 +5,9 @@ import { Sidebar } from "../ui/sidebar";
 export type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
   selectedContact: UserSidebarData | null;
   onSelectContact: React.Dispatch<React.SetStateAction<UserSidebarData | null>>;
-  userData: UserInfo | null;
-  userSidebarData: SidebarPage | null;
-  sidebarLoading: boolean | null;
+  userData: UserInfo | undefined;
+  userSidebarData: SidebarPage | undefined;
+  sidebarLoading: boolean;
   activeItem: NavItem;
   setActiveItem: React.Dispatch<React.SetStateAction<NavItem>>;
   setOpen: (open: boolean) => void;

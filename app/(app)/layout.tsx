@@ -17,7 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             } as React.CSSProperties
           }
         >
-          <SidebarInset>{children}</SidebarInset>
+          <SidebarInset className="h-svh min-h-0 overflow-y-auto scrollbar-gutter-stable">{children}</SidebarInset>
         </SidebarProvider>
       </ContactProvider>
     </UserProvider>
