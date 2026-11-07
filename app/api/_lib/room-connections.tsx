@@ -6,9 +6,14 @@ import { useEffect, useRef, useState } from 'react'
 
 type RoomConnectionProps = { toUserId: string | null }
 
+// Must match the page size the API returns for `type: 'history'`.
+const PAGE_SIZE = 50
+
 export function RoomConnection({ toUserId }: RoomConnectionProps) {
     const [messages, setMessages] = useState<MessageContext[]>([]);
     const [connection, setConnection] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [hasMore, setHasMore] = useState(false);
     const wsRef = useRef<WebSocket | null>(null)
     const pendingRef = useRef<string[]>([])
     const lastSeqRef = useRef(0)
@@ -16,6 +21,12 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
     // what stops duplicates from a history backfill racing a live message.
     const seenSeqsRef = useRef<Set<number>>(new Set())
     const historyRequestedRef = useRef(false)
+    // Oldest seq currently in the list; the cursor for the next older page.
+    const oldestSeqRef = useRef<number | null>(null)
+    const hasMoreRef = useRef(false)
+    const historyLoadingRef = useRef(false)
+    // Cursor of the in-flight backwards request (null = initial/forward load).
+    const pendingBeforeSeqRef = useRef<number | null>(null)
     const router = useRouter()
 
     useEffect(() => {
@@ -33,6 +44,12 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         lastSeqRef.current = 0
         pendingRef.current = []
         historyRequestedRef.current = false
+        oldestSeqRef.current = null
+        hasMoreRef.current = false
+        historyLoadingRef.current = false
+        pendingBeforeSeqRef.current = null
+        setHasMore(false)
+        setLoadingMore(false)
 
         let ws: WebSocket | null = null
 
@@ -76,20 +93,53 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                 }
 
                 if (msg.type === 'status') {
-                    // Ack of our own join, pull anything posted before we connected.
+                    // Ack of our own join. Open on the newest page; older pages
+                    // come from `loadMore` as the user scrolls up.
                     if (!historyRequestedRef.current) {
                         historyRequestedRef.current = true
-                        socket.send(JSON.stringify({ type: 'history', lastSeq: lastSeqRef.current }))
+                        historyLoadingRef.current = true
+                        socket.send(JSON.stringify({ type: 'history' }))
                     }
                     return
                 }
 
                 if (msg.type === 'history') {
                     const rows: MessageContext[] = msg.messages ?? []
+                    const requestedBefore = pendingBeforeSeqRef.current
+
+                    historyLoadingRef.current = false
+                    pendingBeforeSeqRef.current = null
+                    setLoadingMore(false)
+
+                    let added = 0
                     rows.forEach((m) => {
+                        if (!seenSeqsRef.current.has(m.seq)) added += 1
                         seenSeqsRef.current.add(m.seq)
                         lastSeqRef.current = Math.max(lastSeqRef.current, m.seq)
                     })
+
+                    if (rows.length > 0) {
+                        // Rows arrive ascending, so [0] is the oldest in the page.
+                        const oldest = rows[0].seq
+                        oldestSeqRef.current =
+                            oldestSeqRef.current === null
+                                ? oldest
+                                : Math.min(oldestSeqRef.current, oldest)
+                    }
+
+                    let more =
+                        typeof msg.hasMore === 'boolean'
+                            ? msg.hasMore
+                            : rows.length >= PAGE_SIZE
+
+                    // A backwards page that adds nothing means the cursor is
+                    // exhausted (also stops an infinite loop against a server
+                    // that ignores `beforeSeq`).
+                    if (requestedBefore !== null && added === 0) more = false
+
+                    hasMoreRef.current = more
+                    setHasMore(more)
+
                     // Merge rather than replace: live messages can land while the
                     // backfill is in flight.
                     setMessages(prev => {
@@ -148,7 +198,24 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         ws.send(JSON.stringify({ type: 'message', text: text }));
     }
 
-    return ({ sendMessage, connection, messages });
+    // Fetch the page of messages immediately older than what we already have.
+    // Called from the scroll container when the user reaches the top; the
+    // guards live in refs so repeated scroll events can't stack requests.
+    const loadMore = () => {
+        const ws = wsRef.current
+        if (!ws || ws.readyState !== WebSocket.OPEN) return
+        if (!hasMoreRef.current || historyLoadingRef.current) return
+
+        const beforeSeq = oldestSeqRef.current
+        if (!beforeSeq) return
+
+        historyLoadingRef.current = true
+        pendingBeforeSeqRef.current = beforeSeq
+        setLoadingMore(true)
+        ws.send(JSON.stringify({ type: 'history', beforeSeq }))
+    }
+
+    return ({ sendMessage, connection, messages, loadMore, loadingMore, hasMore });
 }
 
 export default RoomConnection;

@@ -12,17 +12,11 @@ import { NavItem } from "@/components/types/interfaces"
 
 export function ChatShell() {
   const { data:userData } = useUser()
-  const { selectedContact, setSelectedContact, messages, sendMessage, status } = useChat()
-  const { loading:sidebarLoading, error, data:userSidebarData, refresh } = useSidebarDataProvider();
+  const { selectedContact, setSelectedContact, messages, sendMessage, status, loadMore, loadingMore } = useChat()
+  const { loading:sidebarLoading, error: SidebarError, data:userSidebarData, refresh } = useSidebarDataProvider();
   const [ activeItem, setActiveItem ] = React.useState<NavItem>(sidebarIcons.navMain[0]);
+  const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
   const { setOpen } = useSidebar();
-
-  if (error) {
-    refresh();
-    console.error("something went wrong: ", error);
-  }
-
-  const seen = status === 'Online' ? true : false;
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -42,6 +36,10 @@ export function ChatShell() {
         messages={messages}
         sendMessage={sendMessage}
         toUserId={selectedContact?.toUserId ?? null}
+        reactions={reactions}
+        setReactions={setReactions}
+        loadMore={loadMore}
+        loadingMore={loadingMore}
         />
       </div>
     </div>

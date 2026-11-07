@@ -98,6 +98,25 @@ function insertMessage(msg: Message) {
     });
 }
 
+// Same shape the MQTT `/receive` fan-out sends, so the client's history and
+// live-message paths stay interchangeable. The field is `timestamp` (the
+// client reads `msg.timestamp`), not `timeStamp`.
+function toClientMessage(m: {
+    id: string
+    seq: number
+    fromId: string
+    text: string
+    createdAt: Date
+}) {
+    return {
+        id: m.id,
+        seq: m.seq,
+        from: m.fromId,
+        text: m.text,
+        timestamp: m.createdAt.getTime(),
+    };
+}
+
 async function getMessagesAfter(roomId: string, lastSeq = 0) {
     const rows = await prisma.message.findMany({
         where: { roomId, seq: { gt: lastSeq } },
@@ -108,13 +127,24 @@ async function getMessagesAfter(roomId: string, lastSeq = 0) {
 
     // Same shape the MQTT `/receive` fan-out sends, so the client's history
     // and live-message paths are interchangeable.
-    return rows.map((m) => ({
-        id: m.id,
-        seq: m.seq,
-        from: m.fromId,
-        text: m.text,
-        timeStamp: m.createdAt.getTime(),
-    }));
+    return rows.map(toClientMessage);
+}
+
+// One page of older messages, newest-first in the DB query so a chat opens on
+// the latest page and "load more" walks backwards by seq.
+async function getMessagesBefore(roomId: string, beforeSeq?: number, limit = 50) {
+    const rows = await prisma.message.findMany({
+        where: { roomId, ...(beforeSeq && beforeSeq > 0 ? { seq: { lt: beforeSeq } } : {}) },
+        orderBy: { seq: 'desc' },
+        // One extra row tells us whether there is another page without a count.
+        take: limit + 1,
+        select: { id: true, fromId: true, text: true, seq: true, createdAt: true },
+    });
+
+    const hasMore = rows.length > limit;
+    const page = rows.slice(0, limit).reverse(); // back to ascending for display
+
+    return { messages: page.map(toClientMessage), hasMore };
 }
 
 // --- Group CRUD ---
@@ -211,6 +241,7 @@ const db = {
     nextSeqForRoom,
     insertMessage,
     getMessagesAfter,
+    getMessagesBefore,
     createGroupRoom,
     addGroupMember,
     removeGroupMember,

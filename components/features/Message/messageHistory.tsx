@@ -1,63 +1,21 @@
-import {
-    Avatar,
-    AvatarFallback,
-    AvatarImage,
-} from "@/components/ui/avatar"
-import {
-    Bubble,
-    BubbleContent,
-    BubbleGroup,
-    BubbleReactions,
-} from "@/components/ui/bubble"
-import { Marker, MarkerContent } from "@/components/ui/marker"
-import {
-    Message,
-    MessageAvatar,
-    MessageContent,
-    MessageFooter,
-} from "@/components/ui/message"
-import { useMessages } from '@/app/api/_providers/message-provider';
 import { MessageHistoryProps } from "@/components/types/props";
 
-export default function MessageHistory({ user, contactId = null, mine }: MessageHistoryProps) {
-    const { loading, loadingMore, error, messages: historyMessages, hasMore, loadMore } = useMessages({ toUserId: contactId });
+// Overlay shown while an older page is in flight. It lives outside the scroll
+// content on purpose: adding/removing a row at the top would move the messages
+// the user is reading, so this floats above the viewport instead.
+export default function MessageHistory({ loading }: MessageHistoryProps) {
+    if (!loading) return null
 
     return (
-        <>
-            <div className="flex w-full max-w-sm flex-col gap-6 py-12">
-                <Message align="end">
-                    <MessageAvatar>
-                        <Avatar>
-                            <AvatarImage src={user?.avatar} alt="@me" />
-                            <AvatarFallback>
-                                {mine
-                                ? user?.username.split(' ')
-                                        .map(word => word.charAt(0).toUpperCase())
-                                .join('')
-                                : historyMessages?.messages[0].from.split(' ')
-                                        .map(word => word.charAt(0).toUpperCase())
-                                        .join('')}
-                            </AvatarFallback>
-                        </Avatar>
-                    </MessageAvatar>
-                    <MessageContent>
-                        <Bubble>
-                            <BubbleContent>
-                                {loading &&
-                                    historyMessages?.messages.map((msg) =>
-                                        <span key={msg.id}>{msg.text}</span>
-                                    )
-                                }
-                            </BubbleContent>
-                            {/* For future feature implementation */}
-                            {/* <MessageFooter>Delivered</MessageFooter> */}
-                            {/* <BubbleReactions aria-label="Reactions: thumbs up">
-                                <span>👍</span>
-                            </BubbleReactions> */}
-                        </Bubble>
-                    </MessageContent>
-                </Message>
+        <div
+            role="status"
+            aria-label="Loading older messages"
+            className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center"
+        >
+            <div className="flex items-center gap-2 rounded-full bg-background/90 px-3 py-1.5 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
+                <span className="size-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Loading older messages…
             </div>
-        </>
-    );
+        </div>
+    )
 }

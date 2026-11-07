@@ -1,7 +1,7 @@
 "use client"
 
 import { GalleryVerticalEnd } from "lucide-react"
-import { SignupForm } from "@/components/Auth/signup-form"
+import { SignupForm } from "@/components/features/Auth/signup-form"
 
 export default function SignupPage() {
   return (

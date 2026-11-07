@@ -1,7 +1,7 @@
 "use client"
 
 import { GalleryVerticalEnd } from "lucide-react"
-import { LoginForm } from "@/components/Auth/login-form"
+import { LoginForm } from "@/components/features/Auth/login-form"
 
 export default function LoginPage() {
   return (

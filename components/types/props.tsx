@@ -1,4 +1,4 @@
-import { MessageContext, UserSidebarData } from "./interfaces";
+import { MessageContext, MessagePage, UserSidebarData } from "./interfaces";
 import { NavItem, SidebarPage, UserInfo } from "./interfaces"
 import { Sidebar } from "../ui/sidebar";
 
@@ -18,10 +18,16 @@ export type MessageLayoutProps = {
     messages: MessageContext[],
     sendMessage: (text: string) => void,
     toUserId: string | null,
+    reactions: Record<string, string[]>,
+    setReactions: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
+    loadMore: () => void,
+    loadingMore: boolean | null,
 }
 
 export type MessageHistoryProps = {
-    user: UserInfo | undefined;
-    contactId: string | null;
-    mine?: (msg: MessageContext) => boolean;
+    // fromUsername: string | undefined;
+    // mine?: (msg: MessageContext) => boolean;
+    // prevMessages: MessagePage | undefined,
+    // loadMore: () => void,
+    loading: boolean | null,
 }

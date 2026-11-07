@@ -1,13 +1,11 @@
-"use client"
-
-import * as React from "react"
 import {
     Message,
     MessageAvatar,
     MessageContent,
 } from "@/components/ui/message"
 import { Bubble, BubbleContent, BubbleReactions } from "@/components/ui/bubble"
-import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
+import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, 
+   MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { ChatInput } from "./input-box"
 import { MessageContext } from "@/components/types/interfaces"
@@ -16,22 +14,24 @@ import logo1 from "@/public/background1.jpg"
 import MessageHistory from "./messageHistory"
 import { MessageLayoutProps } from "@/components/types/props"
 import { EmojiPicker } from "./emoji-picker"
+import type { UIEvent } from "react"
+import { Handlee } from "next/font/google"
 
-export function MessageLayout({ userData, messages, sendMessage, toUserId }: MessageLayoutProps) {
-    const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
+// Start fetching the previous page just before the user hits the very top.
+const LOAD_MORE_THRESHOLD = 80
+
+export function MessageLayout({ userData, messages, sendMessage, toUserId, reactions, setReactions, loadMore, loadingMore }: MessageLayoutProps) {
 
     const mine = (msg: MessageContext) => msg.from === userData?.userId
 
+    const handleScroll = (event: UIEvent<HTMLDivElement>) => {
+        if (event.currentTarget.scrollTop > LOAD_MORE_THRESHOLD) return
+        // `loadMore` is itself guarded (no socket, no more pages, in flight).
+        loadMore()
+    }
+
     const setMessageReactions = (messageId: string, next: string[]) => {
         setReactions((prev) => ({ ...prev, [messageId]: next }))
-    }
-
-    const handleVoice = () => {
-        // your recording logic
-    }
-
-    const handleFiles = () => {
-        // your upload logic
     }
 
     return (
@@ -49,9 +49,8 @@ export function MessageLayout({ userData, messages, sendMessage, toUserId }: Mes
                     />
                     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
                         <MessageScroller>
-                            <MessageScrollerViewport>
+                            <MessageScrollerViewport onScroll={handleScroll}>
                                 <MessageScrollerContent className="gap-8 px-3 pb-8">
-                                    <MessageHistory user={userData} contactId={toUserId} mine={mine} />
                                     {messages.map((msg) => (
                                         <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor className="[content-visibility:visible]">
                                             <Message align={mine(msg) ? "end" : "start"}>
@@ -71,6 +70,7 @@ export function MessageLayout({ userData, messages, sendMessage, toUserId }: Mes
                                                 <MessageContent>
                                                     <Bubble variant={mine(msg) ? "default" : "tinted"}>
                                                         <BubbleContent>
+                                                            {/* current messages */}
                                                             <span>{msg.text}</span>
                                                         </BubbleContent>
                                                         <BubbleReactions
@@ -101,6 +101,7 @@ export function MessageLayout({ userData, messages, sendMessage, toUserId }: Mes
                                             </Marker> */}
                                 </MessageScrollerContent>
                             </MessageScrollerViewport>
+                            <MessageHistory loading={loadingMore} />
                             <MessageScrollerButton />
                         </MessageScroller>
                     </MessageScrollerProvider>
@@ -109,8 +110,6 @@ export function MessageLayout({ userData, messages, sendMessage, toUserId }: Mes
                 <div className="relative z-10 shrink-0">
                     <ChatInput
                         onSend={sendMessage}
-                        onFileSelect={handleFiles}
-                        onVoiceStart={handleVoice}
                     />
                 </div>
             </div>

@@ -7,6 +7,9 @@ export type ChatContextValue = {
     status: "Online" | "Offline"
     messages: MessageContext[]
     sendMessage: (text: string) => void
+    loadMore: () => void
+    loadingMore: boolean
+    hasMore: boolean
 }
 
 export type UserContactInfoContext = {

@@ -52,6 +52,7 @@ type WsMessage = {
     text?: string
     roomId?: string
     lastSeq?: number
+    beforeSeq?: number
     name?: string
     toUserId?: string
 }
@@ -291,9 +292,28 @@ wss.on('connection', (ws) => {
         }
 
         if (msg.type === 'history') {
+            const limit = 50
+            const beforeSeq = Number(msg.beforeSeq)
             const lastSeq = Number(msg.lastSeq ?? 0)
-            const messages = await db.getMessagesAfter(info.roomId, Number.isFinite(lastSeq) ? lastSeq : 0)
-            ws.send(JSON.stringify({ type: 'history', messages }))
+
+            // Older page: walk backwards from the oldest message the client
+            // already has (scroll-to-top pagination).
+            if (Number.isFinite(beforeSeq) && beforeSeq > 0) {
+                const page = await db.getMessagesBefore(info.roomId, beforeSeq, limit)
+                ws.send(JSON.stringify({ type: 'history', messages: page.messages, hasMore: page.hasMore }))
+                return
+            }
+
+            // Forward backfill from a known seq (reconnect / gap fill).
+            if (Number.isFinite(lastSeq) && lastSeq > 0) {
+                const messages = await db.getMessagesAfter(info.roomId, lastSeq)
+                ws.send(JSON.stringify({ type: 'history', messages, hasMore: messages.length >= limit }))
+                return
+            }
+
+            // No cursor: open on the newest page, not the oldest one.
+            const page = await db.getMessagesBefore(info.roomId, undefined, limit)
+            ws.send(JSON.stringify({ type: 'history', messages: page.messages, hasMore: page.hasMore }))
             return
         }
 

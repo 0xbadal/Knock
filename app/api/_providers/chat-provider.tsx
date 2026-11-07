@@ -12,15 +12,25 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [selectedContact, setSelectedContact] =
     React.useState<UserSidebarData | null>(null)
 
-  const { messages, sendMessage, connection } = useRoomConnection({
-    toUserId: selectedContact?.toUserId ?? null,
-  })
+  const { messages, sendMessage, connection, loadMore, loadingMore, hasMore } =
+    useRoomConnection({
+      toUserId: selectedContact?.toUserId ?? null,
+    })
 
   const status = connection ? "Online" : "Offline"
 
   return (
     <ChatContext.Provider
-      value={{ selectedContact, setSelectedContact, status, messages, sendMessage }}
+      value={{
+        selectedContact,
+        setSelectedContact,
+        status,
+        messages,
+        sendMessage,
+        loadMore,
+        loadingMore,
+        hasMore,
+      }}
     >
       {children}
     </ChatContext.Provider>
