@@ -84,6 +84,8 @@ export const EmojiPicker = ({
         side="bottom"
         align={popoverAlign}
         sideOffset={8}
+        // In input mode the caret must go back to the textarea, not the trigger.
+        finalFocus={isReaction ? undefined : false}
         className="w-auto overflow-hidden p-0 shadow-lg ring-0"
       >
         <Picker

@@ -30,7 +30,7 @@ export default function Chat() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <div className="ml-auto px-3">
+          <div className="px-3">
             <NavActions />
           </div>
         </header>

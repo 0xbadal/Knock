@@ -7,7 +7,7 @@ import { Bubble, BubbleContent, BubbleReactions } from "@/components/ui/bubble"
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, 
    MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { ChatInput } from "./input-box"
+import { ChatInput } from "./Input-Box/input-box"
 import { MessageContext } from "@/components/types/interfaces"
 import Image from 'next/image';
 import logo1 from "@/public/background1.jpg"

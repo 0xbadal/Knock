@@ -107,10 +107,10 @@ export function MessageSidebar({
             <div className="text-base font-medium text-foreground">
               {activeItem?.title}
             </div>
-            <Label className="flex items-center gap-2 text-sm">
+            {/* <Label className="flex items-center gap-2 text-sm">
               <span>Unreads</span>
               <Switch className="shadow-none" />
-            </Label>
+            </Label> */}
           </div>
           <SidebarInput placeholder="Type to search..." onChange={() => { }} />
         </SidebarHeader>
