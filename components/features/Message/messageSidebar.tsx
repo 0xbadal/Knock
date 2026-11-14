@@ -1,4 +1,3 @@
-import { Label } from "@/components/ui/label"
 import {
   Sidebar,
   SidebarContent,
@@ -12,14 +11,13 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Switch } from "@/components/ui/switch"
 import { TerminalIcon, UserRoundPen } from "lucide-react"
 import Link from 'next/link'
-import { NavSecondary } from "../../Nav-bar/navbar-layout"
 import { sidebarIcons } from "../../types/icons"
-import { NavUserWrapper } from "../../Nav-bar/navWrapper"
 import { Spinner } from "../../ui/spinner"
 import { MessageSidebarProps } from "@/components/types/props"
+import { SidebarUserAvatar } from "../ChatSidebar/sidebarUserAvatar"
+import { NavSecondary } from "../ChatSidebar/sidebarNavButtons"
 
 /**
  * 
@@ -35,14 +33,17 @@ export function MessageSidebar({
   activeItem,
   setActiveItem,
   setOpen,
+  status,
   ...props
 }: MessageSidebarProps) {
-  
+
+  const visible = status === "Online"
+
   return (
     <Sidebar
-    collapsible="icon"
-    className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
-    {...props}
+      collapsible="icon"
+      className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
+      {...props}
     >
       <Sidebar
         collapsible="none"
@@ -122,28 +123,35 @@ export function MessageSidebar({
               {/* Use the array via .map */}
               {!sidebarLoading && userSidebarData?.sidebarData.map((contact, index) => (
                 <button
-                key={index}
-                onClick={ () => {onSelectContact(contact)} }
-                className={`flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground 
-                  ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
+                  key={index}
+                  onClick={() => { onSelectContact(contact) }}
+                  className={`flex items-start gap-3 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
+    ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
                 >
-                  <div className="flex w-full items-center gap-2">
-                      <Avatar>
-                        <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
-                        <AvatarFallback>
-                          {contact.toUsername?.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                  <span className="font-medium">{contact.toUsername}</span>
-                    <span className="ml-auto text-xs">
-                      {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
-                        month: 'short', day: 'numeric', year: 'numeric',
-                      })}
-                    </span>
+                  <Avatar className="size-11 shrink-0">
+                    <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
+                    <AvatarFallback>
+                      {contact.toUsername?.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                    <div className="flex w-full items-center gap-2">
+                      <span className="truncate font-medium">{contact.toUsername}</span>
+                      <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                        {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
+                          month: 'short', day: 'numeric', year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                    {visible ? (
+                      <span className="self-start runcate text-xs text-muted-foreground">{status}</span>
+                    ) : (
+                      <span className="line-clamp-2 text-xs text-muted-foreground">
+                        {contact.lastMessage}
+                      </span>
+                    )}
                   </div>
-                  <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces text-left">
-                    {contact.lastMessage}
-                  </span>
                 </button>
               ))}
             </SidebarGroupContent>
@@ -152,4 +160,16 @@ export function MessageSidebar({
       </Sidebar>
     </Sidebar>
   );
+}
+
+export function NavUserWrapper({
+  user,
+}: {
+  user: {
+    username: string;
+    email: string;
+    avatar: string;
+  };
+}) {
+  return <SidebarUserAvatar user={user} />;
 }
