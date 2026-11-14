@@ -6,15 +6,8 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar"
 import * as React from "react"
-import { type LucideIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, Link } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, Link } from "lucide-react"
 import { NavComponents } from "../types/icons"
 
 /**
@@ -87,40 +80,5 @@ function ListItem({
           <div className="line-clamp-2 text-muted-foreground">{children}</div>
         </div></Link>} />
     </li>
-  )
-}
-
-/**
- * 
- * @dev Support and Feedback Icon of the sidebar.
- */
-export function NavSecondary({
-  items,
-  ...props
-}: {
-  items: {
-    title: string
-    url: string
-    icon: LucideIcon
-  }[]
-} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
-  return (
-    <SidebarGroup {...props}>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                size="sm"
-                tooltip={{ children: item.title, hidden: false }}
-                render={<a href={item.url} aria-label={item.title} />}
-              >
-                <item.icon />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
   )
 }
