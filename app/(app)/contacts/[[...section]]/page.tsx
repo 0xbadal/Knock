@@ -1,4 +1,4 @@
-import { ContactButoon } from "@/components/features/contact";
+import { ContactButoon } from "@/components/features/Profile/addContact";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

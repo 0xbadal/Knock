@@ -37,7 +37,6 @@ export function useSidebarDataProvider() {
     const refresh = React.useCallback(() => {
         setLoading(true)
         setAttempt((n) => n + 1)
-        console.log("sidebar data: ", data);
     }, []);
 
     return ({ loading, error, data, refresh });

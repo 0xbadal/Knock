@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -63,17 +63,30 @@ function countryFlag(countryCode: string) {
   );
 }
 
-export function PhoneInputButton({ submited, register, name, error }: PhoneInputButtonProps) {
-  const [country, setCountry] = useState<CountryCode>("US");
+export function PhoneInputButton({ submited, register, name, error, defaultValue }: PhoneInputButtonProps) {
+  // An existing number (E.164) can be passed in to pre-fill the field.
+  const initialNumber = useMemo(() => {
+    if (!defaultValue) return undefined;
+
+    try {
+      return parsePhoneNumber(defaultValue);
+    } catch {
+      return undefined;
+    }
+  }, [defaultValue]);
+
+  const [country, setCountry] = useState<CountryCode>(initialNumber?.country ?? "US");
   const [countryOpen, setCountryOpen] = useState(false);
 
   // Always store the complete number in E.164 format, e.g. +14155552671.
-  const [phone, setPhone] = useState<E164Number | undefined>();
+  const [phone, setPhone] = useState<E164Number | undefined>(
+    initialNumber?.number as E164Number | undefined,
+  );
 
   const [checking, setChecking] = useState(false);
   const [exists, setExist] = useState<boolean | null>(null);
   const [link, setLink] = useState<string | undefined>();
-  const [nationalInput, setNationalInput] = useState("");
+  const [nationalInput, setNationalInput] = useState(initialNumber?.nationalNumber ?? "");
   const [lookupFailed, setLookupFailed] = useState(false);
 
   const { handleUserLink } = useUserLink();
@@ -240,7 +253,7 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
           "focus-within:ring-[3px] focus-within:ring-sky-500/20",
           "dark:bg-input/30",
           invalid &&
-          "border-pink-500 focus-within:border-pink-500 focus-within:ring-pink-500/20",
+          "border-destructive focus-within:border-destructive focus-within:ring-destructive/20",
         )}
       >
         {/* Country dropdown */}
@@ -338,8 +351,13 @@ export function PhoneInputButton({ submited, register, name, error }: PhoneInput
             handleNationalInputChange(e.target.value); // your custom logic
           }}
         />
-        {error && <p className="mt-1 text-sm text-red-500">{error.message}</p>}
       </div>
+
+      {error && (
+        <p className="text-sm text-destructive" role="alert">
+          {error.message}
+        </p>
+      )}
 
       {/* E.164 value for the form — the API requires `number` in E.164. */}
       <input type="hidden" name="phone-e164" value={phone ?? ""} />

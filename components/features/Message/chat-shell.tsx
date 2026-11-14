@@ -2,13 +2,13 @@
 
 import React from "react"
 import { MessageLayout } from "./messageLayout"
-import { MessageSidebar } from "./messageSidebar"
 import { useUser } from "@/app/api/_providers/user-provider"
 import { useChat } from "@/app/api/_providers/chat-provider"
 import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
 import { sidebarIcons } from "@/components/types/icons"
 import { useSidebar } from "@/components/ui/sidebar"
 import { NavItem } from "@/components/types/interfaces"
+import { MessageSidebar } from "./messageSidebar"
 
 export function ChatShell() {
   const { data:userData } = useUser()
@@ -29,6 +29,7 @@ export function ChatShell() {
         activeItem={activeItem}
         setActiveItem={setActiveItem}
         setOpen={setOpen}
+        status={status}
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <MessageLayout 

@@ -15,7 +15,6 @@ import MessageHistory from "./messageHistory"
 import { MessageLayoutProps } from "@/components/types/props"
 import { EmojiPicker } from "./emoji-picker"
 import type { UIEvent } from "react"
-import { Handlee } from "next/font/google"
 
 // Start fetching the previous page just before the user hits the very top.
 const LOAD_MORE_THRESHOLD = 80
