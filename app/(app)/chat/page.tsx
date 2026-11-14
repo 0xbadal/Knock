@@ -1,15 +1,7 @@
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
-import { SidebarTrigger } from "@/components/ui/sidebar"
-import { NavActions } from "@/components/Nav-bar/navActions"
 import { ChatShell } from "@/components/features/Message/chat-shell"
 import { ChatProvider } from "@/app/api/_providers/chat-provider"
+import { SidebarGapSpacer } from "@/components/Nav-bar/sidebarGapSpacer";
+import { NavActions } from "@/components/features/ChatSidebar/sidebarNavButtons";
 
 export default function Chat() {
 
@@ -17,20 +9,8 @@ export default function Chat() {
     <>
       <ChatProvider>
         <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-[orientation=vertical]:h-4"
-          />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Chats</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-          <div className="px-3">
+          <SidebarGapSpacer />
+          <div className="min-w-0 flex-1 px-3">
             <NavActions />
           </div>
         </header>
