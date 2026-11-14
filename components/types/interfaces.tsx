@@ -116,6 +116,7 @@ export type PhoneInputButtonProps = {
   register: UseFormRegister<ContactFormValues>;
   name: "phone";
   error?: FieldError;
+  defaultValue?: string; // E.164 number to pre-fill the field with
 };
 
 export interface InviteLinkResult {
