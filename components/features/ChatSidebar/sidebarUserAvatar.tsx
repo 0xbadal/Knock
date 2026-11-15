@@ -22,12 +22,25 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Settings2, UserRoundPlus } from "lucide-react"
-import { useState } from "react"
+import { Dispatch, SetStateAction, useState } from "react"
 import Link from "next/link"
-import { LogoutAskButton } from "@/components/features/pop-ops"
-import { ShareDialog } from "@/components/features/shareLink"
+import { ShareDialog } from "@/components/features/ChatSidebar/Avatar/shareLink"
 import { useUserLink } from "@/app/api/_handlers/data-handlers"
-import { NavUserProps } from "../../types/interfaces"
+import { useLogout } from "@/app/api/_handlers/auth-handlers"
+import { LogoutAskButton } from "./Avatar/logoutButton"
+
+export interface NavUserProps {
+  user: {
+    username: string;
+    email: string;
+    avatar: string;
+  };
+  // isMobile: boolean
+  // logoutOpen: boolean
+  // setLogoutOpen: boolean
+  // shareOpen: boolean
+  // setShareOpen
+}
 
 /**
  * 
@@ -36,10 +49,17 @@ import { NavUserProps } from "../../types/interfaces"
  */
 export function SidebarUserAvatar({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
-  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState<Dispatch<SetStateAction<boolean>> | boolean>(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const [copied, setCopied] = useState(false);
   const { handleUserLink } = useUserLink();
+  const { handleLogoutSubmit } = useLogout();
+
+  const openLogout = async () => {
+    await handleLogoutSubmit("/login");
+    setLogoutOpen(true);
+  }
 
   const openShare = async () => {
     const link = await handleUserLink();
@@ -118,7 +138,7 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
                   <CreditCardIcon />
                   Invite
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link href={"/contacts"}/>}>
+                <DropdownMenuItem render={<Link href={"/contacts"} />}>
                   <UserRoundPlus />
                   Contacts
                 </DropdownMenuItem>
@@ -126,7 +146,7 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={() => setLogoutOpen(true)}>
+              <DropdownMenuItem onClick={openLogout}>
                 <LogOutIcon />
                 Log out
               </DropdownMenuItem>
@@ -137,14 +157,22 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
 
       {/* Rendered outside the dropdown: closing the menu would unmount it. */}
       <ShareDialog
-        open={shareOpen}
+        url={inviteUrl}
+        title="Invite"
+        shareOpen={shareOpen}
         onOpenChange={setShareOpen}
         showTrigger={false}
-        title="Invite"
-        url={inviteUrl}
+        isMobile={isMobile}
+        copied={copied}
+        setCopied={setCopied}
       />
 
-      <LogoutAskButton open={logoutOpen} onOpenChange={setLogoutOpen} />
+      {/* Logout pop up, render when user click on logout button */}
+      <LogoutAskButton
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        openLogout={openLogout}
+      />
     </>
   );
 }

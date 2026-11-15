@@ -56,6 +56,7 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         pendingBeforeSeqRef.current = null
         setHasMore(false)
         setLoadingMore(false)
+        setConnection(false);
 
         let ws: WebSocket | null = null
 
@@ -179,10 +180,10 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             socket.onerror = () => {
                 if (wsRef.current !== socket) return
                 wsRef.current = null
+                setConnection(false);
             }
         }, 0)
 
-        console.log("room message: ", messages);
         return () => {
             clearTimeout(timer)
             if (ws) {

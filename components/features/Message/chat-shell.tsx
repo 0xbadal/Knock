@@ -1,37 +1,42 @@
 "use client"
 
-import React from "react"
-import { MessageLayout } from "./messageLayout"
+import React, { useEffect, useState } from "react"
 import { useUser } from "@/app/api/_providers/user-provider"
 import { useChat } from "@/app/api/_providers/chat-provider"
-import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider"
-import { sidebarIcons } from "@/components/types/icons"
-import { useSidebar } from "@/components/ui/sidebar"
-import { NavItem } from "@/components/types/interfaces"
-import { MessageSidebar } from "./messageSidebar"
+import { SidebarShell } from "../ChatSidebar/sidebar-shell"
+import { MessageLayout } from "./messageLayout"
 
 export function ChatShell() {
   const { data: userData } = useUser()
-  const { selectedContact, setSelectedContact, messages, sendMessage, status, connection, loadMore, loadingMore } = useChat()
-  const { loading: sidebarLoading, error: SidebarError, data: userSidebarData, refresh } = useSidebarDataProvider();
-  const [activeItem, setActiveItem] = React.useState<NavItem>(sidebarIcons.navMain[0]);
+  const { selectedContact, setSelectedContact, messages, sendMessage, connection, loadMore, loadingMore } = useChat()
   const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
-  const { setOpen } = useSidebar();
+  // Shows user connection (internet) state
+  const [isConnected, setIsConnected] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  // Shows whether other users has open connection
+  const status = connection ? "Online" : "Offline"
+
+  useEffect(() => {
+    setIsConnected(navigator.onLine);
+    setMounted(true)
+
+    const updateStatus = () => setIsConnected(navigator.onLine);
+
+    window.addEventListener('offline', updateStatus);
+    window.addEventListener('online', updateStatus);
+
+    return () => {
+      window.removeEventListener('offline', updateStatus);
+      window.removeEventListener('online', updateStatus);
+    };
+  }, []);
+
+  if (!mounted) return null; // render nothing until client is ready
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
-      <MessageSidebar
-        selectedContact={selectedContact}
-        onSelectContact={setSelectedContact}
-        userData={userData}
-        userSidebarData={userSidebarData}
-        sidebarLoading={sidebarLoading}
-        activeItem={activeItem}
-        setActiveItem={setActiveItem}
-        setOpen={setOpen}
-        status={status}
-        connection={connection}
-      />
+      
+     <SidebarShell />
 
       {selectedContact &&
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -47,6 +52,7 @@ export function ChatShell() {
           />
         </div>
       }
+
     </div>
   );
 }

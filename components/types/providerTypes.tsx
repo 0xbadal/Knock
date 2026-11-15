@@ -4,9 +4,9 @@ import { ContactInfo, MessageContext, UserInfo, UserSidebarData } from "./interf
 export type ChatContextValue = {
     selectedContact: UserSidebarData | null
     setSelectedContact: Dispatch<SetStateAction<UserSidebarData | null>>
-    status: "Online" | "Offline"
+    connection: boolean
     messages: MessageContext[]
-    sendMessage: (text: string) => void
+    sendMessage: (text: string, files: File, record: FormData) => void
     loadMore: () => void
     loadingMore: boolean
     hasMore: boolean

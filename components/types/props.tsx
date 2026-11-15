@@ -12,13 +12,13 @@ export type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
   setActiveItem: React.Dispatch<React.SetStateAction<NavItem>>;
   setOpen: (open: boolean) => void;
   status: "Online" | "Offline"
-  connection: boolean | null;
+  isConnected: boolean
 };
 
 export type MessageLayoutProps = { 
     userData: UserInfo | undefined,
     messages: MessageContext[],
-    sendMessage: (text: string) => void,
+    sendMessage: (text: string, file: File, record: FormData) => void,
     toUserId: string | null,
     reactions: Record<string, string[]>,
     setReactions: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,

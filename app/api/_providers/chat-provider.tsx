@@ -17,14 +17,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       toUserId: selectedContact?.toUserId ?? null,
     })
 
-  const status = connection ? "Online" : "Offline"
-
   return (
     <ChatContext.Provider
       value={{
         selectedContact,
         setSelectedContact,
-        status,
         connection,
         messages,
         sendMessage,
@@ -40,7 +37,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
 export const useChat = () => {
   const context = useContext(ChatContext);
-  
   if (!context) {
     throw new Error("useChat must be used within a ChatProvider");
   }

@@ -41,7 +41,7 @@ import {
 import { useUserLink } from "@/app/api/_handlers/data-handlers";
 import { useNumberExist } from "@/app/api/_handlers/data-handlers";
 import { PhoneInputButtonProps } from "../types/interfaces";
-import { ShareDialog } from "./shareLink";
+import { ShareDialog } from "./ChatSidebar/Avatar/shareLink";
 
 type CountryCode = ReturnType<typeof getCountries>[number];
 const countryLabels = countryLabelsEn as Record<string, string>;

@@ -1,11 +1,8 @@
-"use client";
-
-import { useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -14,66 +11,25 @@ import { Input } from "@/components/ui/input";
 import { Copy, Check } from "lucide-react";
 import { SiX, SiFacebook, SiWhatsapp, SiReddit, SiGmail } from '@icons-pack/react-simple-icons';
 import Link from "next/link";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer";
-import { useUserLink } from "@/app/api/_handlers/data-handlers";
-
-type ShareDialogProps = {
-  url: string;
-  title?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  showTrigger?: boolean;
-};
-
-interface CopyButtonProps {
-  param: string;
-  link?: string;
-}
-
-export function CopyButton({ param, link }: CopyButtonProps) {
-  const [copy, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const { handleUserLink } = useUserLink();
-
-  const handleCopy = async () => {
-    try {
-      // Generate the link only when it is actually needed.
-      const value = link || await handleUserLink();
-      if (!value) {
-        setCopyFailed(true);
-        setTimeout(() => setCopyFailed(false), 2000);
-        return;
-      }
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      setCopyFailed(true);
-      setTimeout(() => setCopyFailed(false), 2000);
-      console.error('Failed to copy link:', err);
-    }
-  }
-
-  return (
-    <div onClick={handleCopy}> {copy ? "Copied!" : copyFailed ? "Copy failed" : param} </div>
-  );
-}
+import { DrawerFooter, DrawerTitle, DrawerClose } from "@/components/ui/drawer";
+import { ShareDialogComponentProps, ShareDialogProps } from "../interfaces";
 
 export function ShareDialog({
   url,
   title,
-  open: openProp,
+  shareOpen,
   onOpenChange,
   showTrigger = true,
+  isMobile,
+  copied,
+  setCopied,
 }: ShareDialogProps) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  const open = openProp ?? internalOpen;
+
+  const open = shareOpen;
   const setOpen = (next: boolean) => {
-    if (openProp === undefined) setInternalOpen(next);
+    if (shareOpen === undefined) onOpenChange(next);
     onOpenChange?.(next);
   };
-  const isMobile = useIsMobile();
 
   const trigger = (
     <Link onClick={(e) => { e.preventDefault(); setOpen(true); }} href="#" className="group relative inline-block text-blue-600 hover:text-blue-800 transition-colors">
@@ -82,44 +38,35 @@ export function ShareDialog({
     </Link>
   );
 
-  if (isMobile) {
-    return (
-      <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
-        {showTrigger && <DialogTrigger nativeButton={false} render={trigger} />}
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle className="text-2xl m-4 font-bold text-black text-left">
-              Share
-            </DrawerTitle>
-            <DrawerDescription className="text-xl m-4 text-black text-left">
-              Share this link via
-            </DrawerDescription>
-            <ShareDialogComponent title={title} url={url} />
-          </DrawerHeader>
-          <DrawerFooter>
-            <DrawerClose className="m-2" render={<Button>Close</Button>} />
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-    );
-  }
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {showTrigger && <DialogTrigger nativeButton={false} render={trigger} />}
       <DialogContent className="sm:max-w-100">
         <DialogHeader>
-          <DialogTitle>Share</DialogTitle>
-          <DialogDescription>Share this link via</DialogDescription>
+           <DrawerTitle className={`text-black ${isMobile && "text-2xl m-4 font-bold text-black text-left"}`}>
+              Share
+            </DrawerTitle>
+          <DialogDescription className={`text-black ${isMobile && "text-xl m-4 text-black text-left"}`}>
+            Share this link via
+            </DialogDescription>
         </DialogHeader>
-        <ShareDialogComponent title={title} url={url} />
+        <ShareDialogComponent 
+        title={title} 
+        url={url} 
+        copied={copied}
+        setCopied={setCopied}
+        />
+        <DrawerFooter>
+          {isMobile &&
+            <DrawerClose className="m-2" render={<Button>Close</Button>} />
+          }
+        </DrawerFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
-function ShareDialogComponent({ url, title }: ShareDialogProps) {
-  const [copied, setCopied] = useState(false);
+function ShareDialogComponent({ url, title, copied, setCopied }: ShareDialogComponentProps) {
   const shareText = encodeURIComponent(title ? `${title}\n${url}` : url);
 
   const copy = () => {

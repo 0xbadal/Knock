@@ -16,9 +16,9 @@ import Link from 'next/link'
 import { sidebarIcons } from "../../types/icons"
 import { Spinner } from "../../ui/spinner"
 import { MessageSidebarProps } from "@/components/types/props"
-import { SidebarUserAvatar } from "../ChatSidebar/sidebarUserAvatar"
-import { NavSecondary } from "../ChatSidebar/sidebarNavButtons"
-import { InternetConnectivity } from "../ChatSidebar/sidbearConnection"
+import { SidebarUserAvatar } from "./sidebarUserAvatar"
+import { NavSecondary } from "./sidebarNavButtons"
+import { InternetConnectivity } from "./sidbearConnection"
 
 /**
  * 
@@ -35,7 +35,7 @@ export function MessageSidebar({
   setActiveItem,
   setOpen,
   status,
-  connection,
+  isConnected,
   ...props
 }: MessageSidebarProps) {
 
@@ -122,7 +122,7 @@ export function MessageSidebar({
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
               {/* Connection prop, show when user isn't connected to internet */}
-              {!connection && <InternetConnectivity />}
+              {<InternetConnectivity isConnected={isConnected} />}
               {/* Spinner animation, show before loading the sidebar user contacts */}
               {sidebarLoading && <Spinner />}
               {/* Use the array via .map */}
