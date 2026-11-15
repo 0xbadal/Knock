@@ -18,6 +18,7 @@ import { Spinner } from "../../ui/spinner"
 import { MessageSidebarProps } from "@/components/types/props"
 import { SidebarUserAvatar } from "../ChatSidebar/sidebarUserAvatar"
 import { NavSecondary } from "../ChatSidebar/sidebarNavButtons"
+import { InternetConnectivity } from "../ChatSidebar/sidbearConnection"
 
 /**
  * 
@@ -34,6 +35,7 @@ export function MessageSidebar({
   setActiveItem,
   setOpen,
   status,
+  connection,
   ...props
 }: MessageSidebarProps) {
 
@@ -119,14 +121,19 @@ export function MessageSidebar({
         <SidebarContent>
           <SidebarGroup className="px-2">
             <SidebarGroupContent>
+              {/* Connection prop, show when user isn't connected to internet */}
+              {!connection && <InternetConnectivity />}
+              {/* Spinner animation, show before loading the sidebar user contacts */}
               {sidebarLoading && <Spinner />}
               {/* Use the array via .map */}
               {!sidebarLoading && userSidebarData?.sidebarData.map((contact, index) => (
                 <button
                   key={index}
                   onClick={() => { onSelectContact(contact) }}
-                  className={`flex items-start gap-3 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
-    ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
+                  className={`flex items-start gap-3 border-b p-4 
+                  text-sm leading-tight whitespace-nowrap last:border-b-0 
+                  hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
+                  ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
                 >
                   <Avatar className="size-11 shrink-0">
                     <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />

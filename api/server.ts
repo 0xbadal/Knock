@@ -50,6 +50,8 @@ type SocketInfo = { fromUsername: string, fromUserId: string, toUserId: string, 
 type WsMessage = {
     type?: string
     text?: string
+    file?: File
+    record?: FormData
     roomId?: string
     lastSeq?: number
     beforeSeq?: number
@@ -193,12 +195,12 @@ wss.on('connection', (ws) => {
 
     async function handleMessage(raw: RawData) {
         let msg: WsMessage
-
         try {
             msg = JSON.parse(raw.toString())
         } catch {
             return
         }
+        console.log("data", msg.file?.name)
 
         if (msg.type === 'join') {
             let room: string;

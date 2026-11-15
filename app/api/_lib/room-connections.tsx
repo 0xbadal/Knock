@@ -5,6 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react'
 
 type RoomConnectionProps = { toUserId: string | null }
+type MessageProps = {
+    text: string;
+    files: File;
+    form: FormData;
+}
 
 // Must match the page size the API returns for `type: 'history'`.
 const PAGE_SIZE = 50
@@ -15,7 +20,8 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(false);
     const wsRef = useRef<WebSocket | null>(null)
-    const pendingRef = useRef<string[]>([])
+    // store the user message temporary
+    const pendingRef = useRef<MessageProps[]>([])
     const lastSeqRef = useRef(0)
     // Server echoes every message back to us (including our own), so seq is
     // what stops duplicates from a history backfill racing a live message.
@@ -186,16 +192,21 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         }
     }, [toUserId]);
 
-    const sendMessage = (text: string) => {
-        if (!text) return
+    const sendMessage = (text: string, files: File, record: FormData) => {
+        if (!text && !files && !record) return
         const ws = wsRef.current
+        const data = {
+            text: text,
+            files: files,
+            form: record,
+        }
         if (!ws || ws.readyState !== WebSocket.OPEN) {
             // Not connected yet, replay these once the socket opens.
-            pendingRef.current.push(text)
+            pendingRef.current.push(data)
             return
         }
-
-        ws.send(JSON.stringify({ type: 'message', text: text }));
+        
+        ws.send(JSON.stringify({ type: 'message', payload: data }));
     }
 
     // Fetch the page of messages immediately older than what we already have.

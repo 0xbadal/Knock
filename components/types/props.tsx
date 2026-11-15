@@ -11,6 +11,8 @@ export type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
   activeItem: NavItem;
   setActiveItem: React.Dispatch<React.SetStateAction<NavItem>>;
   setOpen: (open: boolean) => void;
+  status: "Online" | "Offline"
+  connection: boolean | null;
 };
 
 export type MessageLayoutProps = { 

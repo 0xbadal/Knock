@@ -25,6 +25,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         selectedContact,
         setSelectedContact,
         status,
+        connection,
         messages,
         sendMessage,
         loadMore,
@@ -39,6 +40,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
 export const useChat = () => {
   const context = useContext(ChatContext);
+  
   if (!context) {
     throw new Error("useChat must be used within a ChatProvider");
   }

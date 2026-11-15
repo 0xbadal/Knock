@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+"use client"
+
+import { useCallback, useEffect, useState } from "react";
 
 type ContactMediaData = {
 

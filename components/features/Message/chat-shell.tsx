@@ -11,10 +11,10 @@ import { NavItem } from "@/components/types/interfaces"
 import { MessageSidebar } from "./messageSidebar"
 
 export function ChatShell() {
-  const { data:userData } = useUser()
-  const { selectedContact, setSelectedContact, messages, sendMessage, status, loadMore, loadingMore } = useChat()
-  const { loading:sidebarLoading, error: SidebarError, data:userSidebarData, refresh } = useSidebarDataProvider();
-  const [ activeItem, setActiveItem ] = React.useState<NavItem>(sidebarIcons.navMain[0]);
+  const { data: userData } = useUser()
+  const { selectedContact, setSelectedContact, messages, sendMessage, status, connection, loadMore, loadingMore } = useChat()
+  const { loading: sidebarLoading, error: SidebarError, data: userSidebarData, refresh } = useSidebarDataProvider();
+  const [activeItem, setActiveItem] = React.useState<NavItem>(sidebarIcons.navMain[0]);
   const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
   const { setOpen } = useSidebar();
 
@@ -30,19 +30,23 @@ export function ChatShell() {
         setActiveItem={setActiveItem}
         setOpen={setOpen}
         status={status}
+        connection={connection}
       />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <MessageLayout 
-        userData={userData}
-        messages={messages}
-        sendMessage={sendMessage}
-        toUserId={selectedContact?.toUserId ?? null}
-        reactions={reactions}
-        setReactions={setReactions}
-        loadMore={loadMore}
-        loadingMore={loadingMore}
-        />
-      </div>
+
+      {selectedContact &&
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <MessageLayout
+            userData={userData}
+            messages={messages}
+            sendMessage={sendMessage}
+            toUserId={selectedContact?.toUserId ?? null}
+            reactions={reactions}
+            setReactions={setReactions}
+            loadMore={loadMore}
+            loadingMore={loadingMore}
+          />
+        </div>
+      }
     </div>
   );
 }

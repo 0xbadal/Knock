@@ -24,12 +24,31 @@ import { NavIcons } from "../../types/icons"
 import { useUserContactInfo } from "@/app/api/_providers/contact-provider"
 import { NavbarContactInfo } from "../../Nav-bar/navbarContactInfo"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SidebarGapSpacer } from "@/components/Nav-bar/sidebarGapSpacer"
+import { useChat } from "@/app/api/_providers/chat-provider"
+
+export function SidebarNav() {
+  const { selectedContact } = useChat()
+
+  return (
+    <>
+      {selectedContact &&
+        <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+          <SidebarGapSpacer />
+          <div className="min-w-0 flex-1 px-3">
+            <NavActions />
+          </div>
+        </header>
+      }
+    </>
+  )
+}
 
 /**
  * @dev Left side of the navbar: contact presence avatars, connection status
  * and the "more actions" popover.
  */
-export function NavActions() {
+function NavActions() {
   const [isOpen, setIsOpen] = React.useState(false)
   // One-shot hint: shown for a few seconds once contacts exist, then gone.
   const [hintDismissed, setHintDismissed] = React.useState(false)
