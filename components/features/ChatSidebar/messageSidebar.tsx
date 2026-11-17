@@ -16,9 +16,10 @@ import Link from 'next/link'
 import { sidebarIcons } from "../../types/icons"
 import { Spinner } from "../../ui/spinner"
 import { MessageSidebarProps } from "@/components/types/props"
-import { SidebarUserAvatar } from "./sidebarUserAvatar"
+import { SidebarUserAvatar } from "./Avatar/sidebarUserAvatar"
 import { NavSecondary } from "./sidebarNavButtons"
 import { InternetConnectivity } from "./sidbearConnection"
+import { cn } from "@/lib/utils"
 
 /**
  * 
@@ -99,7 +100,7 @@ export function MessageSidebar({
           <NavSecondary items={sidebarIcons.navSecondary} className="mt-auto" />
         </SidebarContent>
         <SidebarFooter>
-          {userData ? <NavUserWrapper user={userData} /> : <span> <UserRoundPen size={18} /></span>}
+          {userData ? <SidebarUserAvatar user={userData} /> : <span> <UserRoundPen size={18} /></span>}
         </SidebarFooter>
       </Sidebar>
 
@@ -119,64 +120,59 @@ export function MessageSidebar({
         </SidebarHeader>
         {/* This section shows the sidbar users chat history */}
         <SidebarContent>
-          <SidebarGroup className="px-2">
-            <SidebarGroupContent>
+          <SidebarGroup className="p-0 pt-0.5">
+            <SidebarGroupContent className="flex flex-col">
               {/* Connection prop, show when user isn't connected to internet */}
               {<InternetConnectivity isConnected={isConnected} />}
               {/* Spinner animation, show before loading the sidebar user contacts */}
               {sidebarLoading && <Spinner />}
               {/* Use the array via .map */}
-              {!sidebarLoading && userSidebarData?.sidebarData.map((contact, index) => (
-                <button
-                  key={index}
-                  onClick={() => { onSelectContact(contact) }}
-                  className={`flex items-start gap-3 border-b p-4 
-                  text-sm leading-tight whitespace-nowrap last:border-b-0 
-                  hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
-                  ${contact.toUsername === selectedContact?.toUsername ? "bg-sidebar-accent" : ""}`}
-                >
-                  <Avatar className="size-11 shrink-0">
-                    <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
-                    <AvatarFallback>
-                      {contact.toUsername?.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+              {!sidebarLoading && userSidebarData?.sidebarData.map((contact) => {
+                const isSelected = contact.toUserId === selectedContact?.toUserId;
 
-                  <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                    <div className="flex w-full items-center gap-2">
-                      <span className="truncate font-medium">{contact.toUsername}</span>
-                      <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                        {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
-                          month: 'short', day: 'numeric', year: 'numeric',
-                        })}
-                      </span>
-                    </div>
-                    {visible ? (
-                      <span className="self-start runcate text-xs text-muted-foreground">{status}</span>
-                    ) : (
-                      <span className="line-clamp-2 text-xs text-muted-foreground">
-                        {contact.lastMessage}
-                      </span>
+                return (
+                  <button
+                    key={contact.toUserId}
+                    type="button"
+                    onClick={() => { onSelectContact(contact) }}
+                    aria-current={isSelected ? "true" : undefined}
+                    className={cn(
+                      "flex w-full items-start gap-3 border-b px-4 py-3 text-left text-sm leading-tight transition-colors last:border-b-0",
+                      "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                      isSelected && "bg-sidebar-accent text-sidebar-accent-foreground",
                     )}
-                  </div>
-                </button>
-              ))}
+                  >
+                    <Avatar className="size-11 shrink-0">
+                      <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
+                      <AvatarFallback>
+                        {contact.toUsername?.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                      <div className="flex w-full items-center gap-2">
+                        <span className="truncate font-medium">{contact.toUsername}</span>
+                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                          {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
+                            month: 'short', day: 'numeric', year: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      {visible ? (
+                        <span className="self-start truncate text-xs text-muted-foreground">{status}</span>
+                      ) : (
+                        <span className="line-clamp-2 text-xs text-muted-foreground">
+                          {contact.lastMessage}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
     </Sidebar>
   );
-}
-
-export function NavUserWrapper({
-  user,
-}: {
-  user: {
-    username: string;
-    email: string;
-    avatar: string;
-  };
-}) {
-  return <SidebarUserAvatar user={user} />;
 }

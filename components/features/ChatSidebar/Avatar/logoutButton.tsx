@@ -1,16 +1,15 @@
-import { useLogout } from "@/app/api/_handlers/auth-handlers";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Link, LogOut } from "lucide-react";
+import Link from "next/link";
+import { LogOut } from "lucide-react";
+import { LogoutAskButtonProps } from "../interfaces";
 
 export function LogoutAskButton({
   open,
   onOpenChange,
-  openLogout
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  openLogout: () => void;
-}) {
+  onConfirmLogout
+}:
+ LogoutAskButtonProps
+) {
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -30,7 +29,7 @@ export function LogoutAskButton({
           <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            onClick={openLogout}
+            onClick={onConfirmLogout}
           >
             Log out
           </AlertDialogAction>
