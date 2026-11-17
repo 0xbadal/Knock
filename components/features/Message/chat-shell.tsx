@@ -5,6 +5,7 @@ import { useUser } from "@/app/api/_providers/user-provider"
 import { useChat } from "@/app/api/_providers/chat-provider"
 import { SidebarShell } from "../ChatSidebar/sidebar-shell"
 import { MessageLayout } from "./messageLayout"
+import { useUserContactInfo } from "@/app/api/_providers/contact-provider"
 
 export function ChatShell() {
   const { data: userData } = useUser()
@@ -15,6 +16,8 @@ export function ChatShell() {
   const [mounted, setMounted] = useState(false);
   // Shows whether other users has open connection
   const status = connection ? "Online" : "Offline"
+  const { userContactInfo } = useUserContactInfo()
+  const contactName = userContactInfo?.find((contact)=>contact.username) ?? null;
 
   useEffect(() => {
     setIsConnected(navigator.onLine);
@@ -49,6 +52,8 @@ export function ChatShell() {
             setReactions={setReactions}
             loadMore={loadMore}
             loadingMore={loadingMore}
+            status={status}
+            contactInfo={contactName}
           />
         </div>
       }

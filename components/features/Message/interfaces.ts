@@ -1,4 +1,4 @@
-import { MessageContext, UserInfo } from "@/components/types/interfaces";
+import { ContactInfo, MessageContext, UserInfo } from "@/components/types/interfaces";
 import { Dispatch, RefObject, SetStateAction } from "react";
 
 /**
@@ -27,6 +27,8 @@ export type MessageLayoutProps = {
     setReactions: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
     loadMore: () => void,
     loadingMore: boolean | null,
+    status: string | null,
+    contactInfo: ContactInfo | null,
 }
 
 export type Attachment = {

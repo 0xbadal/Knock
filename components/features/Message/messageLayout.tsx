@@ -18,8 +18,16 @@ import { MessageLayoutProps } from "./interfaces"
 
 // Start fetching the previous page just before the user hits the very top.
 const LOAD_MORE_THRESHOLD = 80
-
-export function MessageLayout({ userData, messages, sendMessage, toUserId, reactions, setReactions, loadMore, loadingMore }: MessageLayoutProps) {
+const initials = (name: string | undefined) =>
+  (name ?? "")
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "?";
+    
+export function MessageLayout({ userData, messages, sendMessage, status, contactInfo, reactions, setReactions, loadMore, loadingMore }: MessageLayoutProps) {
 
     const mine = (msg: MessageContext) => msg.from === userData?.userId
 
@@ -57,12 +65,8 @@ export function MessageLayout({ userData, messages, sendMessage, toUserId, react
                                                     <Avatar>
                                                         <AvatarFallback>
                                                             {mine(msg)
-                                                                ? userData?.username.split(' ')
-                                                                    .map(word => word.charAt(0).toUpperCase())
-                                                                    .join('')
-                                                                : msg.from.split(' ')
-                                                                    .map(word => word.charAt(0).toUpperCase())
-                                                                    .join('')}
+                                                                ? initials(userData?.username)
+                                                                : initials(contactInfo?.username)}
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 </MessageAvatar>
