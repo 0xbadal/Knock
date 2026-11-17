@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ArrowLeft, Check, LoaderCircle, Pencil, Trash2 } from "lucide-react";
-
-import { handleEditContactInfo } from "@/app/api/_handlers/profile-handlers";
 import { EditContactInfoProps } from "@/components/Nav-bar/interfaces";
 import { ContactFormValues } from "@/components/types/interfaces";
 import { Button } from "@/components/ui/button";
@@ -25,6 +23,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PhoneInputButton } from "../phoneInput";
+import { editUserContactInfo } from "@/app/api/_lib/profile";
 
 /**
  * @dev Nested drawer that lets the user rename a contact or change its number.
@@ -75,7 +74,7 @@ export function EditContact({
       setAttempted(true);
 
       try {
-        const result = await handleEditContactInfo({
+        const result = await editUserContactInfo({
           firstName: values.firstName.trim(),
           lastName: values.lastName?.trim() ?? "",
           username: values.firstName.trim(),
