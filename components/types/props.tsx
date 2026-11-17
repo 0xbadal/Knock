@@ -15,17 +15,6 @@ export type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
   isConnected: boolean
 };
 
-export type MessageLayoutProps = { 
-    userData: UserInfo | undefined,
-    messages: MessageContext[],
-    sendMessage: (text: string, file: File, record: FormData) => void,
-    toUserId: string | null,
-    reactions: Record<string, string[]>,
-    setReactions: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
-    loadMore: () => void,
-    loadingMore: boolean | null,
-}
-
 export type MessageHistoryProps = {
     // fromUsername: string | undefined;
     // mine?: (msg: MessageContext) => boolean;

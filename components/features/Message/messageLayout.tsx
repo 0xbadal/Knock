@@ -8,13 +8,13 @@ import { MessageScroller, MessageScrollerButton, MessageScrollerContent, Message
    MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { ChatInput } from "./Input-Box/input-box"
+import type { UIEvent } from "react"
 import { MessageContext } from "@/components/types/interfaces"
 import Image from 'next/image';
 import logo1 from "@/public/background1.jpg"
 import MessageHistory from "./messageHistory"
-import { MessageLayoutProps } from "@/components/types/props"
 import { EmojiPicker } from "./emoji-picker"
-import type { UIEvent } from "react"
+import { MessageLayoutProps } from "./interfaces"
 
 // Start fetching the previous page just before the user hits the very top.
 const LOAD_MORE_THRESHOLD = 80
@@ -107,9 +107,7 @@ export function MessageLayout({ userData, messages, sendMessage, toUserId, react
                 </div>
 
                 <div className="relative z-10 shrink-0">
-                    <ChatInput
-                        onSend={sendMessage}
-                    />
+                    <ChatInput onSend={sendMessage} />
                 </div>
             </div>
         </div>

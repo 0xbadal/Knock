@@ -1,22 +1,13 @@
-"use client";
-
-import React from "react";
 import Picker, { EmojiClickData } from "emoji-picker-react";
 import { SmileIcon } from "lucide-react";
+import { useState } from "react";
 import { cn } from "cn";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-
-type EmojiPickerProps = {
-  mode?: "reaction" | "input";
-  align?: "start" | "end";
-  onEmojiSelect?: (emoji: string) => void;
-  reactions?: string[];
-  onReactionChange?: (reactions: string[]) => void;
-};
+import { EmojiPickerProps } from "./interfaces";
 
 /**
  *
@@ -28,10 +19,17 @@ export const EmojiPicker = ({
   onEmojiSelect,
   reactions = [],
   onReactionChange,
+  open,
+  setOpen
 }: EmojiPickerProps) => {
-  const [open, setOpen] = React.useState(false);
   const isReaction = mode === "reaction";
   const popoverAlign = align ?? (isReaction ? "end" : "start");
+
+  // Each picker owns its open state unless a caller explicitly controls it.
+  // A shared flag would open every picker on the page at once.
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = open ?? internalOpen;
+  const changeOpen = setOpen ?? setInternalOpen;
 
   const handleEmojiClick = (emojiData: EmojiClickData) => {
     const emoji = emojiData.emoji;
@@ -44,11 +42,11 @@ export const EmojiPicker = ({
       onEmojiSelect?.(emoji);
     }
 
-    setOpen(false);
+    changeOpen(false);
   };
 
   return (
-    <Popover open={open} onOpenChange={(next) => setOpen(next)}>
+    <Popover open={isOpen} onOpenChange={changeOpen}>
       <div className={cn("flex min-w-0 items-center gap-1", isReaction && "px-1 pt-1 pb-1")}>
         {/* Current reactions */}
         {isReaction && reactions.length > 0 && (

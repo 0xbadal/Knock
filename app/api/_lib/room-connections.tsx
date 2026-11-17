@@ -72,9 +72,10 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             socket.onopen = () => {
                 try {
                     socket.send(JSON.stringify({ type: 'join', toUserId }))
-                    pendingRef.current.forEach((text) => {
-                        socket.send(JSON.stringify({ type: 'join', text, toId: toUserId }));
+                    pendingRef.current.forEach((text, file, form) => {
+                        socket.send(JSON.stringify({ type: 'join', text, file, form, toId: toUserId }));
                     });
+                    console.log("file", pendingRef.current)
                     pendingRef.current = []
                     setConnection(true);
                 } catch (error) {
@@ -94,6 +95,8 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                         seq: msg.seq,
                         from: msg.from,
                         text: msg.text,
+                        file: msg.file,
+                        record: msg.record,
                         createdAt: msg.timestamp,
                     }]);
                     return

@@ -1,4 +1,4 @@
-import { Attachment } from '@/components/types/messageInterface';
+import { Attachment } from '@/components/features/Message/Input-Box/interface';
 import { FileText, Music, X } from 'lucide-react';
 import Image from 'next/image';
 import ReactPlayer from 'react-player'

@@ -8,7 +8,7 @@ import { MessageLayout } from "./messageLayout"
 
 export function ChatShell() {
   const { data: userData } = useUser()
-  const { selectedContact, setSelectedContact, messages, sendMessage, connection, loadMore, loadingMore } = useChat()
+  const { selectedContact, messages, sendMessage, connection, loadMore, loadingMore } = useChat()
   const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
   // Shows user connection (internet) state
   const [isConnected, setIsConnected] = useState(true);

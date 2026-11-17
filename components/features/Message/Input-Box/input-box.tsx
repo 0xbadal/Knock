@@ -11,8 +11,8 @@ import { RecordingPreview } from "./voice-record-preview";
 import { useInputBox } from "./hooks/useInputBox";
 import { useVoiceRecorder } from "./hooks/useVoiceRecorder";
 import useFileUpload from "./hooks/useFileUpload";
-import { ChatInputProps } from "@/components/types/messageInterface";
 import { FileUploadPreview } from "./file-upload-preview";
+import { ChatInputProps } from "../interfaces";
 
 export function ChatInput(
   { onSend }

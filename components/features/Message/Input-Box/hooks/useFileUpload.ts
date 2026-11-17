@@ -1,6 +1,6 @@
 "use client"
 
-import { Attachment } from '@/components/types/messageInterface';
+import { Attachment } from '@/components/features/Message/Input-Box/interface';
 import { isAcceptedFile, PREVIEWABLE } from '../file-upload';
 import { useState, type ChangeEvent, type DragEvent } from 'react'
 

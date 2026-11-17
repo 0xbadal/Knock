@@ -19,7 +19,9 @@ export interface User {
 export interface MessageContext {
   id: string;
   from: string;
-  text: string;
+  text?: string;
+  file?: File;
+  record?: FormData;
   seq: number;
   createdAt: string;
 }

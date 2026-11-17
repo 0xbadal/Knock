@@ -22,25 +22,13 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Settings2, UserRoundPlus } from "lucide-react"
-import { Dispatch, SetStateAction, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { ShareDialog } from "@/components/features/ChatSidebar/Avatar/shareLink"
 import { useUserLink } from "@/app/api/_handlers/data-handlers"
 import { useLogout } from "@/app/api/_handlers/auth-handlers"
-import { LogoutAskButton } from "./Avatar/logoutButton"
-
-export interface NavUserProps {
-  user: {
-    username: string;
-    email: string;
-    avatar: string;
-  };
-  // isMobile: boolean
-  // logoutOpen: boolean
-  // setLogoutOpen: boolean
-  // shareOpen: boolean
-  // setShareOpen
-}
+import { LogoutAskButton } from "./logoutButton"
+import { NavUserProps } from "../interfaces"
 
 /**
  * 
@@ -49,17 +37,20 @@ export interface NavUserProps {
  */
 export function SidebarUserAvatar({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
-  const [logoutOpen, setLogoutOpen] = useState<Dispatch<SetStateAction<boolean>> | boolean>(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const { handleUserLink } = useUserLink();
   const { handleLogoutSubmit } = useLogout();
 
-  const openLogout = async () => {
+  // The menu item only asks for confirmation; the dialog performs the logout.
+  const requestLogout = () => setLogoutOpen(true);
+
+  const confirmLogout = async () => {
+    setLogoutOpen(false);
     await handleLogoutSubmit("/login");
-    setLogoutOpen(true);
-  }
+  };
 
   const openShare = async () => {
     const link = await handleUserLink();
@@ -146,7 +137,7 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={openLogout}>
+              <DropdownMenuItem onClick={requestLogout}>
                 <LogOutIcon />
                 Log out
               </DropdownMenuItem>
@@ -171,7 +162,7 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
       <LogoutAskButton
         open={logoutOpen}
         onOpenChange={setLogoutOpen}
-        openLogout={openLogout}
+        onConfirmLogout={confirmLogout}
       />
     </>
   );

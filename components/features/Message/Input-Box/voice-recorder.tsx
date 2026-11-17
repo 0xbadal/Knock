@@ -1,4 +1,4 @@
-import { VoiceRecorderProps } from "@/components/types/messageInterface";
+import { VoiceRecorderProps } from "@/components/features/Message/Input-Box/interface";
 import { Mic, MicOff} from "lucide-react";
 
 export function VoiceRecorder({ onRecorded, recording, setRecording, recorderRef }: VoiceRecorderProps) {
