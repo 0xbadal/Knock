@@ -107,7 +107,7 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       notify("Couldn't clear this chat", "error", result.error);
       return;
     }
-    notify("Chat cleared", "success", "Messages were removed from your side.");
+    notify("Chat cleared", "success", "Messages were removed successfully.");
   };
 
   // Block contact user from user list
@@ -131,7 +131,7 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       notify("Couldn't delete this chat", "error", result.error);
       return;
     }
-    notify("Chat deleted", "success", "The chat was removed from your contact list.");
+    notify("Chat deleted", "success", "The chat was removed from your contact.");
   };
 
   // Report the user for their misbehaviour or inappropriate language
@@ -141,7 +141,7 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       notify(`Couldn't report ${displayName}`, "error", result.error);
       return;
     }
-    notify("User reported", "success", "Thanks for letting us know — we'll review this conversation.");
+    notify("User reported", "success", "Thanks for letting us know, we'll review this conversation.");
   };
 
   // Nothing to show: the avatars (and the trigger) only exist with contacts.
