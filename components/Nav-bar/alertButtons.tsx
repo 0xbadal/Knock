@@ -21,7 +21,10 @@ export function AlertButton({
 
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent size="sm">
+            {/* forceBackdrop: this alert is usually opened from inside the contact
+                drawer, which makes it a nested modal Base UI would otherwise skip
+                the backdrop and leave the drawer behind it clickable. */}
+            <AlertDialogContent size="sm" forceBackdrop>
                 <AlertDialogHeader>
                     <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
                         <OctagonExclamationPoint />

@@ -41,13 +41,20 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  forceBackdrop = false,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
+  /**
+   * Base UI hides the backdrop of a dialog nested inside another modal
+   * (drawer/dialog), so the parent's content stays clickable. Set this to
+   * render the backdrop anyway and keep the page behind it inert.
+   */
+  forceBackdrop?: boolean
 }) {
   return (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay forceRender={forceBackdrop} />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         data-size={size}
