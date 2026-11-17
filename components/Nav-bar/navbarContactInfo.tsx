@@ -298,15 +298,13 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
         {/* Full-screen photo or big initials when the contact has no photo.
             Portaled to <body>: this component lives inside the sticky header */}
         {photo &&
-          createPortal(
             <ImageModal
               src={photo.avatar || undefined}
               alt={photo.username}
               fallbackInitials={initials(photo.username)}
               onClose={() => setPhoto(null)}
-            />,
-            document.body,
-          )}
+            />
+            }
       </DrawerContent>
     </Drawer>
   );

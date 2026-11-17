@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 
 type ImageModalProps = {
   src?: string;
@@ -30,6 +31,7 @@ export default function ImageModal({
   if (!src && !fallbackInitials) return null;
 
   return (
+    createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -71,6 +73,7 @@ export default function ImageModal({
           </span>
         )}
       </div>
-    </div>
+    </div>, document.body
+    )
   );
 }
