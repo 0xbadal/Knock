@@ -27,7 +27,6 @@ export type MessageLayoutProps = {
     setReactions: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
     loadMore: () => void,
     loadingMore: boolean | null,
-    status: string | null,
     contactInfo: ContactInfo | null,
 }
 

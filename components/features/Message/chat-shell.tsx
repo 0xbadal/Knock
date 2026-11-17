@@ -52,7 +52,6 @@ export function ChatShell() {
             setReactions={setReactions}
             loadMore={loadMore}
             loadingMore={loadingMore}
-            status={status}
             contactInfo={contactName}
           />
         </div>

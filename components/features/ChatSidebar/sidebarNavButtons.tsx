@@ -70,9 +70,6 @@ function NavActions() {
       {/* Contact stack horizontal & overlapping so the header keeps its height */}
       <NavbarContactInfo isMobile={isMobile} />
 
-      {/* Timeout hint: lives IN the navbar row (not absolutely positioned),
-          so it can never hang outside the header. Auto-hides after 3s,
-          dismissed early on hover. The left arrow points at the avatars. */}
       {hintVisible && (
         <span
           role="status"

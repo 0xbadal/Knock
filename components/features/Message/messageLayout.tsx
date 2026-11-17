@@ -27,7 +27,7 @@ const initials = (name: string | undefined) =>
     .join("")
     .toUpperCase() || "?";
     
-export function MessageLayout({ userData, messages, sendMessage, status, contactInfo, reactions, setReactions, loadMore, loadingMore }: MessageLayoutProps) {
+export function MessageLayout({ userData, messages, sendMessage, contactInfo, reactions, setReactions, loadMore, loadingMore }: MessageLayoutProps) {
 
     const mine = (msg: MessageContext) => msg.from === userData?.userId
 
