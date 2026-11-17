@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronRight,
@@ -39,6 +39,9 @@ import {
 import { EditContact } from "../features/Profile/editContact";
 import ImageModal from "../features/Profile/imageViewer";
 import { MediaViewer } from "../features/Profile/media/mediaViewer";
+import { blockUser, clearUserChat, deleteUserChat, reportUser } from "@/app/api/_lib/navbar";
+import { AlertButton } from "./alertButtons";
+import { EventMessage } from "./eventMessage";
 
 const MAX_AVATARS = 4;
 
@@ -76,6 +79,69 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       setPhoto(null);
       setSelectedId(null);
     }
+  };
+
+  // Every contact action reports its outcome through this one slot, so only
+  // the latest result is on screen and the message disappears on its own.
+  // `id` remounts the toast when a new result arrives, restarting its timer.
+  const [feedback, setFeedback] = useState<{
+    id: number;
+    title: string;
+    description?: string;
+    tone: "success" | "error";
+  } | null>(null);
+  const feedbackId = useRef(0);
+
+  const notify = (
+    title: string,
+    tone: "success" | "error" = "success",
+    description?: string,
+  ) => setFeedback({ id: ++feedbackId.current, title, tone, description });
+
+  // Clear contact user chat from user side, this action will not delete chat from other user side.
+  const [clearChat, setClearChat] = useState(false);
+  const handleClearChat = async () => {
+    setClearChat(false); // close the confirmation first, the toast reports the result
+    const result = await clearUserChat(displayNumber);
+    if (!result.ok) {
+      notify("Couldn't clear this chat", "error", result.error);
+      return;
+    }
+    notify("Chat cleared", "success", "Messages were removed from your side.");
+  };
+
+  // Block contact user from user list
+  const [blockedUser, setBlockedUser] = useState(false);
+  const handleBlockUser = async () => {
+    setBlockedUser(false);
+    const result = await blockUser(displayNumber);
+    if (!result.ok) {
+      notify(`Couldn't block ${displayName}`, "error", result.error);
+      return;
+    }
+    notify(`${displayName} blocked`, "success", "You won't see messages from this contact anymore.");
+  };
+
+  // Delete chat, removes the contact user chat and contact user from user contact list as well.
+  const [deleteChat, setDeletedChat] = useState(false);
+  const handleDeleteChat = async () => {
+    setDeletedChat(false);
+    const result = await deleteUserChat(displayNumber);
+    if (!result.ok) {
+      notify("Couldn't delete this chat", "error", result.error);
+      return;
+    }
+    notify("Chat deleted", "success", "The chat was removed from your contact list.");
+  };
+
+  // Report the user for their misbehaviour or inappropriate language
+  const handleReportUser = async () => {
+    const result = await reportUser(displayNumber);
+    if (!result.ok) {
+      notify(`Couldn't report ${displayName}`, "error", result.error);
+      return;
+    }
+    notify("User reported", "success", "Thanks for letting us know — we'll review this conversation.");
   };
 
   // Nothing to show: the avatars (and the trigger) only exist with contacts.
@@ -169,27 +235,64 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
             icon={<CircleMinus />}
             label="Clear chat"
             hint="Removes the messages but keeps the chat"
-            onClick={() => { }}
+            onClick={() => { setClearChat(true); }}
           />
+          {clearChat &&
+            <AlertButton
+              title={"Clear chat"}
+              open={clearChat}
+              onOpenChange={setClearChat}
+              onConfirm={handleClearChat}
+            />
+          }
+
           <ActionRow
             tone="danger"
             icon={<CircleOff />}
             label={`Block ${displayName}`}
-            onClick={() => { }}
+            onClick={() => { setBlockedUser(true) }}
           />
+          {blockedUser &&
+            <AlertButton
+              title={"Block user"}
+              open={blockedUser}
+              onOpenChange={setBlockedUser}
+              onConfirm={handleBlockUser}
+            />}
+
           <ActionRow
             tone="danger"
             icon={<CircleAlert />}
             label={`Report ${displayName}`}
-            onClick={() => { }}
+            onClick={handleReportUser}
           />
+
+          {feedback && (
+            <EventMessage
+              key={feedback.id}
+              title={feedback.title}
+              description={feedback.description}
+              tone={feedback.tone}
+              onClose={() => setFeedback(null)}
+            />
+          )}
+
           <ActionRow
             tone="danger"
             icon={<Trash2 />}
             label="Delete chat"
             hint="Removes the chat from your chat list"
-            onClick={() => { }}
+            onClick={() => { setDeletedChat(true) }}
           />
+          {deleteChat &&
+            <AlertButton
+              title={"Delete chat"}
+              description={"This will also remove the user from chat list"}
+              open={deleteChat}
+              onOpenChange={setDeletedChat}
+              onConfirm={handleDeleteChat}
+            />}
+
         </div>
 
         {/* Full-screen photo or big initials when the contact has no photo.
