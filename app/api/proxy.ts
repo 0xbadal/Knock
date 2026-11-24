@@ -11,12 +11,20 @@ function expressBase(): string {
 }
 
 export async function forward(request: Request, path: string): Promise<NextResponse> {
-  const headers = new Headers({ "content-type": "application/json" });
+  const headers = new Headers();
+
+  // Preserve whatever the caller sent (JSON, multipart boundary, urlencoded, ...)
+  const contentType = request.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+
   const cookie = request.headers.get("cookie");
   if (cookie) headers.set("cookie", cookie);
 
   const method = request.method.toUpperCase();
-  const body = method === "GET" || method === "HEAD" ? undefined : await request.text();
+
+  // arrayBuffer keeps binary uploads byte-for-byte intact
+  const body =
+    method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer();
 
   let upstream: Response;
   try {
@@ -36,10 +44,9 @@ export async function forward(request: Request, path: string): Promise<NextRespo
   // Set-Cookie (e.g. refreshed sessions) instead of dropping it.
   const text = await upstream.text();
   const response = new NextResponse(text || null, { status: upstream.status });
-  const contentType = upstream.headers.get("content-type");
-  if (contentType) response.headers.set("content-type", contentType);
   for (const value of upstream.headers.getSetCookie()) {
     response.headers.append("set-cookie", value);
   }
+  
   return response;
 }
