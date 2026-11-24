@@ -9,7 +9,7 @@ import { createServer } from 'http'
 import { authRouter } from '@/api/controller/routes/auth-route.ts'
 import { dataRouter } from '@/api/controller/routes/data-route.ts'
 import { roomRouter } from '@/api/controller/routes/room-routes'
-import { jwtSecret } from '@/api/lib/auth.ts'
+import { jwtSecret } from '@/api/controller/middleware/auth'
 import db from '@/api/controller/utils/rooms.ts'
 
 const app = express()

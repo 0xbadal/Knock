@@ -4,7 +4,7 @@ import { hashPassword, verifyPassword } from '../utils/password.ts';
 import { signupSchema, loginSchema } from '../utils/zod_validation.ts';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
-import { createToken } from '../../lib/auth.ts';
+import { createToken } from '../middleware/auth.ts';
 import { v4 as uuidv4 } from 'uuid';
 
 import db from '../utils/rooms.ts';

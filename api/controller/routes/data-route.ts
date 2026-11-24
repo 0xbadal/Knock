@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
-import { requireAuth } from '../../lib/auth.ts';
+import { requireAuth } from '../middleware/auth.ts';
 import { contactSchema, numberExistSchema } from '../utils/zod_validation.ts';
 import { checkNumberInDatabase } from '@/api/controller/utils/db_validation.ts';
 import db from '@/api/controller/utils/rooms.ts'

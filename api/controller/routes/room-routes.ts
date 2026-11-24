@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
-import { requireAuth } from '../../lib/auth.ts';
+import { requireAuth } from '../middleware/auth.ts';
 import { joinSchema } from '../utils/zod_validation.ts';
 import { generateInviteToken } from '../utils/invites.ts';
 import { v4 as uuidv4 } from 'uuid';
