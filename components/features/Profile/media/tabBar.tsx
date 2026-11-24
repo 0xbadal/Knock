@@ -23,7 +23,7 @@ export function TabBar({ active, onTabChange }: {
     }, [active]);
 
     return (
-        <div className="flex-1 px-4 pt-6">
+        <div className="px-4 pt-6 pb-4">
             <div className="relative flex rounded-xl bg-muted/60 p-1">
                 {/* Sliding pill */}
                 <span

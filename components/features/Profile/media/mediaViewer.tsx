@@ -8,11 +8,14 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/components/ui/drawer"
-import { ChevronLeft, Images } from "lucide-react";
+import { ChevronLeft, Images, Video } from "lucide-react";
 import { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import { TabBar } from "./tabBar"
-import { useContactMediaData } from "../handler/media-handler";
+import { useContactMediaData } from "../../../../app/api/_providers/media-provider";
+import Image from "next/image";
+import ReactPlayer from 'react-player';
+import img from '@/public/evilrabbit.png'
 
 type MediaViewerProps = {
     isMobile: boolean;
@@ -31,8 +34,22 @@ type Tab = (typeof tabs)[number];
  */
 export function MediaViewer({ open, onOpenChange, isMobile, swipeDirection }: MediaViewerProps) {
     const [active, setActive] = useState<Tab>("Media");
-    const { error, userContactMediaData } = useContactMediaData();
-    
+    // const { error, userContactMediaData } = useContactMediaData();
+    const [mediaData, setMediaData] = useState({
+        mediaFiles: null,
+        LinkFiles: null,
+        DocsFiles: null
+    });
+
+    const handleMediaFileChange = (e) => {
+        const file = e.target.files[0]
+        setMediaData((prevData) => ({
+            ...prevData,
+            mediaFiles: file,
+        }))
+    }
+
+
     return (
         <Drawer open={open} onOpenChange={onOpenChange} swipeDirection={swipeDirection}>
             <DrawerTrigger render={
@@ -71,11 +88,28 @@ export function MediaViewer({ open, onOpenChange, isMobile, swipeDirection }: Me
                 <TabBar active={active} onTabChange={setActive} />
 
                 {/* Content area */}
-                <div className="flex-1 overflow-y-auto px-4 py-3">
+                <div className="flex-1 overflow-y-auto px-4 py-3 relative">
                     <div className={active === "Media" ? "animate-in fade-in slide-in-from-bottom-1 duration-200" : "hidden"}>
                         {/* media */}
-                        {mediaData
-                            ? "hello"
+                        {/* <Image src={image} alt="B" width={150} height={150}/> */}
+                        {!mediaData.mediaFiles
+                            ?
+                            <div>
+                                <p className="pb-4">
+                                    {"createdAt: today"}
+                                </p>
+                                <div className="flex flex-wrap absolute top-0 left-4 gap-2 p-2">
+                                    <Image src={img} alt="B" width={100} height={100} />
+                                    <div key={i} className="w-[100px] h-[100px] overflow-hidden">
+                                        <ReactPlayer url={file.url} controls width="100%" height="100%" />
+                                    </div>
+                                    {mediaData.mediaFiles === 'image' &&
+                                        <Image src={mediaData.mediaFiles} alt="B" width={100} height={100} />}
+                                    {mediaData.mediaFiles === 'video' &&
+                                        <ReactPlayer oEmbedUrl={mediaData.mediaFiles ?? ""} controls />}
+                                </div>
+                                {/* <div> {mediaData.mediaFiles} </div> */}
+                            </div>
                             : <div className="flex flex-col items-center pb-12">
                                 <p className="text-2xl">No Media</p>
                                 <p className="italic">Media shared in this chat appear here</p>
@@ -84,8 +118,8 @@ export function MediaViewer({ open, onOpenChange, isMobile, swipeDirection }: Me
                     </div>
                     <div className={active === "Links" ? "animate-in fade-in slide-in-from-bottom-1 duration-200" : "hidden"}>
                         {/* links */}
-                        {linkData
-                            ? "link data shows here"
+                        {mediaData.LinkFiles
+                            ? <div> {mediaData.LinkFiles} </div>
                             : <div className="flex flex-col items-center pb-12">
                                 <p className="text-2xl">No Links</p>
                                 <p className="italic">Links shared in this chat appear here</p>
@@ -94,8 +128,8 @@ export function MediaViewer({ open, onOpenChange, isMobile, swipeDirection }: Me
                     </div>
                     <div className={active === "Docs" ? "animate-in fade-in slide-in-from-bottom-1 duration-200" : "hidden"}>
                         {/* docs */}
-                        {docsData
-                            ? "docs data shows here"
+                        {mediaData.DocsFiles
+                            ? <div> {mediaData.DocsFiles} </div>
                             : <div className="flex flex-col items-center pb-12">
                                 <p className="text-2xl">No Docs</p>
                                 <p className="italic">Docs shared in this chat appear here</p>

@@ -36,7 +36,7 @@ export function SidebarRightSide({ user, isMobile, shareOpen, inviteUrl, copied,
           </EmptyMedia>
           <EmptyTitle className="text-black text-xl font-medium">{user?.username}</EmptyTitle>
           <EmptyDescription>
-            Welcome to Knock, {user?.username}!  🎉 We're thrilled to have you. Let's get you started. Try below features to see how it works.
+            Welcome to Knock, {user?.username}! We're thrilled to have you. Let's get you started. Try below features to see how it works.
           </EmptyDescription>
         </EmptyHeader>
         <div className="flex justify-between group-hover:bg-gray-200 px-4">
