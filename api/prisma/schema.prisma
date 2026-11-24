@@ -1,8 +1,6 @@
-// prisma database
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
   importFileExtension = "ts"
 }
 
@@ -11,19 +9,21 @@ datasource db {
 }
 
 model User {
-  id            String        @id @default(uuid())
-  username      String        @unique          
-  email         String        @unique
+  id            String       @id @default(uuid())
+  username      String       @unique
+  email         String       @unique
   password      String
-  number        String        @unique
+  number        String       @unique
+  createdAt     DateTime     @default(now())
   avatar        String?
-  createdAt     DateTime      @default(now())
+  contactOf     Contacts[]   @relation("ContactTarget")
+  contacts      Contacts[]
+  createdGroups GroupRoom[]
+  invites       Invite[]
   messages      Message[]
   roomMember    RoomMember[]
-  contacts      Contacts[]
-  contactOf     Contacts[]    @relation("ContactTarget")
-  invites       Invite[]
-  createdGroups GroupRoom[]
+  sentMedia     Media[] @relation("SentMedia")
+  receivedMedia Media[] @relation("ReceivedMedia")
 }
 
 model Message {
@@ -33,19 +33,40 @@ model Message {
   text      String
   seq       Int
   createdAt DateTime @default(now())
-  room      Room     @relation(fields: [roomId], references: [id])
   user      User     @relation(fields: [fromId], references: [id])
+  room      Room     @relation(fields: [roomId], references: [id])
+
   @@unique([roomId, seq], name: "roomSeqUnique")
 }
 
+model Media {
+  id        String   @id @default(uuid())
+  roomId    String
+  fromId    String
+  contactId String
+  fileName  String
+  fileSize  Int
+  fileType  String
+  filePath  String
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id])
+  sender    User     @relation("SentMedia", fields: [fromId], references: [id])
+  recipient User     @relation("ReceivedMedia", fields: [contactId], references: [id])
+
+  @@index([roomId])
+  @@index([fromId])
+  @@index([contactId])
+}
+
 model Room {
-  id        String         @id              // "dm:aaa:bbb" or "grp_xxx"
-  lastseq   Int            @default(0)
-  createdAt DateTime       @default(now())
+  id        String       @id
+  lastseq   Int          @default(0)
+  createdAt DateTime     @default(now())
+  contacts  Contacts[]
+  group     GroupRoom?
   messages  Message[]
   members   RoomMember[]
-  group     GroupRoom?
-  contacts  Contacts[]
+  media     Media[]
 }
 
 model GroupRoom {
@@ -54,32 +75,34 @@ model GroupRoom {
   name      String?
   createdBy String
   createdAt DateTime @default(now())
-  room      Room     @relation(fields: [roomId], references: [id])
   creator   User     @relation(fields: [createdBy], references: [id])
+  room      Room     @relation(fields: [roomId], references: [id])
 }
 
 model RoomMember {
-  id       String   @id @default(uuid())
-  roomId   String
-  userId   String
-  joinedAt DateTime @default(now())
-  lastReadSeq Int   @default(0)
-  room     Room     @relation(fields: [roomId], references: [id])
-  user     User     @relation(fields: [userId], references: [id])
+  id          String   @id @default(uuid())
+  roomId      String
+  userId      String
+  joinedAt    DateTime @default(now())
+  lastReadSeq Int      @default(0)
+  room        Room     @relation(fields: [roomId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+
   @@unique([roomId, userId])
-  @@index([userId]) 
+  @@index([userId])
 }
 
 model Contacts {
-  id        String   @id @default(uuid())
-  userId    String                      // the owner of this contact list
-  contactId String                      // the other user (join to User at read time)
-  roomId    String                      // shared DM roomId
-  contactName String?                   // the other user name only seen by current user
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
-  contact   User     @relation("ContactTarget", fields: [contactId], references: [id])
-  room      Room     @relation(fields: [roomId], references: [id])
+  id          String   @id @default(uuid())
+  userId      String
+  contactId   String
+  roomId      String
+  contactName String?
+  createdAt   DateTime @default(now())
+  contact     User     @relation("ContactTarget", fields: [contactId], references: [id])
+  room        Room     @relation(fields: [roomId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+
   @@unique([userId, contactId])
   @@index([roomId])
 }
@@ -89,8 +112,8 @@ model Invite {
   token     String    @unique
   inviterId String
   joinerId  String?
-  inviter   User      @relation(fields: [inviterId], references: [id])
   expiresAt DateTime
   createdAt DateTime  @default(now())
   usedAt    DateTime?
+  inviter   User      @relation(fields: [inviterId], references: [id])
 }

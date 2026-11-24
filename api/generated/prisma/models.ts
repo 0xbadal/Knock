@@ -10,6 +10,7 @@
  */
 export type * from './models/User.ts'
 export type * from './models/Message.ts'
+export type * from './models/Media.ts'
 export type * from './models/Room.ts'
 export type * from './models/GroupRoom.ts'
 export type * from './models/RoomMember.ts'

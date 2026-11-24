@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Message: 'Message',
+  Media: 'Media',
   Room: 'Room',
   GroupRoom: 'GroupRoom',
   RoomMember: 'RoomMember',
@@ -82,8 +83,8 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   number: 'number',
-  avatar: 'avatar',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  avatar: 'avatar'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -99,6 +100,21 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MediaScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  fromId: 'fromId',
+  contactId: 'contactId',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  fileType: 'fileType',
+  filePath: 'filePath',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaScalarFieldEnum = (typeof MediaScalarFieldEnum)[keyof typeof MediaScalarFieldEnum]
 
 
 export const RoomScalarFieldEnum = {

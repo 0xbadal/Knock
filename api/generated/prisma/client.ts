@@ -52,6 +52,11 @@ export type User = Prisma.UserModel
  */
 export type Message = Prisma.MessageModel
 /**
+ * Model Media
+ * 
+ */
+export type Media = Prisma.MediaModel
+/**
  * Model Room
  * 
  */

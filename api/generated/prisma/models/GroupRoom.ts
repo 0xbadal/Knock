@@ -182,8 +182,8 @@ export type GroupRoomWhereInput = {
   name?: Prisma.StringNullableFilter<"GroupRoom"> | string | null
   createdBy?: Prisma.StringFilter<"GroupRoom"> | string
   createdAt?: Prisma.DateTimeFilter<"GroupRoom"> | Date | string
-  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
 }
 
 export type GroupRoomOrderByWithRelationInput = {
@@ -192,8 +192,8 @@ export type GroupRoomOrderByWithRelationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  room?: Prisma.RoomOrderByWithRelationInput
   creator?: Prisma.UserOrderByWithRelationInput
+  room?: Prisma.RoomOrderByWithRelationInput
 }
 
 export type GroupRoomWhereUniqueInput = Prisma.AtLeast<{
@@ -205,8 +205,8 @@ export type GroupRoomWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringNullableFilter<"GroupRoom"> | string | null
   createdBy?: Prisma.StringFilter<"GroupRoom"> | string
   createdAt?: Prisma.DateTimeFilter<"GroupRoom"> | Date | string
-  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
 }, "id" | "roomId">
 
 export type GroupRoomOrderByWithAggregationInput = {
@@ -235,8 +235,8 @@ export type GroupRoomCreateInput = {
   id?: string
   name?: string | null
   createdAt?: Date | string
-  room: Prisma.RoomCreateNestedOneWithoutGroupInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedGroupsInput
+  room: Prisma.RoomCreateNestedOneWithoutGroupInput
 }
 
 export type GroupRoomUncheckedCreateInput = {
@@ -251,8 +251,8 @@ export type GroupRoomUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  room?: Prisma.RoomUpdateOneRequiredWithoutGroupNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedGroupsNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutGroupNestedInput
 }
 
 export type GroupRoomUncheckedUpdateInput = {
@@ -529,8 +529,8 @@ export type GroupRoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   name?: boolean
   createdBy?: boolean
   createdAt?: boolean
-  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["groupRoom"]>
 
 export type GroupRoomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -539,8 +539,8 @@ export type GroupRoomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   name?: boolean
   createdBy?: boolean
   createdAt?: boolean
-  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["groupRoom"]>
 
 export type GroupRoomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -549,8 +549,8 @@ export type GroupRoomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   name?: boolean
   createdBy?: boolean
   createdAt?: boolean
-  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["groupRoom"]>
 
 export type GroupRoomSelectScalar = {
@@ -563,23 +563,23 @@ export type GroupRoomSelectScalar = {
 
 export type GroupRoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "name" | "createdBy" | "createdAt", ExtArgs["result"]["groupRoom"]>
 export type GroupRoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }
 export type GroupRoomIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }
 export type GroupRoomIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
 }
 
 export type $GroupRoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GroupRoom"
   objects: {
-    room: Prisma.$RoomPayload<ExtArgs>
     creator: Prisma.$UserPayload<ExtArgs>
+    room: Prisma.$RoomPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -981,8 +981,8 @@ readonly fields: GroupRoomFieldRefs;
  */
 export interface Prisma__GroupRoomClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   creator<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
