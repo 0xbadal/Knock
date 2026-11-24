@@ -44,3 +44,8 @@ dist/
 .env
 
 /generated/prisma
+
+# local upload storage / runtime artifacts
+/local-s3/
+/temp/uploads/
+/api/generated/prisma/temp/
