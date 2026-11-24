@@ -1,12 +1,13 @@
 import type { Dispatch, SetStateAction } from "react"
 import { ContactInfo, MessageContext, UserInfo, UserSidebarData } from "./interfaces"
+import type { SendMessage } from "@/components/features/Message/interfaces"
 
 export type ChatContextValue = {
     selectedContact: UserSidebarData | null
     setSelectedContact: Dispatch<SetStateAction<UserSidebarData | null>>
     connection: boolean
     messages: MessageContext[]
-    sendMessage: (text: string, files: File, record: FormData) => void
+    sendMessage: SendMessage
     loadMore: () => void
     loadingMore: boolean
     hasMore: boolean

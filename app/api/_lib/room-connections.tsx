@@ -1,14 +1,17 @@
 "use client"
 
 import { MessageContext } from '@/components/types/interfaces';
+import type { SendMessage } from '@/components/features/Message/interfaces';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react'
+import { uploadMediaFile } from './upload-file';
 
 type RoomConnectionProps = { toUserId: string | null }
 type MessageProps = {
-    text: string;
-    files: File;
-    form: FormData;
+    text?: string;
+    files?: FileList | File[];
+    form?: FormData;
+    userId: string | null;
 }
 
 // Must match the page size the API returns for `type: 'history'`.
@@ -68,16 +71,16 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             ws = socket
             wsRef.current = socket
 
-            // user clicks on a chat with specific user on messageSidebar
+            // Sending message from client to server
             socket.onopen = () => {
                 try {
-                    socket.send(JSON.stringify({ type: 'join', toUserId }))
-                    pendingRef.current.forEach((text, file, form) => {
-                        socket.send(JSON.stringify({ type: 'join', text, file, form, toId: toUserId }));
+                    if (!toUserId) throw new Error('toUserId is not set');
+                    socket.send(JSON.stringify({ type: 'join', toUserId: toUserId }))
+                    pendingRef.current.forEach((data) => {
+                        socket.send(JSON.stringify({ type: 'join', text: data.text, toUserId: data.userId }));
+                        uploadMediaFile(data.files ?? [], toUserId);
                     });
-                    console.log("file", pendingRef.current)
                     pendingRef.current = []
-                    setConnection(true);
                 } catch (error) {
                     console.log("Connection lost...", error);
                 }
@@ -110,7 +113,12 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                         historyLoadingRef.current = true
                         socket.send(JSON.stringify({ type: 'history' }))
                     }
+                    if (socket.OPEN) setConnection(true);
                     return
+                }
+
+                if (msg.type === 'media_uploaded') {
+                    
                 }
 
                 if (msg.type === 'history') {
@@ -196,21 +204,43 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         }
     }, [toUserId]);
 
-    const sendMessage = (text: string, files: File, record: FormData) => {
-        if (!text && !files && !record) return
+    const sendMessage: SendMessage = async (text, files, record) => {
+        console.log("triggered")
+        if (!text && !record && !files?.length) return;
+        if (!toUserId) throw new Error('toUserId is not set');
         const ws = wsRef.current
         const data = {
             text: text,
             files: files,
             form: record,
+            userId: toUserId
         }
+
         if (!ws || ws.readyState !== WebSocket.OPEN) {
             // Not connected yet, replay these once the socket opens.
             pendingRef.current.push(data)
             return
         }
-        
-        ws.send(JSON.stringify({ type: 'message', payload: data }));
+
+        if (text) {
+            // Sending normal text (UTF-8) messages in JSON format
+            ws.send(JSON.stringify({ type: 'message', text: text, userId: toUserId }));
+        }
+
+        if (files && files.length > 0) {
+            // Sending file such as images, videos, docs etc.
+            const THRESHOLD = 100 * 1024 * 1024;
+            const file = files[0];
+            // sendFile(ws, files)
+            // jush show the uploaded file to sender ui, if success, it's good if not just show somekind of error message on file ui. 
+            if (file.size < THRESHOLD) { 
+                const result = await uploadMediaFile(files, toUserId);
+                console.log(result?.data)
+            } else { 
+                // implement later 
+                // sending large file directly to S3 cloud service
+            }
+        }
     }
 
     // Fetch the page of messages immediately older than what we already have.

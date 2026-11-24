@@ -16,12 +16,22 @@ export type EmojiPickerProps = {
 };
 
 /**
+ * Sends a chat message. `files` and `record` are optional because a plain
+ * text message sends neither.
+ */
+export type SendMessage = (
+  text: string,
+  files?: File[],
+  record?: FormData,
+) => void;
+
+/**
  * MessageLayout interface
  */
 export type MessageLayoutProps = { 
     userData: UserInfo | undefined,
     messages: MessageContext[],
-    sendMessage: (text: string, file: File, record: FormData) => void,
+    sendMessage: SendMessage,
     toUserId: string | null,
     reactions: Record<string, string[]>,
     setReactions: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
@@ -45,7 +55,7 @@ export type VoiceRecorderProps = {
 }
 
 export type ChatInputProps = {
-  onSend: (text: string, files?: File[], form?: FormData) => void;
+  onSend: SendMessage;
 };
 
 // voice preview props

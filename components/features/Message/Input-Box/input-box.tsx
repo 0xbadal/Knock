@@ -40,7 +40,7 @@ export function ChatInput(
     // Build FormData if we have a recording
     const formData = record ?? undefined;
 
-    onSend(text ?? "", files.length ? files : undefined, formData);
+    onSend(text ?? "", files.length ? files : undefined, formData ?? undefined);
 
     setText("");
     setRecord(null);
