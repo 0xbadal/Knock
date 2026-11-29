@@ -42,6 +42,21 @@ const loginSchema = z.object({
     password: loginPasswordScema,
 });
 
+const otpSchema = z.object({
+    otp: z.string().regex(/^\d{6}$/, "OTP must be exactly 6 digits"),
+})
+
+// The phone number the user is trying to verify, in E.164 format.
+const phoneNumberSchema = z.object({
+    number: z.e164("Enter a valid phone number in international format"),
+})
+
+// Firebase signs the user in with a short-lived ID token after the SMS code is
+// accepted; the server verifies that token before trusting the phone number.
+const otpVerifySchema = z.object({
+    idToken: z.string().trim().min(20, "Missing verification token"),
+})
+
 const joinSchema = z.object({
     token: z.string()
         .trim()
@@ -64,4 +79,14 @@ const contactSchema = z.object({
     number: z.e164()
 });
 
-export { signupSchema, loginSchema, joinSchema, jwtSchema, numberExistSchema, contactSchema };
+export {
+    signupSchema,
+    loginSchema,
+    otpSchema,
+    phoneNumberSchema,
+    otpVerifySchema,
+    joinSchema,
+    jwtSchema,
+    numberExistSchema,
+    contactSchema,
+};

@@ -17,6 +17,9 @@ export async function forward(request: Request, path: string): Promise<NextRespo
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
 
+  const authorization = request.headers.get("authorization");
+  if (authorization) headers.set("authorization", authorization);
+
   const cookie = request.headers.get("cookie");
   if (cookie) headers.set("cookie", cookie);
 

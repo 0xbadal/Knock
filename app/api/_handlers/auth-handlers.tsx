@@ -1,8 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation";
-import { user_login, user_logout, user_signup } from "@/app/api/_lib/authontication"
+import {
+  google_auth_signup,
+  user_login,
+  user_logout,
+  user_otp_send,
+  user_otp_status,
+  user_otp_verify,
+  user_signup,
+} from "@/app/api/_lib/authontication"
 import { join_room } from '@/app/api/_lib/data'
 import type { FieldErrors } from "@/components/types/interfaces"
 
@@ -57,7 +65,7 @@ export function useSignup() {
       setError(
         err instanceof Error ? err.message : 'Something went wrong, please try again!'
       );
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error("Signup failed:", err);
       }
     } finally {
@@ -93,7 +101,14 @@ export function useLogin() {
       const res = await user_login(data);
 
       if (!res.ok) {
-        // Login is a public route — a 401 here means a bad email/password, not
+        // An unverified signup is not a bad password: the server has just
+        // issued a pending token, so send the user to finish phone verification.
+        if (res.code === "PHONE_UNVERIFIED") {
+          router.replace(withNext("/otp"));
+          return;
+        }
+
+        // Login is a public route, a 401 here means a bad email/password, not
         // a dead session (that only applies to authenticated endpoints).
         setError(res.error ?? "Invalid email or password.");
         setFieldErrors(res.fieldErrors ?? null);
@@ -107,14 +122,160 @@ export function useLogin() {
       setError(
         err instanceof Error ? err.message : "Something went wrong, please try again!"
       );
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error("Login failed:", err);
       }
     } finally {
       setLoading(false);
     }
   }
-  return { error, fieldErrors, loading, handleLoginSubmit };
+
+    async function handleLoginWithGoogle(
+    path: string,
+    tokenId: string
+  ) {
+    setError(null);
+    setFieldErrors(null);
+    setLoading(true);
+
+    try {
+      const res = await google_auth_signup(tokenId);
+
+      if (!res.ok) {
+        // An unverified signup is not a bad password: the server has just
+        // issued a pending token, so send the user to finish phone verification.
+        if (res.code === "PHONE_UNVERIFIED") {
+          router.replace(withNext("/otp"));
+          return;
+        }
+
+        // Login is a public route, a 401 here means a bad email/password, not
+        // a dead session (that only applies to authenticated endpoints).
+        setError(res.error ?? "Invalid email or password.");
+        setFieldErrors(res.fieldErrors ?? null);
+        return;
+      }
+
+      // Success
+      router.replace(path);
+    } catch (err) {
+      // Network / runtime error (fetch threw, etc.)
+      setError(
+        err instanceof Error ? err.message : "Something went wrong, please try again!"
+      );
+      if (process.env.NODE_ENV !== "production") {
+        console.error("Login failed:", err);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+  
+  return { error, fieldErrors, loading, handleLoginSubmit, handleLoginWithGoogle };
+}
+
+export function usePhoneVerification() {
+  const router = useRouter();
+  const [status, setStatus] = useState<"loading" | "ready" | "unauthenticated">("loading");
+  const [account, setAccount] = useState<{ email?: string; username?: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors | null>(null);
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+
+  // Ask the server which signup is waiting. A visitor who never signed up (or
+  // whose 15-minute pending token expired) gets the "log in again" state.
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        if (cancelled) return;
+        const res = await user_otp_status();
+
+        if (!res.ok) {
+          setStatus("unauthenticated");
+          if (res.error) setError(res.error);
+          return;
+        }
+
+        setAccount(res.data ?? null);
+        setStatus("ready");
+      } catch (err) {
+        if (cancelled) return;
+        setStatus("unauthenticated");
+        setError(
+          err instanceof Error ? err.message : "Could not load your verification session."
+        );
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Server pre-check before Firebase sends the SMS.
+  async function sendCode(number: string): Promise<boolean> {
+    setError(null);
+    setFieldErrors(null);
+    setSending(true);
+
+    try {
+      const res = await user_otp_send(number);
+      if (!res.ok) {
+        setError(res.error ?? "Could not send the verification code.");
+        setFieldErrors(res.fieldErrors ?? null);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not send the verification code."
+      );
+      return false;
+    } finally {
+      setSending(false);
+    }
+  }
+
+  // Exchange the Firebase phone ID token for our own session cookie.
+  async function verifyCode(idToken: string, nextPath: string): Promise<boolean> {
+    setError(null);
+    setFieldErrors(null);
+    setVerifying(true);
+
+    try {
+      const res = await user_otp_verify(idToken);
+      if (!res.ok) {
+        setError(res.error ?? "Could not verify the code.");
+        setFieldErrors(res.fieldErrors ?? null);
+        return false;
+      }
+
+      router.replace(nextPath);
+      return true;
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not verify the code."
+      );
+      return false;
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  return {
+    status,
+    account,
+    error,
+    setError,
+    fieldErrors,
+    sending,
+    verifying,
+    sendCode,
+    verifyCode,
+  };
 }
 
 export function useLogout() {
@@ -145,12 +306,13 @@ export function useLogout() {
 
       // Success
       router.replace(path)
+      return true;
     } catch (err) {
       // Network / runtime error (fetch threw, etc.)
       setError(
         err instanceof Error ? err.message : 'Something went wrong, please try again!'
       );
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error('Logout failed:', err);
       }
     } finally {
@@ -187,7 +349,7 @@ export function useJoinRoom() {
       return res.data;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong, please try again!");
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error('Joining room failed:', err);
       };
     } finally {

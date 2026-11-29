@@ -68,6 +68,8 @@ export interface ApiResult<T> {
     data?: T;
     error?: string;
     fieldErrors?: FieldErrors;
+    // Machine-readable reason for a rejected request, e.g. PHONE_UNVERIFIED.
+    code?: string;
 }
 
 export interface NavUserProps {

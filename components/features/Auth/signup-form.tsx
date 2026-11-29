@@ -16,7 +16,9 @@ import {
 import { Input } from "@/components/ui/input"
 import Link from 'next/link'
 import { NextLink } from "@/components/features/next-link"
-import { readNextPath, useSignup } from "@/app/api/_handlers/auth-handlers"
+import { useSignup, withNext } from "@/app/api/_handlers/auth-handlers"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { Info } from "lucide-react"
 
 export function SignupForm({
   className,
@@ -33,10 +35,12 @@ export function SignupForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e) => {handleSignupSubmit(e, readNextPath() ?? '/login')}}>
+          <form onSubmit={(e) => { handleSignupSubmit(e, withNext('/otp')) }}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="name">Username</FieldLabel>
+                <FieldLabel htmlFor="name">
+                  Username
+                  </FieldLabel>
                 <Input
                   id="name"
                   name="username"
@@ -51,7 +55,18 @@ export function SignupForm({
                 )}
               </Field>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">
+                  Email
+                  {/* Tooltip Text */}
+                  <div className="-translate-x-4">
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="link"><Info /></Button>} />
+                    <TooltipContent side="right">
+                      <p>Sign in with Google for secure, password-free access as an alternative login method.</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  </div>
+                </FieldLabel>
                 <Input
                   id="email"
                   name="email"

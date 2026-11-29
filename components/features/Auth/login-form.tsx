@@ -1,5 +1,6 @@
-import { cn } from "cn"
+"use client"
 
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -19,13 +20,66 @@ import { Input } from "@/components/ui/input"
 import Link from 'next/link'
 import { useLogin, readNextPath } from "@/app/api/_handlers/auth-handlers"
 import { NextLink } from "@/components/features/next-link"
-
+import { getIdToken, getRedirectResult, signInWithPopup, signInWithRedirect } from "firebase/auth"
+import { auth, googleProvider } from "@/config/firebase"
+import { useEffect, useState } from "react"
+import { EventMessage } from "@/components/Nav-bar/eventMessage"
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
 
-  const { loading, error, fieldErrors, handleLoginSubmit } = useLogin();
+  const [errors, setError] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+  const { loading, error, fieldErrors, handleLoginSubmit, handleLoginWithGoogle } = useLogin();
+  const isBusy = authLoading || loading;
+
+  // ─── Google Sign-In ───────────────────────────────────────────
+
+  const handleGoogleSignIn = async () => {
+    setAuthLoading(true);
+    setError(null);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      // firestore id token
+      const tokenId = await result.user.getIdToken();
+      // The hook owns navigation: it replaces with `next` on success and
+      // redirects to /otp when the phone number is still unverified.
+      await handleLoginWithGoogle(readNextPath() ?? '/chat', tokenId);
+    } catch (err: any) {
+      if (err.code === "auth/popup-closed-by-user") {
+        setError("You closed the popup.");
+      } else if (err.code === "auth/popup-blocked") {
+        // Fall back to redirect, this often happens in mobiles
+        await signInWithRedirect(auth, googleProvider);
+      } else if (err.code === "auth/account-exists-with-different-credential") {
+        setError("This email is already registered. Please log in using the method you originally used.");
+      } else {
+        setError(err.message || "Google sign-in failed.");
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  async function handleRedirectResult() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result) {
+      const user = result.user;
+      const tokenId = await getIdToken(user);
+      await handleLoginWithGoogle(readNextPath() ?? '/chat', tokenId);
+    }
+    // If result is null, no redirect sign-in happened (normal page load)
+  } catch (error) {
+    setError("Popup blocked. Please allow popups.");
+  }
+}
+
+// Call this once on app mount
+useEffect(() => {
+  handleRedirectResult();
+}, []);
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -37,7 +91,10 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form noValidate onSubmit={(e)=>{handleLoginSubmit(e, readNextPath() ?? '/chat')}}>
+          <form noValidate aria-disabled={isBusy} onSubmit={(e) => {
+              if (authLoading) return;
+              handleLoginSubmit(e, readNextPath() ?? '/chat');
+          }}>
             <FieldGroup>
               <Field>
                 <Button variant="outline" type="button">
@@ -49,7 +106,7 @@ export function LoginForm({
                   </svg>
                   Login with Apple
                 </Button>
-                <Button variant="outline" type="button">
+                <Button variant="outline" type="button" disabled={isBusy} onClick={handleGoogleSignIn}>
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <path
                       d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
@@ -58,6 +115,14 @@ export function LoginForm({
                   </svg>
                   Login with Google
                 </Button>
+                {errors && (
+                  <EventMessage
+                    title={errors}
+                    tone={"error"}
+                    duration={6000}
+                    onClose={() => setError(null)}
+                  />
+                )}
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or continue with
@@ -70,18 +135,18 @@ export function LoginForm({
                   name="email"
                   placeholder="m@example.com"
                   required
-                  autoComplete="current-email"
+                  autoComplete="email"
                   aria-invalid={!!fieldErrors?.email}
                   className={fieldErrors?.email ? "input-error" : ""}
-                  />
+                />
               </Field>
               <Field className="has-[input:invalid]:border-pink-500 has-[input:focus]:border-sky-500">
                 <div className="flex items-center">
-                  <FieldLabel className={fieldErrors?.password ? "input-error": ""} htmlFor="password">Password</FieldLabel>
+                  <FieldLabel className={fieldErrors?.password ? "input-error" : ""} htmlFor="password">Password</FieldLabel>
                   <Link
                     href="forgot-password"
                     className="ml-auto text-sm underline-offset-4 hover:underline"
-                    >
+                  >
                     Forgot your password?
                   </Link>
                 </div>

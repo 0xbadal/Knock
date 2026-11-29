@@ -22,13 +22,15 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Settings2, UserRoundPlus } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ShareDialog } from "@/components/features/ChatSidebar/Avatar/shareLink"
 import { useUserLink } from "@/app/api/_handlers/data-handlers"
 import { useLogout } from "@/app/api/_handlers/auth-handlers"
 import { LogoutAskButton } from "./logoutButton"
 import { NavUserProps } from "../interfaces"
+import { auth } from "@/config/firebase"
+import { signOut } from "firebase/auth"
 
 /**
  * 
@@ -43,13 +45,27 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
   const [copied, setCopied] = useState(false);
   const { handleUserLink } = useUserLink();
   const { handleLogoutSubmit } = useLogout();
+  const [logout, setlogout] = useState(false);
 
   // The menu item only asks for confirmation; the dialog performs the logout.
   const requestLogout = () => setLogoutOpen(true);
 
+  useEffect(() => {
+    if (!logout) return
+    signOut(auth).then(() => {
+      // Sign-out successful.
+    }).catch((error) => {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("Failed to signout from phone verification", error);
+      }
+    });
+  }, [logout]);
+
   const confirmLogout = async () => {
+    setlogout(false);
     setLogoutOpen(false);
-    await handleLogoutSubmit("/login");
+    const result = await handleLogoutSubmit("/login");
+    setlogout(result ?? false);
   };
 
   const openShare = async () => {
