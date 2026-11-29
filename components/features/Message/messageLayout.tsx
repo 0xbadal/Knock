@@ -57,10 +57,10 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
                         <MessageScroller>
                             <MessageScrollerViewport onScroll={handleScroll}>
-                                <MessageScrollerContent className="gap-8 px-3 pb-8">
+                                <MessageScrollerContent className="gap-8 px-3 pb-2">
                                     {messages.map((msg) => (
                                         <MessageScrollerItem key={msg.id} messageId={msg.id} scrollAnchor className="[content-visibility:visible]">
-                                            <Message align={mine(msg) ? "end" : "start"}>
+                                            <Message align={mine(msg) ? "end" : "start"} className="pt-2">
                                                 <MessageAvatar>
                                                     <Avatar>
                                                         <AvatarFallback>
