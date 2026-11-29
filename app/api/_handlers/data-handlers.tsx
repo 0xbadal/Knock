@@ -16,7 +16,7 @@ export function useNumberExist() {
       return undefined;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error("Number lookup failed:", err);
       }
       return undefined;
@@ -58,7 +58,7 @@ export function useHandleContact() {
       return res;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error("Add contact failed:", err);
       }
       return null;
@@ -97,7 +97,7 @@ export function useContactInfo() {
       return res;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error('Invite link failed:', err);
       };
     }
@@ -131,7 +131,7 @@ export function useUserLink() {
       return res.data?.token ? buildInviteLink(res.data.token) : undefined;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== "production") {
         console.error('Invite link failed:', err);
       };
     }
