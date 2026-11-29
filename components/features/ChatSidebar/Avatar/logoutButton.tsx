@@ -10,7 +10,6 @@ export function LogoutAskButton({
 }:
  LogoutAskButtonProps
 ) {
-
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">

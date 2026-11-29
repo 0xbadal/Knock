@@ -22,7 +22,6 @@ dataRouter.get('/api/users/userdata', requireAuth, async (req: Request, res: Res
         where: { id: userId },
         include: { roomMember: true }
     });
-    console.log(user?.username)
 
     if (!user) return res.status(404).json({ error: "User not found" });
 
