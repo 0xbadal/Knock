@@ -4,21 +4,15 @@ import { MessageContext } from '@/components/types/interfaces';
 import type { SendMessage } from '@/components/features/Message/interfaces';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react'
-import { uploadMediaFile } from './upload-file';
-
-type RoomConnectionProps = { toUserId: string | null }
-type MessageProps = {
-    text?: string;
-    files?: FileList | File[];
-    form?: FormData;
-    userId: string | null;
-}
+import { retriveMedia, uploadMediaFile } from './upload-file';
+import { MessageProps, RoomConnectionProps, UploadedFileProps } from './interfaces';
 
 // Must match the page size the API returns for `type: 'history'`.
 const PAGE_SIZE = 50
 
 export function RoomConnection({ toUserId }: RoomConnectionProps) {
     const [messages, setMessages] = useState<MessageContext[]>([]);
+    const [uploadedFiles, setUploadedFiles] = useState<UploadedFileProps[]>([]);
     const [connection, setConnection] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(false);
@@ -75,10 +69,10 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             socket.onopen = () => {
                 try {
                     if (!toUserId) throw new Error('toUserId is not set');
-                    socket.send(JSON.stringify({ type: 'join', toUserId: toUserId }))
+                    socket.send(JSON.stringify({ type: 'join', toUserId: toUserId }));
                     pendingRef.current.forEach((data) => {
                         socket.send(JSON.stringify({ type: 'join', text: data.text, toUserId: data.userId }));
-                        uploadMediaFile(data.files ?? [], toUserId);
+                        uploadMediaFile(data.files ?? [], data.text, toUserId);
                     });
                     pendingRef.current = []
                 } catch (error) {
@@ -88,7 +82,7 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
 
             socket.onmessage = (event) => {
                 const msg = JSON.parse(event.data);
-                console.log("message received: ", msg)
+
                 if (msg.type === 'message') {
                     if (seenSeqsRef.current.has(msg.seq)) return
                     seenSeqsRef.current.add(msg.seq)
@@ -118,7 +112,20 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                 }
 
                 if (msg.type === 'media_uploaded') {
-                    
+                 // if upload succeed accept, WebSocket notification (metadata only)
+                    if (msg.success) {
+                        // store the msg data 
+                        setUploadedFiles(prev => [...prev, {
+                            id: msg.id,
+                            from: msg.from,
+                            file: msg.file,
+                            succeed: true
+                        }]);
+                        console.log("file", msg.file)
+                        return
+                    } else {
+                        // otherwise, we will show error on sender file 
+                    }
                 }
 
                 if (msg.type === 'history') {
@@ -231,16 +238,21 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             // Sending file such as images, videos, docs etc.
             const THRESHOLD = 100 * 1024 * 1024;
             const file = files[0];
-            // sendFile(ws, files)
             // jush show the uploaded file to sender ui, if success, it's good if not just show somekind of error message on file ui. 
             if (file.size < THRESHOLD) { 
-                const result = await uploadMediaFile(files, toUserId);
+                const result = await uploadMediaFile(files, text ?? "", toUserId);
                 console.log(result?.data)
             } else { 
                 // implement later 
                 // sending large file directly to S3 cloud service
             }
         }
+    }
+
+    // bring the file urls when user click on the file
+    const showMediaFiles = (mediaId: string, ) => {
+      if (!toUserId) throw new Error('toUserId is not set');
+      retriveMedia(mediaId);
     }
 
     // Fetch the page of messages immediately older than what we already have.
@@ -260,7 +272,7 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         ws.send(JSON.stringify({ type: 'history', beforeSeq }))
     }
 
-    return ({ sendMessage, connection, messages, loadMore, loadingMore, hasMore });
+    return ({ sendMessage, showMediaFiles, connection, messages, loadMore, loadingMore, hasMore });
 }
 
 export default RoomConnection;

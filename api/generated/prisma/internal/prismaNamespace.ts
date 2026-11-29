@@ -1086,6 +1086,7 @@ export const MediaScalarFieldEnum = {
   fromId: 'fromId',
   contactId: 'contactId',
   fileName: 'fileName',
+  fileCaption: 'fileCaption',
   fileSize: 'fileSize',
   fileType: 'fileType',
   filePath: 'filePath',

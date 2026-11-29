@@ -156,8 +156,8 @@ mqttClient.on('connect', () => {
 })
 
 mqttClient.on('error', (err) => {
-    console.error('MQTT error:', err.message)
-})
+    console.error('MQTT error: ', err.message, ` ,Run "$mosquito" broker in shell to resolve this!`)
+});
 
 mqttClient.on('offline', () => {
     console.log('offline...');
@@ -219,10 +219,10 @@ wss.on('connection', (ws) => {
     // A throw here would become an unhandled rejection (async listener), so
     // every handler failure is caught and reported to that one socket.
     ws.on('message', (raw, isBinary) => {
-        handleFileUpload(raw, isBinary).catch((err) => {
-            console.error('WS file upload failed:', err.message);
-            sendError(ws, 'Something went wrong');
-        });
+        // handleFileUpload(raw, isBinary).catch((err) => {
+        //     console.error('WS file upload failed:', err.message);
+        //     sendError(ws, 'Something went wrong');
+        // });
         handleMessage(raw, isBinary).catch((err) => {
             console.error('WS message failed:', err instanceof Error ? err.message : err)
             sendError(ws, 'Something went wrong')
@@ -442,7 +442,6 @@ wss.on('connection', (ws) => {
             if (msg.type === 'message') {
                 const { text } = msg
                 const room = info.roomId
-                console.log("reached message realm")
                 if (!(await db.isUserInRoom(room, fromUserId))) {
                     sendError(ws, 'Not in room')
                     return
@@ -450,7 +449,6 @@ wss.on('connection', (ws) => {
 
                 // Handle text (UTF-8) data, received from client
                 if (text) {
-                    console.log("Entered text message area")
                     await handleTextMessage(ws, msg).catch((err) => {
                         console.error('WS message failed:', err.message);
                         sendError(ws, 'Something went wrong');

@@ -3,24 +3,13 @@ import path from 'path'
 import busboy from 'busboy'
 import sharp from 'sharp'
 import { Request } from 'express';
-import { Readable, Transform } from 'stream';
+import { Readable } from 'stream';
 import { PassThrough } from 'stream';
 import { Queue } from 'bullmq'
 import { Upload } from "@aws-sdk/lib-storage";
 import { s3 } from '../utils/s3';
-
-export interface ParsedFile {
-    fieldname: string;
-    filename: string;
-    mimeType: string;
-    size: number;
-    path: string; // where it was saved (S3 key here)
-}
-
-export interface ParsedForm {
-    fields: Record<string, string>; // metadata
-    files: ParsedFile[]; // files
-}
+import { checkFile, sanitizeFilename } from '../middleware/validate-upload';
+import { ParsedFile } from './interfaces';
 
 /**
  * @dev It's a separate redis instance (or managed service) for the video pipeline. It has nothing to do with mqtt.
@@ -44,7 +33,7 @@ const videoQueue = new Queue('video-processing', {
  * @param uploadDir Prefix used for the object keys.
  * @returns fields + the list of files that were fully uploaded.
  */
-export async function uploadSteam(req: Request, uploadDir: string): Promise<ParsedForm> {
+export async function uploadSteam(req: Request): Promise<ParsedForm> {
     return new Promise((resolve, reject) => {
 
         const bb = busboy({
@@ -74,30 +63,16 @@ export async function uploadSteam(req: Request, uploadDir: string): Promise<Pars
             const filename: string = info.filename ?? 'unnamed';
             const mimeType: string = info.mimeType || 'application/octet-stream';
 
-            // Determine per-type limit
-            let maxBytes: number;
-            if (mimeType.startsWith("image/")) {
-                maxBytes = 10 * 1024 * 1024;   // 10MB
-            } else if (mimeType.startsWith("video/")) {
-                maxBytes = 500 * 1024 * 1024;  // 500MB
-            } else {
-                maxBytes = 100 * 1024 * 1024;  // 100MB
+            const result = checkFile(mimeType)
+            if (!result.valid) {
+                return fail(new Error(`error: ${result.error}`))
             }
 
-            // Transform that enforces the per-type limit and counts real bytes
-            let bytesRead = 0;
-            const sizeGuard = new Transform({
-                transform(chunk, _enc, callback) {
-                    bytesRead += chunk.length;
-                    if (bytesRead > maxBytes) {
-                        this.destroy(new Error(`File exceeds ${maxBytes / 1024 / 1024}MB limit`));
-                        return;
-                    }
-                    callback(null, chunk);
-                },
+            result.validator.on("error", (error) => {
+                return fail(new Error(`Invalid file type' : 'Upload failed: ${error}`))
             });
 
-            const guarded = file.pipe(sizeGuard);
+            const guarded = file.pipe(result.sizeGuard);
 
             // Keep the uploads alive until they are done, then hand the metadata
             // back to the route. busboy does not await this handler itself.
@@ -125,8 +100,10 @@ export async function uploadSteam(req: Request, uploadDir: string): Promise<Pars
                     guarded.pipe(mainStream);
                     guarded.pipe(thumbStream);
 
-                    const mainKey = `${uploadDir}/images/${Date.now()}-main.jpg`;
-                    const thumbKey = `${uploadDir}/images/thumbs/${Date.now()}-thumb.jpg`;
+                    const ext = sanitizeFilename(mimeType);
+                    const base = `${Date.now()}-main`;
+                    const mainKey = path.join("upload", "images", `${base}${ext}`);
+                    const thumbKey = path.join("upload", "images", "thumbs", `${base}.jpg`); // always JPEG   
 
                     await Promise.all([
                         uploadToS3(mainStream.pipe(transformer), mainKey),
@@ -137,13 +114,17 @@ export async function uploadSteam(req: Request, uploadDir: string): Promise<Pars
                         fieldname,
                         filename,
                         mimeType,
-                        size: bytesRead,
+                        captionText,
+                        size: result.bytesRead,
                         path: mainKey,
                     });
                 } else if (mimeType.startsWith('video/')) {
                     // --- video pipeline ---
                     // organize by date e.g. videos/2026-01/video.mp4
-                    const key = `${uploadDir}/videos/${new Date().toISOString().slice(0, 7)}/${filename}`;
+                    const ext = sanitizeFilename(mimeType)
+                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(ext)}`;
+                    // organize by date e.g. videos/2026-01/video.mp4
+                    const key = path.join('upload', 'videos', `${new Date().toISOString().slice(0, 7)}, ${uniqueName}`);
 
                     const upload = new Upload({
                         client: s3,
@@ -167,13 +148,15 @@ export async function uploadSteam(req: Request, uploadDir: string): Promise<Pars
                         fieldname,
                         filename,
                         mimeType,
-                        size: bytesRead,
+                        captionText,
+                        size: result.bytesRead,
                         path: key,
                     });
                 } else {
                     // --- generic file pipeline ---
-                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(filename)}`;
-                    const key = `${uploadDir}/files/${uniqueName}`;
+                    const ext = sanitizeFilename(mimeType)
+                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(ext)}`;
+                    const key = path.join('upload', 'files', `${uniqueName}`);
 
                     const passThrough = new PassThrough();
 
@@ -202,7 +185,8 @@ export async function uploadSteam(req: Request, uploadDir: string): Promise<Pars
                         fieldname,
                         filename,
                         mimeType,
-                        size: bytesRead,
+                        captionText,
+                        size: result.bytesRead,
                         path: key,
                     });
                 }

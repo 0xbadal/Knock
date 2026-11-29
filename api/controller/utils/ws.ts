@@ -3,7 +3,7 @@
  */
 import { WebSocketServer } from 'ws';
 
-export function broadcast(wss: WebSocketServer, roomId: string, payload: unknown) {
+export function broadcast(wss: WebSocketServer, payload: unknown, roomId?: string) {
   const msg = JSON.stringify(payload);
   wss.clients.forEach((client) => {
     // need to validate room id with room id during join time
@@ -11,4 +11,4 @@ export function broadcast(wss: WebSocketServer, roomId: string, payload: unknown
     if (client.readyState !== WebSocket.OPEN) return;
     client.send(msg);
   });
-}   
+}

@@ -1,5 +1,5 @@
 import crypto from 'crypto'
-import path, { dirname } from 'path'
+import path from 'path'
 import busboy from 'busboy'
 import sharp from 'sharp'
 import { Request } from 'express';
@@ -7,9 +7,10 @@ import { Readable, Transform } from 'stream';
 import { PassThrough } from 'stream';
 import { pipeline } from 'stream/promises';
 import { Queue } from 'bullmq'
-import fs, { createWriteStream, mkdirSync } from 'fs'
+import fs, { createWriteStream } from 'fs'
 import fsp from 'fs/promises'
-import type { ParsedFile, ParsedForm } from './upload-S3';
+import { checkFile, sanitizeFilename } from '../middleware/validate-upload';
+import { ParsedFile, ParsedForm } from './interfaces';
 
 /**
  * @dev It's a separate redis instance (or managed service) for the video pipeline. It has nothing to do with mqtt.
@@ -31,7 +32,7 @@ const videoQueue = new Queue('video-processing', {
  * @param uploadDir Directory name where files need to be saved on disk.
  * @returns fields + the list of files that were fully written.
  */
-export async function uploadDiskSteam(req: Request, uploadDir: string): Promise<ParsedForm> {
+export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
     return new Promise((resolve, reject) => {
 
         const bb = busboy({
@@ -60,31 +61,18 @@ export async function uploadDiskSteam(req: Request, uploadDir: string): Promise<
         bb.on('file', (fieldname: string, file: any, info: any) => {
             const filename: string = info.filename ?? 'unnamed';
             const mimeType: string = info.mimeType || 'application/octet-stream';
+            const captionText: string = info.fileCaption ?? "";
 
-            // Determine per-type limit
-            let maxBytes: number;
-            if (mimeType.startsWith("image/")) {
-                maxBytes = 10 * 1024 * 1024;   // 10MB
-            } else if (mimeType.startsWith("video/")) {
-                maxBytes = 500 * 1024 * 1024;  // 500MB
-            } else {
-                maxBytes = 100 * 1024 * 1024;  // 100MB
+            const result = checkFile(mimeType)
+            if (!result.valid) {
+                return fail(new Error(`error: ${result.error}`))
             }
 
-            // Transform that enforces the per-type limit and counts real bytes
-            let bytesRead = 0;
-            const sizeGuard = new Transform({
-                transform(chunk, _enc, callback) {
-                    bytesRead += chunk.length;
-                    if (bytesRead > maxBytes) {
-                        this.destroy(new Error(`File exceeds ${maxBytes / 1024 / 1024}MB limit`));
-                        return;
-                    }
-                    callback(null, chunk);
-                },
+            result.validator.on("error", (error) => {
+                return fail(new Error(`Invalid file type' : 'Upload failed: ${error}`))
             });
 
-            const guarded = file.pipe(sizeGuard);
+            const guarded = file.pipe(result.sizeGuard);
 
             const work = (async () => {
                 if (mimeType.startsWith('image/')) {
@@ -110,8 +98,10 @@ export async function uploadDiskSteam(req: Request, uploadDir: string): Promise<
                     guarded.pipe(mainStream);
                     guarded.pipe(thumbStream);
 
-                    const mainKey = path.join(uploadDir, 'images', `${Date.now()}-main.jpg`);
-                    const thumbKey = path.join(uploadDir, 'images', 'thumbs', `${Date.now()}-main.jpg`);
+                    const ext = sanitizeFilename(mimeType);
+                    const base = `${Date.now()}-main`;
+                    const mainKey = path.join("images", `${base}${ext}`);
+                    const thumbKey = path.join("images", "thumbs", `${base}.jpg`); // always JPEG   
 
                     await Promise.all([
                         uploadToLocal(mainStream.pipe(transformer), mainKey),
@@ -122,16 +112,18 @@ export async function uploadDiskSteam(req: Request, uploadDir: string): Promise<
                         fieldname,
                         filename,
                         mimeType,
-                        size: bytesRead,
+                        captionText,
+                        size: result.bytesRead,
                         path: mainKey,
                     });
                 } else if (mimeType.startsWith('video/')) {
                     // --- video pipeline ---
-                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(filename)}`;
+                    const ext = sanitizeFilename(mimeType)
+                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(ext)}`;
                     // organize by date e.g. videos/2026-01/video.mp4
-                    const savePath = path.join(uploadDir, 'videos', `${new Date().toISOString().slice(0, 7)}, ${uniqueName}`);
+                    const savePath = path.join('videos', `${new Date().toISOString().slice(0, 7)}, ${uniqueName}`);
 
-                    ensureDirExists(savePath);
+                    await ensureDirExists(savePath);
                     await pipeline(guarded, createWriteStream(savePath));
 
                     // Queue for processing
@@ -144,22 +136,25 @@ export async function uploadDiskSteam(req: Request, uploadDir: string): Promise<
                         fieldname,
                         filename,
                         mimeType,
-                        size: bytesRead,
+                        captionText,
+                        size: result.bytesRead,
                         path: savePath,
                     });
                 } else {
                     // --- generic file pipeline ---
-                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(filename)}`;
-                    const savePath = path.join(uploadDir, 'files', `${uniqueName}`);
+                    const ext = sanitizeFilename(mimeType)
+                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(ext)}`;
+                    const savePath = path.join('files', `${uniqueName}`);
 
-                    ensureDirExists(savePath);
+                    await ensureDirExists(savePath);
                     await pipeline(guarded, createWriteStream(savePath));
 
                     files.push({
                         fieldname,
                         filename,
                         mimeType,
-                        size: bytesRead,
+                        captionText,
+                        size: result.bytesRead,
                         path: savePath,
                     });
                 }
@@ -202,8 +197,8 @@ async function ensureDirExists(dirPath: string) {
 }
 
 async function uploadToLocal(stream: Readable, key: string) {
-    const filePath = `./local-s3/${key}`;
-    ensureDirExists(filePath);
+    const filePath = `./local-s3/uploads${key}`;
+    await ensureDirExists(filePath);
     const writeStream = createWriteStream(filePath);
     await new Promise<void>((resolve, reject) => {
         stream.pipe(writeStream);

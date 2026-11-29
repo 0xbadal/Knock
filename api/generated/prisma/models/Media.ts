@@ -40,6 +40,7 @@ export type MediaMinAggregateOutputType = {
   fromId: string | null
   contactId: string | null
   fileName: string | null
+  fileCaption: string | null
   fileSize: number | null
   fileType: string | null
   filePath: string | null
@@ -52,6 +53,7 @@ export type MediaMaxAggregateOutputType = {
   fromId: string | null
   contactId: string | null
   fileName: string | null
+  fileCaption: string | null
   fileSize: number | null
   fileType: string | null
   filePath: string | null
@@ -64,6 +66,7 @@ export type MediaCountAggregateOutputType = {
   fromId: number
   contactId: number
   fileName: number
+  fileCaption: number
   fileSize: number
   fileType: number
   filePath: number
@@ -86,6 +89,7 @@ export type MediaMinAggregateInputType = {
   fromId?: true
   contactId?: true
   fileName?: true
+  fileCaption?: true
   fileSize?: true
   fileType?: true
   filePath?: true
@@ -98,6 +102,7 @@ export type MediaMaxAggregateInputType = {
   fromId?: true
   contactId?: true
   fileName?: true
+  fileCaption?: true
   fileSize?: true
   fileType?: true
   filePath?: true
@@ -110,6 +115,7 @@ export type MediaCountAggregateInputType = {
   fromId?: true
   contactId?: true
   fileName?: true
+  fileCaption?: true
   fileSize?: true
   fileType?: true
   filePath?: true
@@ -209,6 +215,7 @@ export type MediaGroupByOutputType = {
   fromId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -244,6 +251,7 @@ export type MediaWhereInput = {
   fromId?: Prisma.StringFilter<"Media"> | string
   contactId?: Prisma.StringFilter<"Media"> | string
   fileName?: Prisma.StringFilter<"Media"> | string
+  fileCaption?: Prisma.StringFilter<"Media"> | string
   fileSize?: Prisma.IntFilter<"Media"> | number
   fileType?: Prisma.StringFilter<"Media"> | string
   filePath?: Prisma.StringFilter<"Media"> | string
@@ -259,6 +267,7 @@ export type MediaOrderByWithRelationInput = {
   fromId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  fileCaption?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -277,6 +286,7 @@ export type MediaWhereUniqueInput = Prisma.AtLeast<{
   fromId?: Prisma.StringFilter<"Media"> | string
   contactId?: Prisma.StringFilter<"Media"> | string
   fileName?: Prisma.StringFilter<"Media"> | string
+  fileCaption?: Prisma.StringFilter<"Media"> | string
   fileSize?: Prisma.IntFilter<"Media"> | number
   fileType?: Prisma.StringFilter<"Media"> | string
   filePath?: Prisma.StringFilter<"Media"> | string
@@ -292,6 +302,7 @@ export type MediaOrderByWithAggregationInput = {
   fromId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  fileCaption?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -312,6 +323,7 @@ export type MediaScalarWhereWithAggregatesInput = {
   fromId?: Prisma.StringWithAggregatesFilter<"Media"> | string
   contactId?: Prisma.StringWithAggregatesFilter<"Media"> | string
   fileName?: Prisma.StringWithAggregatesFilter<"Media"> | string
+  fileCaption?: Prisma.StringWithAggregatesFilter<"Media"> | string
   fileSize?: Prisma.IntWithAggregatesFilter<"Media"> | number
   fileType?: Prisma.StringWithAggregatesFilter<"Media"> | string
   filePath?: Prisma.StringWithAggregatesFilter<"Media"> | string
@@ -321,6 +333,7 @@ export type MediaScalarWhereWithAggregatesInput = {
 export type MediaCreateInput = {
   id?: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -336,6 +349,7 @@ export type MediaUncheckedCreateInput = {
   fromId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -345,6 +359,7 @@ export type MediaUncheckedCreateInput = {
 export type MediaUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -360,6 +375,7 @@ export type MediaUncheckedUpdateInput = {
   fromId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -372,6 +388,7 @@ export type MediaCreateManyInput = {
   fromId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -381,6 +398,7 @@ export type MediaCreateManyInput = {
 export type MediaUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -393,6 +411,7 @@ export type MediaUncheckedUpdateManyInput = {
   fromId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -415,6 +434,7 @@ export type MediaCountOrderByAggregateInput = {
   fromId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  fileCaption?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -431,6 +451,7 @@ export type MediaMaxOrderByAggregateInput = {
   fromId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  fileCaption?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -443,6 +464,7 @@ export type MediaMinOrderByAggregateInput = {
   fromId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  fileCaption?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -582,6 +604,7 @@ export type MediaUncheckedUpdateManyWithoutRoomNestedInput = {
 export type MediaCreateWithoutSenderInput = {
   id?: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -595,6 +618,7 @@ export type MediaUncheckedCreateWithoutSenderInput = {
   roomId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -614,6 +638,7 @@ export type MediaCreateManySenderInputEnvelope = {
 export type MediaCreateWithoutRecipientInput = {
   id?: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -627,6 +652,7 @@ export type MediaUncheckedCreateWithoutRecipientInput = {
   roomId: string
   fromId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -668,6 +694,7 @@ export type MediaScalarWhereInput = {
   fromId?: Prisma.StringFilter<"Media"> | string
   contactId?: Prisma.StringFilter<"Media"> | string
   fileName?: Prisma.StringFilter<"Media"> | string
+  fileCaption?: Prisma.StringFilter<"Media"> | string
   fileSize?: Prisma.IntFilter<"Media"> | number
   fileType?: Prisma.StringFilter<"Media"> | string
   filePath?: Prisma.StringFilter<"Media"> | string
@@ -693,6 +720,7 @@ export type MediaUpdateManyWithWhereWithoutRecipientInput = {
 export type MediaCreateWithoutRoomInput = {
   id?: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -706,6 +734,7 @@ export type MediaUncheckedCreateWithoutRoomInput = {
   fromId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -743,6 +772,7 @@ export type MediaCreateManySenderInput = {
   roomId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -754,6 +784,7 @@ export type MediaCreateManyRecipientInput = {
   roomId: string
   fromId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -763,6 +794,7 @@ export type MediaCreateManyRecipientInput = {
 export type MediaUpdateWithoutSenderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -776,6 +808,7 @@ export type MediaUncheckedUpdateWithoutSenderInput = {
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -787,6 +820,7 @@ export type MediaUncheckedUpdateManyWithoutSenderInput = {
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -796,6 +830,7 @@ export type MediaUncheckedUpdateManyWithoutSenderInput = {
 export type MediaUpdateWithoutRecipientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -809,6 +844,7 @@ export type MediaUncheckedUpdateWithoutRecipientInput = {
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   fromId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -820,6 +856,7 @@ export type MediaUncheckedUpdateManyWithoutRecipientInput = {
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   fromId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -831,6 +868,7 @@ export type MediaCreateManyRoomInput = {
   fromId: string
   contactId: string
   fileName: string
+  fileCaption: string
   fileSize: number
   fileType: string
   filePath: string
@@ -840,6 +878,7 @@ export type MediaCreateManyRoomInput = {
 export type MediaUpdateWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -853,6 +892,7 @@ export type MediaUncheckedUpdateWithoutRoomInput = {
   fromId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -864,6 +904,7 @@ export type MediaUncheckedUpdateManyWithoutRoomInput = {
   fromId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileCaption?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
@@ -878,6 +919,7 @@ export type MediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   fromId?: boolean
   contactId?: boolean
   fileName?: boolean
+  fileCaption?: boolean
   fileSize?: boolean
   fileType?: boolean
   filePath?: boolean
@@ -893,6 +935,7 @@ export type MediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   fromId?: boolean
   contactId?: boolean
   fileName?: boolean
+  fileCaption?: boolean
   fileSize?: boolean
   fileType?: boolean
   filePath?: boolean
@@ -908,6 +951,7 @@ export type MediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   fromId?: boolean
   contactId?: boolean
   fileName?: boolean
+  fileCaption?: boolean
   fileSize?: boolean
   fileType?: boolean
   filePath?: boolean
@@ -923,13 +967,14 @@ export type MediaSelectScalar = {
   fromId?: boolean
   contactId?: boolean
   fileName?: boolean
+  fileCaption?: boolean
   fileSize?: boolean
   fileType?: boolean
   filePath?: boolean
   createdAt?: boolean
 }
 
-export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "fromId" | "contactId" | "fileName" | "fileSize" | "fileType" | "filePath" | "createdAt", ExtArgs["result"]["media"]>
+export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "fromId" | "contactId" | "fileName" | "fileCaption" | "fileSize" | "fileType" | "filePath" | "createdAt", ExtArgs["result"]["media"]>
 export type MediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -959,6 +1004,7 @@ export type $MediaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     fromId: string
     contactId: string
     fileName: string
+    fileCaption: string
     fileSize: number
     fileType: string
     filePath: string
@@ -1394,6 +1440,7 @@ export interface MediaFieldRefs {
   readonly fromId: Prisma.FieldRef<"Media", 'String'>
   readonly contactId: Prisma.FieldRef<"Media", 'String'>
   readonly fileName: Prisma.FieldRef<"Media", 'String'>
+  readonly fileCaption: Prisma.FieldRef<"Media", 'String'>
   readonly fileSize: Prisma.FieldRef<"Media", 'Int'>
   readonly fileType: Prisma.FieldRef<"Media", 'String'>
   readonly filePath: Prisma.FieldRef<"Media", 'String'>

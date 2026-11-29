@@ -45,6 +45,7 @@ model Media {
   fromId    String
   contactId String
   fileName  String
+  fileCaption String
   fileSize  Int
   fileType  String
   filePath  String

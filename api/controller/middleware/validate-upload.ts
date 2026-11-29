@@ -1,52 +1,166 @@
-const path = require('path');
-const crypto = require('crypto');
+import { Transform } from "stream";
 
-// Validation middleware
-function validateUpload(options = {}) {
-  const {
-    maxSize = 10 * 1024 * 1024,
-    allowedTypes = [],
-  } = options;
+export type FileCheck =
+    | { valid: true, sizeGuard: Transform, bytesRead: number, validator:Transform }
+    | { valid: false; status: number; error: string };
 
-  return (req, res, next) => {
-    // Check content length
-    const contentLength = parseInt(req.headers['content-length']);
-    if (contentLength > maxSize) {
-      return res.status(413).json({ error: 'File too large' });
+interface ErrorMessage {
+    statusCode?: number;
+    status?: number;
+}   
+
+const ALLOWED = new Set([
+    // ── Images (10 MB) ──
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+    "image/avif",
+    "image/heic",        // iPhone camera default
+    "image/heif",
+
+    // ── Video (500 MB) ──
+    "video/mp4",
+    "video/webm",
+    "video/quicktime",   // .mov (iPhone)
+    "video/x-m4v",       // .m4v (iPhone)
+    "video/3gpp",        // older Android
+    "video/3gpp2",
+
+    // ── Audio (if you support voice notes) ──
+    "audio/mpeg",        // .mp3
+    "audio/mp4",         // .m4a
+    "audio/ogg",         // .ogg / .oga
+    "audio/wav",
+    "audio/webm",        // .weba (Chrome screen recording)
+    "audio/opus",
+
+    // ── Documents (100 MB) ──
+    "application/pdf",
+    "application/msword",                                            // .doc
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
+    "application/vnd.ms-excel",                                      // .xls
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",       // .xlsx
+    "application/vnd.ms-powerpoint",                                   // .ppt
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation", // .pptx
+    "text/plain",
+    "text/csv",
+    "text/markdown",
+    "application/rtf",
+    "application/epub+zip",
+]);
+
+/**
+ * @dev Whitelisting the extension against the allowed types, so a user can't upload 
+ * a shell.php with Content-Type: image/png and end up with a .php on disk.
+ */
+const EXT_BY_MIME: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+  "application/pdf": ".pdf",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+};
+
+export function checkFile(mimeType: string): FileCheck {
+    if (!ALLOWED.has(mimeType)) {
+        return { valid: false, status: 415, error: `Type ${mimeType} not allowed` };
     }
 
-    // Check content type
-    const contentType = req.headers['content-type'];
-    if (allowedTypes.length && !contentType) {
-      return res.status(400).json({ error: 'Missing content type' });
-    }
-    if (allowedTypes.length && !allowedTypes.some(t => contentType.includes(t))) {
-      return res.status(400).json({ error: 'Invalid content type' });
+    // Determine per-type limit
+    let maxBytes: number;
+    if (mimeType.startsWith("image/")) {
+        maxBytes = 10 * 1024 * 1024;
+    } else if (mimeType.startsWith("video/")) {
+        maxBytes = 500 * 1024 * 1024;
+    } else if (mimeType.startsWith("audio/")) {
+        maxBytes = 25 * 1024 * 1024;
+    } else {
+        maxBytes = 100 * 1024 * 1024;
     }
 
-    next();
-  };
+    // Transform that enforces the per-type limit and counts real bytes
+    let bytesRead = 0;
+    const sizeGuard = new Transform({
+        transform(chunk, _enc, callback) {
+            bytesRead += chunk.length;
+            if (bytesRead > maxBytes) {
+                const err = new Error(`File exceeds ${maxBytes / 1024 / 1024}MB limit`);
+                (err as any).status = 415;
+                this.destroy(err);
+                return;
+            }
+            callback(null, chunk);
+        },
+    });
+
+    // Buffer up to the first 4100 bytes to detect file type
+    const chunks: Buffer[] = [];
+    let bytesReaded: number = 0;
+    let validated = false;
+
+    // Validate File Type by Magic Bytes
+    async function validateBufferedBytes() {
+      if (validated) {
+        return;
+      }
+
+      const buffer = Buffer.concat(chunks, bytesReaded);
+      const { fileTypeFromBuffer } = await import('file-type'); // ESM-only package
+      const detectedType = await fileTypeFromBuffer(buffer);
+
+      if (!detectedType || !ALLOWED.has(detectedType.mime)) {
+        return { valid: false, status: 415, error: `nvalid file type ${detectedType?.mime} not allowed` };
+      }
+      validated = true;
+    }
+
+    const validator = new Transform({
+      async transform(chunk, encoding, callback) {
+        try {
+          if (!validated && bytesReaded < 4100) {
+            chunks.push(chunk);
+            bytesReaded += chunk.length;
+
+            if (bytesReaded < 4100) {
+              return callback();
+            }
+
+            await validateBufferedBytes();
+            for (const bufferedChunk of chunks) {
+              this.push(bufferedChunk);
+            }
+            chunks.length = 0;
+          } else {
+            this.push(chunk);
+          }
+
+          callback();
+        } catch (error: any) {
+          callback(error);
+        }
+      },
+
+      async flush(callback) {
+        try {
+          await validateBufferedBytes();
+          for (const bufferedChunk of chunks) {
+            this.push(bufferedChunk);
+          }
+          callback();
+        } catch (error) {
+          callback(error);
+        }
+      },
+    });
+
+    return { valid: true, sizeGuard, bytesRead, validator };  // size is enforced by the streaming sizeGuard
 }
 
-// Sanitize filename
-function sanitizeFilename(filename) {
-  // Remove path components
-  const base = path.basename(filename);
-
-  // Remove special characters
-  return base
-    .replace(/[^a-zA-Z0-9.-]/g, '_')
-    .replace(/\.+/g, '.')
-    .slice(0, 255);
-}
-
-// Generate safe storage path
-function getStoragePath(filename, userId) {
-  const sanitized = sanitizeFilename(filename);
-  const hash = crypto.randomBytes(8).toString('hex');
-
-  // Distribute files across directories
-  const prefix = hash.slice(0, 2);
-
-  return `${userId}/${prefix}/${hash}-${sanitized}`;
+export function sanitizeFilename(mimeType: string) {
+    // Instead of path.extname(filename):
+    const ext = EXT_BY_MIME[mimeType] ?? "";
+    return ext;
 }
