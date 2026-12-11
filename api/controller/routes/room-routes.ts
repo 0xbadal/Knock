@@ -64,7 +64,6 @@ roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Respons
         if (!inviter) return null;
         return { token: inviter.token, inviterId: inviter.inviterId };
     });
-    console.log(outcome?.token)
     if (!outcome) return res.status(410).json({ error: 'Invalid link' });
 
     res.status(200).json({

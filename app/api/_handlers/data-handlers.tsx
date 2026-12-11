@@ -27,12 +27,12 @@ export function useNumberExist() {
 }
 
 export function useHandleContact() {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   // Submits the validated form values. Resolves to the `ApiResult` on success
-  // and `null` on failure (with `error` set).
+  // and `null` on failure (with `error` set). Navigation stays with the caller
+  // so it can refresh the contact list before opening the new conversation.
   async function handleContact(data: ContactFormValues): Promise<ApiResult<ProfileInfo> | null> {
     const contacts: Contacts = {
       firstName: data.firstName,
@@ -48,13 +48,12 @@ export function useHandleContact() {
       if (!res.ok) {
         setError(
           res.status === 404
-            ? "Could not add Contact, please try again!."
+            ? "This number isn't on Knock yet. Send them an invite instead."
             : `Something went wrong, please try again (HTTP ${res.status})`
         );
         return null;
       }
 
-      router.replace('/chat');
       return res;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong, please try again!');
@@ -93,7 +92,6 @@ export function useContactInfo() {
       }
 
       setError("");
-      console.log(res)
       return res;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');

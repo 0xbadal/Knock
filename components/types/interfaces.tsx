@@ -1,4 +1,6 @@
-import { UseFormRegister, FieldError } from "react-hook-form";
+import { MessageContext } from "@/app/api/_lib/interfaces";
+import type { Ref } from "react";
+import { FieldError } from "react-hook-form";
 
 export interface MessageStructure {
   username: string;
@@ -14,16 +16,6 @@ export interface User {
     date: Date;
     status: boolean;
     avatar?: string;
-}
-
-export interface MessageContext {
-  id: string;
-  from: string;
-  text?: string;
-  file?: File;
-  record?: FormData;
-  seq: number;
-  createdAt: string;
 }
 
 export interface MessagePage {
@@ -117,10 +109,14 @@ export type ContactButtonSubmit = {
 
 export type PhoneInputButtonProps = {
   submited: boolean | null;
-  register: UseFormRegister<ContactFormValues>;
-  name: "phone";
+  /** E.164 value owned by react-hook-form (wired through a `Controller`). */
+  value: string;
+  /** Receives the E.164 number, or "" when the field is cleared. */
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  /** Forwarded to the visible input so `setFocus("phone")` can focus it. */
+  inputRef?: Ref<HTMLInputElement>;
   error?: FieldError;
-  defaultValue?: string; // E.164 number to pre-fill the field with
 };
 
 export interface InviteLinkResult {

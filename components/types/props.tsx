@@ -1,4 +1,4 @@
-import { MessageContext, MessagePage, UserSidebarData } from "./interfaces";
+import { UserSidebarData } from "./interfaces";
 import { NavItem, SidebarPage, UserInfo } from "./interfaces"
 import { Sidebar } from "../ui/sidebar";
 

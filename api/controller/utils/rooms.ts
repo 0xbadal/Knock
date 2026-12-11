@@ -117,6 +117,8 @@ function toClientMessage(m: {
     };
 }
 
+// ---- Handle history messages ------
+
 async function getMessagesAfter(roomId: string, lastSeq = 0) {
     const rows = await prisma.message.findMany({
         where: { roomId, seq: { gt: lastSeq } },

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { ArrowLeft, Check, LoaderCircle, Pencil, Trash2 } from "lucide-react";
 import { EditContactInfoProps } from "@/components/Nav-bar/interfaces";
 import { ContactFormValues } from "@/components/types/interfaces";
@@ -54,6 +54,7 @@ export function EditContact({
     handleSubmit,
     setFocus,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({ defaultValues: defaults });
 
@@ -193,12 +194,20 @@ export function EditContact({
                 {errors.lastName && <FieldError>{errors.lastName.message}</FieldError>}
               </Field>
 
-              <PhoneInputButton
-                submited={attempted}
-                register={register}
+              <Controller
+                control={control}
                 name="phone"
-                error={errors.phone}
-                defaultValue={number}
+                rules={{ required: true, minLength: 10 }}
+                render={({ field, fieldState }) => (
+                  <PhoneInputButton
+                    submited={attempted}
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    inputRef={field.ref}
+                    error={fieldState.error}
+                  />
+                )}
               />
             </FieldGroup>
           </div>

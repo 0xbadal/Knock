@@ -20,7 +20,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import "react-phone-number-input/style.css";
 import {
   getCountries,
   getCountryCallingCode,
@@ -41,7 +40,8 @@ import {
 import { useUserLink } from "@/app/api/_handlers/data-handlers";
 import { useNumberExist } from "@/app/api/_handlers/data-handlers";
 import { PhoneInputButtonProps } from "../types/interfaces";
-import { ShareDialog } from "./ChatSidebar/Avatar/shareLink";
+import { ShareDialog } from "./ChatSidebar/buttons/shareLink";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type CountryCode = ReturnType<typeof getCountries>[number];
 const countryLabels = countryLabelsEn as Record<string, string>;
@@ -63,17 +63,17 @@ function countryFlag(countryCode: string) {
   );
 }
 
-export function PhoneInputButton({ submited, register, name, error, defaultValue }: PhoneInputButtonProps) {
+export function PhoneInputButton({ submited, value, onChange, onBlur, inputRef, error }: PhoneInputButtonProps) {
   // An existing number (E.164) can be passed in to pre-fill the field.
   const initialNumber = useMemo(() => {
-    if (!defaultValue) return undefined;
+    if (!value) return undefined;
 
     try {
-      return parsePhoneNumber(defaultValue);
+      return parsePhoneNumber(value);
     } catch {
       return undefined;
     }
-  }, [defaultValue]);
+  }, [value]);
 
   const [country, setCountry] = useState<CountryCode>(initialNumber?.country ?? "US");
   const [countryOpen, setCountryOpen] = useState(false);
@@ -88,6 +88,8 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
   const [link, setLink] = useState<string | undefined>();
   const [nationalInput, setNationalInput] = useState(initialNumber?.nationalNumber ?? "");
   const [lookupFailed, setLookupFailed] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const { handleUserLink } = useUserLink();
   const { checkNumberExist } = useNumberExist();
@@ -107,7 +109,6 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
   const missing = Boolean(submited) && !nationalInput;
   const invalid = missing || wrongLength;
   const callingCode = getCountryCallingCode(country);
-  const reg = register(name, {required: true, minLength: 10 });
 
   const runLookup = async (value: E164Number) => {
     const currentLookup = ++lookupId.current;
@@ -150,6 +151,10 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
 
   const handlePhoneChange = (value?: E164Number) => {
     setPhone(value);
+    // Hand react-hook-form the E.164 number directly. The visible input holds
+    // national digits, so letting RHF read the DOM would submit bare digits
+    // and the API's `z.e164()` validation would reject the contact.
+    onChange(String(value ?? ""));
     setExist(null);
     setLink(undefined);
     setLookupFailed(false);
@@ -237,7 +242,7 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
   return (
     <Field data-invalid={invalid || undefined} className="gap-1.5">
       <FieldLabel
-        className="after:text-red-500 after:content-['*']"
+        className="after:text-destructive after:content-['*']"
         htmlFor="phone-number"
       >
         Phone Number
@@ -249,8 +254,8 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
           "flex h-8.5 w-full min-w-0 items-center overflow-hidden rounded-md",
           "border border-input bg-transparent shadow-xs",
           "transition-[color,box-shadow]",
-          "focus-within:border-sky-500",
-          "focus-within:ring-[3px] focus-within:ring-sky-500/20",
+          "focus-within:border-ring",
+          "focus-within:ring-[3px] focus-within:ring-ring/30",
           "dark:bg-input/30",
           invalid &&
           "border-destructive focus-within:border-destructive focus-within:ring-destructive/20",
@@ -333,6 +338,7 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
 
         <Input
           id="phone-number"
+          ref={inputRef}
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
@@ -345,11 +351,8 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
             "focus-visible:ring-0 focus-visible:ring-offset-0",
             "placeholder:text-muted-foreground",
           )}
-          {...reg}
-          onChange={(e) => {
-            reg.onChange?.(e);               // let RHF track the value
-            handleNationalInputChange(e.target.value); // your custom logic
-          }}
+          onChange={(e) => handleNationalInputChange(e.target.value)}
+          onBlur={onBlur}
         />
       </div>
 
@@ -358,9 +361,6 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
           {error.message}
         </p>
       )}
-
-      {/* E.164 value for the form — the API requires `number` in E.164. */}
-      <input type="hidden" name="phone-e164" value={phone ?? ""} />
 
       {/* Validation and lookup status */}
       <div className="mt-1 text-sm" aria-live="polite">
@@ -380,19 +380,26 @@ export function PhoneInputButton({ submited, register, name, error, defaultValue
             <span>Not on Knock yet.</span>
 
             {link && (
-              <ShareDialog title="Invite" url={link} />
+              <ShareDialog
+                title="Invite"
+                url={link}
+                shareOpen={shareOpen}
+                onOpenChange={setShareOpen}
+                showTrigger
+                isMobile={isMobile}
+              />
             )}
           </span>
         ) : lookupFailed ? (
-          <p className="text-red-500">
+          <p className="text-destructive">
             Couldn’t check this number, please try again.
           </p>
         ) : wrongLength ? (
-          <p className="text-red-500">
+          <p className="text-destructive">
             Enter a valid phone number for the selected country.
           </p>
         ) : missing ? (
-          <p className="text-red-500">Field required</p>
+          <p className="text-destructive">Field required</p>
         ) : null}
       </div>
     </Field>
