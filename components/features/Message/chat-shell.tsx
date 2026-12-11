@@ -17,7 +17,12 @@ export function ChatShell() {
   // Shows whether other users has open connection
   const status = connection ? "Online" : "Offline"
   const { userContactInfo } = useUserContactInfo()
-  const contactName = userContactInfo?.find((contact)=>contact.username) ?? null;
+  // Resolve the contact that is actually open (deep-linked or picked) so the
+  // avatar initials belong to this conversation, not just the first contact.
+  const contactName =
+    userContactInfo?.find(
+      (contact) => contact.contactId === selectedContact?.toUserId,
+    ) ?? null;
 
   useEffect(() => {
     setIsConnected(navigator.onLine);
@@ -37,12 +42,12 @@ export function ChatShell() {
   if (!mounted) return null; // render nothing until client is ready
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 overflow-hidden bg-chat">
       
      <SidebarShell />
 
       {selectedContact &&
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col py-3 pr-3">
           <MessageLayout
             userData={userData}
             messages={messages}
