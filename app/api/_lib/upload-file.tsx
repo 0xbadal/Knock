@@ -1,7 +1,19 @@
 import { ApiResult } from "@/components/types/interfaces";
 
 type uploadMedia = { success: boolean, count: number };
-type retriveFiles = { success: boolean, urls: string[]}
+
+/** Metadata returned when the user opens a single media file. */
+export type RetrivedMedia = {
+    success: boolean;
+    mediaId: string;
+    mediaType: "media" | "docs";
+    mimeType: string;
+    name: string;
+    size: number;
+    fileUrl: string;
+    thumbUrl: string;
+    createdAt: string;
+};
 
 export async function uploadMediaFile(files: File[], text: string, toUserId: string): Promise<ApiResult<uploadMedia>> {
     try {
@@ -47,9 +59,9 @@ export async function uploadMediaFile(files: File[], text: string, toUserId: str
     }
 }
 
-export async function retriveMedia(mediaId: string): Promise<ApiResult<retriveFiles>> {
+export async function retriveMedia(mediaId: string): Promise<ApiResult<RetrivedMedia>> {
     try {
-        const response = await fetch(`/api/users/retriveMedia${mediaId}`, {
+        const response = await fetch(`/api/users/retriveMedia/${encodeURIComponent(mediaId)}`, {
             method: 'GET',
             credentials: 'include',
         });

@@ -1,3 +1,4 @@
+import { UploadedFileProps } from "@/app/api/_lib/interfaces";
 import { ContactInfo, MessageContext, UserInfo } from "@/components/types/interfaces";
 import { Dispatch, RefObject, SetStateAction } from "react";
 

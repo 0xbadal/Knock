@@ -11,16 +11,39 @@ import fs, { createWriteStream } from 'fs'
 import fsp from 'fs/promises'
 import { checkFile, sanitizeFilename } from '../middleware/validate-upload';
 import { ParsedFile, ParsedForm } from './interfaces';
-
+import { generateBestThumbnail } from './thumbnail/video-thumbnail';
+import { addTitleOverlay } from './thumbnail/overlay';
 /**
  * @dev It's a separate redis instance (or managed service) for the video pipeline. It has nothing to do with mqtt.
  * Used for Job state (pending → active → done), retry counts, progress.
  * Without it video uploads still work, but won't get transcoded.
  */
 
-const videoQueue = new Queue('video-processing', {
-    connection: { host: new URL(process.env.REDIS_URL ?? "").hostname, port: parseInt(new URL(process.env.REDIS_URL ?? "").port) || 6379 },
-});
+/** Local mirror of the S3 layout; also the root served by `/local-s3/uploads`. */
+const UPLOAD_ROOT = './local-s3/uploads';
+
+/**
+ * Build the transcode queue lazily and defensively: a missing/invalid
+ * REDIS_URL must not crash the module (which would break image uploads too).
+ */
+function createVideoQueue(): Queue | null {
+    const redisUrl = process.env.REDIS_URL?.trim();
+    if (!redisUrl) return null;
+    try {
+        const url = new URL(redisUrl);
+        return new Queue('video-processing', {
+            connection: {
+                host: url.hostname,
+                port: parseInt(url.port) || 6379,
+            },
+        });
+    } catch (err) {
+        console.error('Invalid REDIS_URL, video transcoding is disabled:', err);
+        return null;
+    }
+}
+
+const videoQueue = createVideoQueue();
 
 /**
  * Parses the multipart request and writes every file to local disk.
@@ -85,6 +108,7 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                         .resize(200, 200, { fit: 'cover' })
                         .jpeg({ quality: 70 });
 
+
                     // Fork the stream
                     const mainStream = new PassThrough();
                     const thumbStream = new PassThrough();
@@ -98,64 +122,118 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                     guarded.pipe(mainStream);
                     guarded.pipe(thumbStream);
 
-                    const ext = sanitizeFilename(mimeType);
                     const base = `${Date.now()}-main`;
-                    const mainKey = path.join("images", `${base}${ext}`);
+                    // `transformer` below always encodes JPEG, so the stored
+                    // extension must be .jpg regardless of the source type;
+                    // otherwise the static server sends the wrong Content-Type.
+                    const mainKey = path.join("images", `${base}.jpg`);
                     const thumbKey = path.join("images", "thumbs", `${base}.jpg`); // always JPEG   
 
+                    // write both files to disk first
                     await Promise.all([
                         uploadToLocal(mainStream.pipe(transformer), mainKey),
                         uploadToLocal(thumbStream.pipe(thumbnailTransformer), thumbKey),
                     ]);
+                    const mainStat = await fsp.stat(path.join(UPLOAD_ROOT, mainKey));
+
+                    // Now the thumbnail exists on disk, apply overlay. Both
+                    // paths must be absolute (under UPLOAD_ROOT); the keys above
+                    // are relative to the static root.
+                    if (captionText) {
+                        const thumbAbs = path.join(UPLOAD_ROOT, thumbKey);
+                        const titledAbs = path.join(
+                            UPLOAD_ROOT,
+                            "images",
+                            "thumbs",
+                            `${base}_titled.jpg`,
+                        );
+                        const result = await addTitleOverlay(thumbAbs, captionText, titledAbs);
+                        // addTitleOverlay() returns the input path when the
+                        // image is too small to draw on.
+                        if (result !== thumbAbs) {
+                            await fsp.rename(titledAbs, thumbAbs);
+                        }
+                    }
 
                     files.push({
-                        fieldname,
                         filename,
                         mimeType,
-                        captionText,
-                        size: result.bytesRead,
-                        path: mainKey,
+                        size: mainStat.size,
+                        filePath: mainKey,
+                        thumbPath: thumbKey,
                     });
                 } else if (mimeType.startsWith('video/')) {
                     // --- video pipeline ---
                     const ext = sanitizeFilename(mimeType)
-                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(ext)}`;
-                    // organize by date e.g. videos/2026-01/video.mp4
-                    const savePath = path.join('videos', `${new Date().toISOString().slice(0, 7)}, ${uniqueName}`);
+                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`;
+                    // Keys are relative to UPLOAD_ROOT (the static server root),
+                    // so e.g. videos/2026-01/<id>.mp4.
+                    const videoKey = path.join(
+                        'videos',
+                        `${new Date().toISOString().slice(0, 7)}`,
+                        uniqueName,
+                    );
+                    const videoPath = path.join(UPLOAD_ROOT, videoKey);
+                    // generateBestThumbnail() treats its second argument as an
+                    // output directory and writes thumbnail.jpg inside it.
+                    const thumbDir = path.join(UPLOAD_ROOT, `${videoKey}-thumb`);
 
-                    await ensureDirExists(savePath);
-                    await pipeline(guarded, createWriteStream(savePath));
+                    await ensureParentDir(videoPath);
 
-                    // Queue for processing
-                    await videoQueue.add('transcode', {
-                        sourceKey: savePath,
-                        filename,
+                    // Write the whole video first: the thumbnail generator needs
+                    // the finished file on disk before it can seek into it.
+                    await pipeline(guarded, createWriteStream(videoPath));
+                    const videoStat = await fsp.stat(videoPath);
+
+                    const thumbnailPath = await generateBestThumbnail(videoPath, thumbDir, {
+                        outputWidth: 1280,
+                        outputHeight: 720,
+                        title: captionText,
+                    }).catch((err: unknown) => {
+                        // A thumbnail is nice-to-have; never lose the video over it.
+                        console.error('Could not generate video thumbnail:', err);
+                        return "";
                     });
+                    // Store the thumbnail relative to UPLOAD_ROOT, matching filePath.
+                    const thumbKey = thumbnailPath
+                        ? path.relative(UPLOAD_ROOT, thumbnailPath)
+                        : "";
+
+                    // Queue for processing. A missing Redis should not lose the
+                    // already-written file, so this is best-effort.
+                    if (videoQueue) {
+                        await videoQueue.add('transcode', {
+                            sourceKey: videoKey,
+                            filename,
+                        }).catch((err: unknown) => {
+                            console.error('Could not queue video for transcoding:', err);
+                        });
+                    }
 
                     files.push({
-                        fieldname,
                         filename,
                         mimeType,
-                        captionText,
-                        size: result.bytesRead,
-                        path: savePath,
+                        size: videoStat.size,
+                        filePath: videoKey,
+                        thumbPath: thumbKey,
                     });
                 } else {
                     // --- generic file pipeline ---
                     const ext = sanitizeFilename(mimeType)
-                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${path.extname(ext)}`;
-                    const savePath = path.join('files', `${uniqueName}`);
+                    const uniqueName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`;
+                    const fileKey = path.join('files', uniqueName);
+                    const filePath = path.join(UPLOAD_ROOT, fileKey);
 
-                    await ensureDirExists(savePath);
-                    await pipeline(guarded, createWriteStream(savePath));
+                    await ensureParentDir(filePath);
+                    await pipeline(guarded, createWriteStream(filePath));
+                    const fileStat = await fsp.stat(filePath);
 
                     files.push({
-                        fieldname,
                         filename,
                         mimeType,
-                        captionText,
-                        size: result.bytesRead,
-                        path: savePath,
+                        size: fileStat.size,
+                        filePath: fileKey,
+                        thumbPath: "",
                     });
                 }
             })();
@@ -183,22 +261,19 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
     });
 }
 
-async function ensureDirExists(dirPath: string) {
-    try {
-        await fsp.access(dirPath);
-    } catch (err: unknown) {
-        if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-            await fsp.mkdir(path.dirname(dirPath), { recursive: true });
-            console.log('Directory created.');
-        } else {
-            throw err;
-        }
-    }
+/** Create a directory (and any missing parents). */
+async function ensureDir(dirPath: string) {
+    await fsp.mkdir(dirPath, { recursive: true });
+}
+
+/** Create the directory that will contain a file. */
+async function ensureParentDir(filePath: string) {
+    await ensureDir(path.dirname(filePath));
 }
 
 async function uploadToLocal(stream: Readable, key: string) {
-    const filePath = `./local-s3/uploads${key}`;
-    await ensureDirExists(filePath);
+    const filePath = path.join(UPLOAD_ROOT, key);
+    await ensureParentDir(filePath);
     const writeStream = createWriteStream(filePath);
     await new Promise<void>((resolve, reject) => {
         stream.pipe(writeStream);

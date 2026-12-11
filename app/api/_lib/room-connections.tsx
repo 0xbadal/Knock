@@ -1,11 +1,10 @@
 "use client"
 
-import { MessageContext } from '@/components/types/interfaces';
 import type { SendMessage } from '@/components/features/Message/interfaces';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react'
 import { retriveMedia, uploadMediaFile } from './upload-file';
-import { MessageProps, RoomConnectionProps, UploadedFileProps } from './interfaces';
+import { MessageContext, MessageProps, RoomConnectionProps, UploadedFileProps } from './interfaces';
 
 // Must match the page size the API returns for `type: 'history'`.
 const PAGE_SIZE = 50
@@ -92,8 +91,6 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                         seq: msg.seq,
                         from: msg.from,
                         text: msg.text,
-                        file: msg.file,
-                        record: msg.record,
                         createdAt: msg.timestamp,
                     }]);
                     return
@@ -112,16 +109,25 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                 }
 
                 if (msg.type === 'media_uploaded') {
-                 // if upload succeed accept, WebSocket notification (metadata only)
-                    if (msg.success) {
+                    // if upload succeed accept, WebSocket notification (metadata only)
+                    if (msg.success === true) {
                         // store the msg data 
-                        setUploadedFiles(prev => [...prev, {
+                        const file = msg.files[0];
+                        const newMsg = {
                             id: msg.id,
                             from: msg.from,
-                            file: msg.file,
-                            succeed: true
-                        }]);
-                        console.log("file", msg.file)
+                            seq: msg.seq,
+                            file: {
+                                mediaId: file.mediaId,
+                                mimeType: file.mimeType,
+                                size: file.size,
+                                fileName: file.fileName,
+                                fileUrl: file.fileUrl,
+                                thumbUrl: file.thumbUrl
+                            },
+                            createdAt: msg.timestamp,
+                        };
+                        setMessages(prev => [...prev, newMsg]);
                         return
                     } else {
                         // otherwise, we will show error on sender file 
@@ -212,7 +218,6 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
     }, [toUserId]);
 
     const sendMessage: SendMessage = async (text, files, record) => {
-        console.log("triggered")
         if (!text && !record && !files?.length) return;
         if (!toUserId) throw new Error('toUserId is not set');
         const ws = wsRef.current
@@ -239,10 +244,9 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             const THRESHOLD = 100 * 1024 * 1024;
             const file = files[0];
             // jush show the uploaded file to sender ui, if success, it's good if not just show somekind of error message on file ui. 
-            if (file.size < THRESHOLD) { 
+            if (file.size < THRESHOLD) {
                 const result = await uploadMediaFile(files, text ?? "", toUserId);
-                console.log(result?.data)
-            } else { 
+            } else {
                 // implement later 
                 // sending large file directly to S3 cloud service
             }
@@ -250,9 +254,9 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
     }
 
     // bring the file urls when user click on the file
-    const showMediaFiles = (mediaId: string, ) => {
-      if (!toUserId) throw new Error('toUserId is not set');
-      retriveMedia(mediaId);
+    const showMediaFiles = (mediaId: string,) => {
+        if (!toUserId) throw new Error('toUserId is not set');
+        retriveMedia(mediaId);
     }
 
     // Fetch the page of messages immediately older than what we already have.
@@ -272,7 +276,7 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         ws.send(JSON.stringify({ type: 'history', beforeSeq }))
     }
 
-    return ({ sendMessage, showMediaFiles, connection, messages, loadMore, loadingMore, hasMore });
+    return ({ sendMessage, showMediaFiles, loadMore, messages, uploadedFiles, connection, loadingMore, hasMore });
 }
 
 export default RoomConnection;

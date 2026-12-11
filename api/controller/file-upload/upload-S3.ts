@@ -7,7 +7,7 @@ import { Readable } from 'stream';
 import { PassThrough } from 'stream';
 import { Queue } from 'bullmq'
 import { Upload } from "@aws-sdk/lib-storage";
-import { s3 } from '../utils/s3';
+import { getS3Client } from '../utils/s3';
 import { checkFile, sanitizeFilename } from '../middleware/validate-upload';
 import { ParsedFile } from './interfaces';
 
@@ -127,7 +127,7 @@ export async function uploadSteam(req: Request): Promise<ParsedForm> {
                     const key = path.join('upload', 'videos', `${new Date().toISOString().slice(0, 7)}, ${uniqueName}`);
 
                     const upload = new Upload({
-                        client: s3,
+                        client: getS3Client(),
                         params: {
                             Bucket: process.env.S3_BUCKET,
                             Key: key,
@@ -161,7 +161,7 @@ export async function uploadSteam(req: Request): Promise<ParsedForm> {
                     const passThrough = new PassThrough();
 
                     const upload = new Upload({
-                        client: s3,
+                        client: getS3Client(),
                         params: {
                             Bucket: process.env.S3_BUCKET,
                             Key: key,
@@ -218,7 +218,7 @@ export async function uploadSteam(req: Request): Promise<ParsedForm> {
 
 async function uploadToS3(stream: Readable, key: string) {
     const upload = new Upload({
-        client: s3,
+        client: getS3Client(),
         params: {
             Bucket: process.env.S3_BUCKET,
             Key: key,

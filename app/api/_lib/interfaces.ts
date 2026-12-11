@@ -11,9 +11,20 @@ export type MessageProps = {
 }
 
 export type UploadedFileProps = {
-    id?: string;
-    from?: string;
-    filePath?: string;
-    file?: string[];
-    succeed?: boolean;
+    mediaId: string;
+    mimeType: string;
+    size: number;
+    fileName: string;
+    fileUrl: string;
+    thumbUrl: string;
+}
+
+export interface MessageContext {
+  id: string;
+  from: string;
+  text?: string;
+  file?: UploadedFileProps;
+  record?: FormData;
+  seq: number;
+  createdAt: string;
 }

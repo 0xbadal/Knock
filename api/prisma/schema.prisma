@@ -44,12 +44,14 @@ model Media {
   roomId    String
   fromId    String
   contactId String
-  fileName  String
+  fileName    String
+  fileSize    Int
+  fileType    String
+  /// Path to the generated thumbnail. Named `fileCaption` by the existing
+  /// migration; the upload pipeline stores the thumbnail path here.
   fileCaption String
-  fileSize  Int
-  fileType  String
-  filePath  String
-  createdAt DateTime @default(now())
+  filePath    String
+  createdAt   DateTime @default(now())
   room      Room     @relation(fields: [roomId], references: [id])
   sender    User     @relation("SentMedia", fields: [fromId], references: [id])
   recipient User     @relation("ReceivedMedia", fields: [contactId], references: [id])

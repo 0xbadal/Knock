@@ -10,12 +10,12 @@ import { authRouter } from '@/api/controller/routes/auth-route.ts'
 import { dataRouter } from '@/api/controller/routes/data-route.ts'
 import { roomRouter } from '@/api/controller/routes/room-routes'
 import { mediaRouter } from '@/api/controller/routes/media-route'
-import { jwtSecret } from '@/api/controller/middleware/auth'
+import { jwtSecret, requireAuth } from '@/api/controller/middleware/auth'
 import db from '@/api/controller/utils/rooms.ts'
 import fsp from 'fs/promises';
 import fs from 'fs'
 import path from 'path'
-import { uploadFileInDatabase } from './db/fileUpload'
+import compression from 'compression'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -42,6 +42,7 @@ app.use(cors({
     credentials: true,
 }))
 app.use(express.json())
+app.use(compression());
 
 const mqttClient = mqtt.connect(`mqtt://${BROKER}:${BROKER_PORT}`, {
     clientId: `web-bridge-${Date.now()}`,
@@ -219,157 +220,11 @@ wss.on('connection', (ws) => {
     // A throw here would become an unhandled rejection (async listener), so
     // every handler failure is caught and reported to that one socket.
     ws.on('message', (raw, isBinary) => {
-        // handleFileUpload(raw, isBinary).catch((err) => {
-        //     console.error('WS file upload failed:', err.message);
-        //     sendError(ws, 'Something went wrong');
-        // });
         handleMessage(raw, isBinary).catch((err) => {
             console.error('WS message failed:', err instanceof Error ? err.message : err)
             sendError(ws, 'Something went wrong')
         })
     })
-
-    async function ensureDirExists(dirPath: string) {
-        try {
-            await fsp.access(dirPath);
-        } catch (err: unknown) {
-            if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-                await fsp.mkdir(dirPath, { recursive: true });
-                console.log('Directory created.');
-            } else {
-                throw err;
-            }
-        }
-    }
-
-    async function handleFileUpload(raw: RawData, isBinary: boolean) {
-        const info = clients.get(ws);
-        const upload = uploads.get(ws);
-        const dir = 'temp/uploads'
-        if (!info) return console.error("Failed to get Socket Info");
-
-        // Handle files such as images, videos, and docs etc from client
-        if (!isBinary) {
-            const msg = JSON.parse(raw.toString());
-
-            // --- Text frame: parse JSON metadata ---
-            switch (msg.type) {
-                // --- direct method small files ---
-                case 'file': {
-                    pendingMeta = {
-                        name: msg.name,
-                        size: msg.size,
-                        mimeType: msg.mimeType,
-                        lastModified: msg.lastModified
-                    };
-                    break
-                }
-
-                // --- chunk method for large files ---
-                case 'file_start': {
-                    // ensure directory exists FIRST
-                    ensureDirExists(dir);
-                    const filePath = path.join(dir, msg.name);
-
-                    // create the write stream (synchronous)
-                    const stream = fs.createWriteStream(filePath, { flags: 'w' });
-
-                    // Catch stream errors so they don't become unhandled rejections
-                    stream.on('error', (err) => {
-                        console.error(`Stream error for ${upload?.name}:`, err.message);
-                        sendError(ws, 'File write failed');
-                        uploads.delete(ws);
-                    });
-
-                    stream.on('finish', () => console.log(`upload completed for ${upload?.name}.`));
-
-                    const upload: FileUpload = {
-                        name: msg.name,
-                        size: msg.size,
-                        type: msg.mimeType,
-                        stream,
-                        received: 0,
-                    };
-                    uploads.set(ws, upload);
-                    break;
-                }
-
-                case 'file_end': {
-                    const upload = uploads.get(ws);
-                    if (upload) {
-                        upload.stream.end(() => {
-                            const filePath = path.join(dir, upload.name);
-                            console.log(`Saved: ${upload.name} (${upload.received} bytes)`);
-                            uploadFileInDatabase(
-                                info.fromUserId,
-                                info.toUserId,
-                                info.roomId,
-                                upload.name,
-                                filePath,
-                                upload.size,
-                                upload.type
-                            );
-                        });
-                        uploads.delete(ws);
-                    }
-                    break;
-                }
-            }
-        } else {
-            // --- Binary frame: this is the file content ---
-            // Handle file upload below 1 MB case
-            if (pendingMeta) {
-                const fileName = pendingMeta.name;   // "photo.jpg"
-                const fileSize = pendingMeta.size;   // 123456
-                const fileType = pendingMeta.mimeType;    // type of file e.g. image, video, docs, pdf etc.
-
-                // create directory if it doesn't exist
-                ensureDirExists(dir);
-                const filePath = path.join(dir, pendingMeta.name);
-
-                // save to disk
-                try {
-                    fsp.writeFile(filePath, raw); // raw is already a Buffer
-                    console.log(`Received file: ${fileName} (${fileSize} bytes)`);
-                } catch (err) {
-                    console.error('Write failed:', err);
-                }
-
-                // save the file into databse
-                uploadFileInDatabase(
-                    info.fromUserId,
-                    info.toUserId,
-                    info.roomId,
-                    fileName,
-                    filePath,
-                    fileSize,
-                    fileType
-                );
-
-                pendingMeta = null; // reset
-                return
-            } else if (upload) {
-                // Handle file upload between 1 MB to 100 MB with binary chunk method.
-                const buffer = raw as Buffer;
-                ensureDirExists(dir)
-
-                // Guard: skip if stream is already closed/destroyed
-                if (!upload.stream.writable) {
-                    console.warn('Stream no longer writable, dropping chunk');
-                    uploads.delete(ws);
-                    return;
-                }
-
-                upload.received += buffer.length;
-                upload.stream.write(buffer);
-                console.log(`${upload.name}: ${upload.received}/${upload.size} bytes`);
-                return
-            } else {
-                // Unexpected binary frame with no prior metadata
-                console.warn('Received binary frame without metadata');
-            }
-        }
-    }
 
     async function handleMessage(raw: RawData, isBinary: boolean) {
         if (!isBinary) {
@@ -637,6 +492,10 @@ app.use(authRouter);
 app.use(dataRouter);
 app.use(roomRouter);
 app.use(mediaRouter);
+app.use(
+    '/local-s3/uploads', requireAuth,
+    express.static(path.resolve('./local-s3/uploads')),
+);
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err); // full detail stays server-side
     res.status(500).json({ error: "Something went wrong, please try again" });

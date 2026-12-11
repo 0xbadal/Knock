@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react"
 import { ContactInfo, MessageContext, UserInfo, UserSidebarData } from "./interfaces"
 import type { SendMessage } from "@/components/features/Message/interfaces"
+import { UploadedFileProps } from "@/app/api/_lib/interfaces"
 
 export type ChatContextValue = {
     selectedContact: UserSidebarData | null
@@ -8,6 +9,7 @@ export type ChatContextValue = {
     connection: boolean
     messages: MessageContext[]
     sendMessage: SendMessage
+    uploadedFiles: UploadedFileProps[]
     loadMore: () => void
     loadingMore: boolean
     hasMore: boolean

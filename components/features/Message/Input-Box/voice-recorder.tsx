@@ -35,8 +35,8 @@ export function VoiceRecorder({ onRecorded, recording, setRecording, recorderRef
     active:scale-95
     focus:outline-none focus:ring-2
     ${recording
-          ? "bg-red-100 text-red-600 hover:bg-red-200 focus:ring-red-500"
-          : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 focus:ring-blue-500"
+          ? "bg-destructive/15 text-destructive hover:bg-destructive/25 focus:ring-destructive"
+          : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground focus:ring-ring"
         }
   `}
     >
@@ -47,7 +47,7 @@ export function VoiceRecorder({ onRecorded, recording, setRecording, recorderRef
         className="
       pointer-events-none
       absolute bottom-full left-1/2 -translate-x-1/2 mb-2
-      px-2 py-1 text-sm text-white bg-black rounded
+      px-2 py-1 text-sm text-background bg-foreground rounded
       whitespace-nowrap
       opacity-0 invisible group-hover/mic:opacity-100 group-hover/mic:visible
       transition-opacity duration-200

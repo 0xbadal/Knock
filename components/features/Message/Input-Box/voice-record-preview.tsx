@@ -51,7 +51,7 @@ export function RecordingPreview({
     <div
       className="
         mx-auto flex w-full max-w-4xl items-center gap-3
-        rounded-2xl border border-gray-200/80 bg-gray-50
+        rounded-2xl border border-border bg-muted/50
         px-3 py-2
       "
     >
@@ -62,10 +62,10 @@ export function RecordingPreview({
         aria-label={playing ? "Pause recording" : "Play recording"}
         className="
           flex h-9 w-9 shrink-0 items-center justify-center
-          rounded-full bg-blue-600 text-white
+          rounded-full bg-primary text-primary-foreground
           transition-all duration-200
-          hover:bg-blue-700 active:scale-95
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+          hover:bg-primary/90 active:scale-95
+          focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-card
         "
       >
         {playing ? (
@@ -78,11 +78,11 @@ export function RecordingPreview({
       {/* Label + time + seekable progress */}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between text-[11px] leading-none">
-          <span className="inline-flex items-center gap-1.5 font-medium text-gray-600">
-            <Mic size={12} className="text-blue-500" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+            <Mic size={12} className="text-primary" />
             Voice message
           </span>
-          <span className="tabular-nums text-gray-400">
+          <span className="tabular-nums text-muted-foreground/70">
             {formatTime(progress)} / {formatTime(duration)}
           </span>
         </div>
@@ -98,18 +98,18 @@ export function RecordingPreview({
           onKeyDown={handleSeekKeyDown}
           className="
             group/track relative h-1.5 w-full cursor-pointer
-            rounded-full bg-gray-200
-            focus:outline-none focus:ring-2 focus:ring-blue-500/40
+            rounded-full bg-border
+            focus:outline-none focus:ring-2 focus:ring-ring/40
           "
         >
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-blue-600"
+            className="absolute inset-y-0 left-0 rounded-full bg-primary"
             style={{ width: `${pct}%` }}
           />
           <div
             className="
               absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2
-              rounded-full bg-blue-600 ring-2 ring-white
+              rounded-full bg-primary ring-2 ring-card
               opacity-0 transition-opacity duration-150
               group-hover/track:opacity-100
             "
@@ -125,10 +125,10 @@ export function RecordingPreview({
         aria-label="Discard recording"
         className="
           flex h-8 w-8 shrink-0 items-center justify-center
-          rounded-lg text-gray-400
+          rounded-lg text-muted-foreground
           transition-all duration-200
-          hover:bg-red-50 hover:text-red-500 active:scale-95
-          focus:outline-none focus:ring-2 focus:ring-red-500
+          hover:bg-destructive/10 hover:text-destructive active:scale-95
+          focus:outline-none focus:ring-2 focus:ring-destructive/60
         "
       >
         <X size={16} />
