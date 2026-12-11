@@ -1,38 +1,59 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react";
-import { getContactMediaData } from "../_lib/profile";
+import { getContactMediaMetaData, type ContactMediaItem } from "../_lib/profile";
 
-type ContactMediaData = {
-  mediaData: File[]
-}
+export type { ContactMediaItem };
 
 /**
- * 
- * @dev Get all the media (images, videos, docs, etc) shared with contact user.
+ * @dev Get all the media (images, videos, docs, etc) shared with a contact.
+ *
+ * The server returns one row per file. `thumbUrl` is the generated thumbnail
+ * and `fileUrl` is the real file, which is only fetched when the user opens an
+ * item.
  */
-export function useContactMediaData() {
+export function useContactMediaData(userId?: string) {
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [attempt, setAttempt] = useState(0)
-  const [userContactMediaData, setUserContactMediaData] = useState<ContactMediaData[] | undefined>(undefined);
+  const [userContactMediaData, setUserContactMediaData] = useState<ContactMediaItem[] | undefined>(undefined);
 
+  // `undefined` means "not loaded yet"; an empty array is a completed load
+  // with no media.
+  const loading = Boolean(userId) && userContactMediaData === undefined;
 
   useEffect(() => {
     let alive = true;
-    setError('');
 
     const fetchMediaData = async () => {
+      // Yield once so the resets below do not run synchronously inside the
+      // effect body (React's set-state-in-effect rule).
+      await Promise.resolve();
+      if (!alive) return;
+
+      if (!userId) {
+        setUserContactMediaData(undefined);
+        setError(null);
+        return;
+      }
+
+      setUserContactMediaData(undefined);
+      setError(null);
+
       try {
-        const result = await getContactMediaData(contactNumber);
-        if (result && alive) setUserContactMediaData(result.data);
-        if (!result && !alive) setError(result.error)
-      } catch (err) {
-        if (alive) setError(err instanceof Error ? err.message : String(err));
-      } finally {
-        if (alive) {
-          setLoading(false);
+        const result = await getContactMediaMetaData(userId);
+        if (!alive) return;
+
+        if (result.ok && result.data) {
+          setUserContactMediaData(result.data.files ?? []);
+          setError(null);
+        } else {
+          setUserContactMediaData([]);
+          setError(result.error ?? "Could not load media");
         }
+      } catch (err) {
+        if (!alive) return;
+        setUserContactMediaData([]);
+        setError(err instanceof Error ? err.message : String(err));
       }
     }
 
@@ -41,12 +62,11 @@ export function useContactMediaData() {
     return () => {
       alive = false;
     };
-  }, [attempt]);
+  }, [userId, attempt]);
 
   const load = useCallback(() => {
-    setLoading(true);
     setAttempt((n) => n + 1);
-  }, [loading, attempt]);
+  }, []);
 
-  return { error, load, userContactMediaData };
+  return { error, loading, load, userContactMediaData };
 }

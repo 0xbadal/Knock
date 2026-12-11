@@ -2,19 +2,83 @@ import { requireAuth } from "@/api/controller/middleware/auth";
 import { Router, type Request } from "express";
 import { uploadSteam } from "../file-upload/upload-S3";
 import { uploadDiskSteam } from "../file-upload/upload-system";
-import { getMediaFileFromDatabase, getUserRoomId, uploadFileInDatabase } from "@/api/db/fileUpload";
+import { getMediaFileFromDatabase, getMediaMetadataFromDatabase, uploadFileInDatabase } from "@/api/db/fileUpload";
 import { broadcast } from '../utils/ws';
 import { v4 as uuidv4 } from 'uuid';
 import { ParsedForm } from "../file-upload/interfaces";
 import db from "../utils/rooms";
-import path from 'path'
-import fs from 'fs'
 
 const mediaRouter = Router();
 
-// Set by requireAuth in api/lib/auth.ts
+// Set by requireAuth in api/controller/middleware/auth.ts
 function authUserId(req: Request): string | undefined {
     return (req as Request & { userId?: string }).userId;
+}
+
+// Express 5 types route params as `string | string[]`; a named param is always
+// a single string at runtime, so collapse arrays to their first value.
+function paramValue(value: string | string[] | undefined): string | undefined {
+    return Array.isArray(value) ? value[0] : value;
+}
+
+/**
+ * Absolute, cookie-authenticated URL for a file stored under
+ * `./local-s3/uploads`. The static route in server.ts is guarded by
+ * `requireAuth`, so the browser sends the session cookie along with <img>,
+ * <video> and <audio> requests.
+ */
+function uploadUrl(relativePath: string): string {
+    const base = (process.env.EXPRESS_URL ?? "").replace(/\/+$/, "");
+    const encoded = relativePath
+        .split("/")
+        .filter(Boolean)
+        .map(encodeURIComponent)
+        .join("/");
+    return `${base}/local-s3/uploads/${encoded}`;
+}
+
+/** Group a mime type into the tabs used by the media viewer. */
+function categorize(mimeType: string): "media" | "docs" {
+    return mimeType.startsWith("image/")
+        || mimeType.startsWith("video/")
+        || mimeType.startsWith("audio/")
+        ? "media"
+        : "docs";
+}
+
+type MediaRow = {
+    id: string;
+    fileName: string;
+    fileType: string;
+    filePath: string;
+    fileCaption: string | null;
+    fileSize: number;
+    createdAt: Date;
+};
+
+/**
+ * Shape sent to the client. `fileUrl` is the real file and `thumbUrl` is the
+ * generated thumbnail (falling back to the file itself when there is none).
+ */
+function toMediaMetadata(row: MediaRow) {
+    // Images can fall back to the main file; video/audio need a real thumbnail
+    // (an <img> cannot render a media file), so they get an empty string.
+    const thumbUrl = row.fileCaption
+        ? uploadUrl(row.fileCaption)
+        : row.fileType.startsWith("image/")
+            ? uploadUrl(row.filePath)
+            : "";
+
+    return {
+        mediaId: row.id,
+        mediaType: categorize(row.fileType),
+        mimeType: row.fileType,
+        name: row.fileName,
+        size: row.fileSize,
+        fileUrl: uploadUrl(row.filePath),
+        thumbUrl,
+        createdAt: row.createdAt.toISOString(),
+    };
 }
 
 mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
@@ -49,34 +113,36 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
 
         // One database row per uploaded file, using the real metadata from the
         // upload pipeline instead of the client's first-file fields.
-        const meidaRows = await Promise.all(files.map((file) =>
+        const mediaRows = await Promise.all(files.map((file) =>
             uploadFileInDatabase(
                 fromUserId,
                 toUserId,
                 roomId,
                 file.filename,
-                file.path,
+                file.filePath,
                 file.size,
-                file.captionText,
+                file.thumbPath,
                 file.mimeType,
             )
         ));
 
-        // Broadcast the uploaded files to the receiver via websocket
-        broadcast(req.app.locals.wss,
-            {
-                type: 'media_uploaded',
-                id: uuidv4(), // message id
-                from: fromUserId,
-                files: meidaRows.map(row => ({
-                    mediaId: row.id, // media id, this is what the client will use to fetch the file
-                    mimeType: row.fileType,
-                    size: row.fileSize,
-                    fileName: row.fileName,
-                    fileCaption: row.fileCaption,
-                })),
-                success: true,
-            });
+        const seq = await db.nextSeqForRoom(roomId);
+        const timestamp = Date.now()
+
+        // Broadcast the uploaded files to the receiver via websocket.
+        broadcast(req.app.locals.wss, {
+            type: 'media_uploaded',
+            id: uuidv4(), // message id
+            seq: seq,
+            from: fromUserId,
+            files: mediaRows.map((row: MediaRow) => ({
+                ...toMediaMetadata(row),
+                mediaId: row.id, // media id the client uses to fetch the file
+                fileName: row.fileName,
+            })),
+            timestamp: timestamp,
+            success: true,
+        });
 
         return res.json({ success: true, count: files.length });
     } catch (err) {
@@ -87,68 +153,63 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
     }
 });
 
+/**
+ * Metadata for one media file. The client calls this when the user clicks a
+ * thumbnail, then feeds `fileUrl` into an <img>, <video> or <audio> element.
+ */
 mediaRouter.get('/api/users/retriveMedia/:id', requireAuth, async (req, res) => {
-    const fromUserId = authUserId(req);
-    const { id } = req.params;
-    const fileId = id as string;
+    const userId = authUserId(req);
+    const fileId = paramValue(req.params.id);
 
     try {
-        if (!fromUserId || fileId) {
-            return res.status(401).json({ success: false, count: 0 });
+        if (!userId || !fileId) {
+            return res.status(401).json({ success: false, error: 'Unauthorized' });
         }
 
-        // Look up the file row by id (your DB table)
-        const file = await getMediaFileFromDatabase(fileId, fromUserId);
-        if (!file) return res.status(404).json({ error: 'Not found' });
+        // Look up the file row by id, allowing both sender and recipient.
+        const file = await getMediaFileFromDatabase(fileId, userId);
+        if (!file) return res.status(404).json({ success: false, error: 'Not found' });
 
-        // Check the requester is in the same room as the file
-        if (!(await db.isUserInRoom(file.roomId, fromUserId))) {
-            return res.status(403).json({ error: 'Forbidden' });
+        // The requester must still belong to the room the file was sent in.
+        if (!(await db.isUserInRoom(file.roomId, userId))) {
+            return res.status(403).json({ success: false, error: 'Forbidden' });
         }
 
-        // Check whether user roomId and stored roomId are same
-        const roomId = await getUserRoomId(fromUserId);
-        if (!roomId && file.roomId !== roomId) {
-            return res.status(403).json({ error: 'Forbidden' });
-        }
-
-        // Resolve to absolute path on disk
-        const absolutePath = path.resolve('./local-s3/uploads', file.filePath);
-
-        // Security: make sure the resolved path is still under the uploads root
-        if (!absolutePath.startsWith(path.resolve('./local-s3/uploads'))) {
-            return res.status(403).json({ error: 'Forbidden' });
-        }
-
-        if (file.fileSize < 10 * 1024 * 1024) {
-            res.sendFile(file.filePath, (err) => {
-                console.error('Error sending file:', err);
-                res.status(500).send('Error downloading file.');
-            });
-        } else {
-            const stat = fs.statSync(file.filePath);
-
-            // Set necessary headers for the client
-            res.setHeader('Content-Type', 'application/pdf');
-            res.setHeader('Content-Length', stat.size);
-            // This tells the browser to download the file instead of displaying it
-            res.setHeader('Content-Disposition', 'attachment; filename="large-document.pdf"');
-
-            // Create a read stream and pipe it to the response stream
-            const readStream = fs.createReadStream(file.filePath);
-
-            // Handle errors on the stream
-            readStream.on('error', (err) => {
-                console.error('File stream error:', err);
-                res.status(500).end();
-            });
-
-            readStream.pipe(res);
-        }
-
+        return res.status(200).json({ success: true, ...toMediaMetadata(file) });
     } catch (err) {
-        console.error(`media transfer failed, ${err}`);
-        return res.json({ success: false, url: "" });
+        console.error(`media retrieval failed, ${err}`);
+        return res.status(500).json({ success: false, error: 'Could not load media' });
+    }
+});
+
+/**
+ * Thumbnails and metadata for every media file exchanged with a contact.
+ * Used by the "Media, links, and docs" viewer.
+ */
+mediaRouter.get('/api/users/contactMedia/:userId', requireAuth, async (req, res) => {
+    const requesterId = authUserId(req);
+    const contactId = paramValue(req.params.userId);
+
+    try {
+        if (!requesterId || !contactId) {
+            return res.status(401).json({ success: false, error: 'Unauthorized' });
+        }
+
+        // Both users must share the direct room before we reveal anything.
+        const roomId = db.getDirectRoomId(requesterId, contactId);
+        if (!(await db.isUserInRoom(roomId, requesterId))) {
+            return res.status(403).json({ success: false, error: 'Forbidden' });
+        }
+
+        const rows = await getMediaMetadataFromDatabase(requesterId, contactId);
+
+        return res.status(200).json({
+            success: true,
+            files: rows.map(toMediaMetadata),
+        });
+    } catch (err) {
+        console.error(`media metadata lookup failed, ${err}`);
+        return res.status(500).json({ success: false, error: 'Could not load media' });
     }
 });
 
