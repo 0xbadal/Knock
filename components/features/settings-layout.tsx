@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import { AppearanceSettings } from "@/components/features/theme/appearance-settings"
 import {
   BellIcon,
   MenuIcon,
@@ -299,7 +300,7 @@ export function SettingsView({ slug }: { slug: string | null }) {
             Customize how {active.name.toLowerCase()} behaves for you.
           </p>
         </div>
-        <PlaceholderBlocks />
+        {active.slug === "appearance" ? <AppearanceSettings /> : <PlaceholderBlocks />}
       </div>
     </SettingsShell>
   )
