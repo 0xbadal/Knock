@@ -1,6 +1,7 @@
-import Picker, { EmojiClickData } from "emoji-picker-react";
-import { SmileIcon } from "lucide-react";
+import Picker, { EmojiClickData, Theme } from "emoji-picker-react";
+import { PlusIcon, SmileIcon } from "lucide-react";
 import { useState } from "react";
+import { useTheme } from "next-themes";
 import { cn } from "cn";
 import {
   Popover,
@@ -8,6 +9,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { EmojiPickerProps } from "./interfaces";
+
+// The handful of reactions that cover most chat replies. The bar is kept
+// deliberately short — anything else is one click away behind the "+" button.
+const QUICK_REACTIONS = ["😂", "🎉", "🤔", "👀", "🔥"];
 
 /**
  *
@@ -24,6 +29,7 @@ export const EmojiPicker = ({
 }: EmojiPickerProps) => {
   const isReaction = mode === "reaction";
   const popoverAlign = align ?? (isReaction ? "end" : "start");
+  const { resolvedTheme } = useTheme();
 
   // Each picker owns its open state unless a caller explicitly controls it.
   // A shared flag would open every picker on the page at once.
@@ -31,9 +37,18 @@ export const EmojiPicker = ({
   const isOpen = open ?? internalOpen;
   const changeOpen = setOpen ?? setInternalOpen;
 
-  const handleEmojiClick = (emojiData: EmojiClickData) => {
-    const emoji = emojiData.emoji;
+  // Reaction mode opens on the compact bar first; the full picker only shows
+  // once the user asks for more emojis.
+  const [showFullPicker, setShowFullPicker] = useState(false);
+  const showQuickBar = isReaction && !showFullPicker;
 
+  const handleOpenChange = (next: boolean) => {
+    // Every fresh open starts on the quick bar again.
+    if (!next) setShowFullPicker(false);
+    changeOpen(next);
+  };
+
+  const applyEmoji = (emoji: string) => {
     if (isReaction) {
       // One reaction per person: picking a different emoji replaces the
       // current one, picking the same emoji again removes it.
@@ -42,26 +57,17 @@ export const EmojiPicker = ({
       onEmojiSelect?.(emoji);
     }
 
+    setShowFullPicker(false);
     changeOpen(false);
   };
 
-  return (
-    <Popover open={isOpen} onOpenChange={changeOpen}>
-      <div className={cn("flex min-w-0 items-center gap-1", isReaction && "px-1 pt-1 pb-1")}>
-        {/* Current reactions */}
-        {isReaction && reactions.length > 0 && (
-          <div className="flex max-w-44 flex-wrap items-center gap-1">
-            {reactions.map((reaction, index) => (
-              <span
-                key={`${reaction}-${index}`}
-                className="rounded-full bg-muted px-1.5 py-0.5 text-xs leading-none text-foreground ring-1 ring-border"
-              >
-                {reaction}
-              </span>
-            ))}
-          </div>
-        )}
+  const handleEmojiClick = (emojiData: EmojiClickData) => {
+    applyEmoji(emojiData.emoji);
+  };
 
+  return (
+    <Popover open={isOpen} onOpenChange={handleOpenChange}>
+      <div className={cn("flex min-w-0 items-center gap-1", isReaction && "px-1 pt-1 pb-1")}>
         {/* Trigger */}
         <PopoverTrigger
           type="button"
@@ -84,14 +90,48 @@ export const EmojiPicker = ({
         sideOffset={8}
         // In input mode the caret must go back to the textarea, not the trigger.
         finalFocus={isReaction ? undefined : false}
-        className="w-auto overflow-hidden p-0 shadow-lg ring-0"
+        className={cn(
+          "w-auto overflow-hidden p-0 shadow-lg ring-0",
+          showQuickBar && "rounded-full"
+        )}
       >
-        <Picker
-          onEmojiClick={handleEmojiClick}
-          width="min(320px, calc(100vw - 2rem))"
-          height={380}
-          lazyLoadEmojis
-        />
+        {showQuickBar ? (
+          <div className="flex items-center gap-0.5 px-1.5 py-1">
+            {QUICK_REACTIONS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                aria-label={`React with ${emoji}`}
+                onClick={() => applyEmoji(emoji)}
+                className={cn(
+                  "flex size-8 items-center justify-center rounded-full text-lg leading-none transition-colors hover:bg-muted",
+                  reactions.includes(emoji) && "bg-muted"
+                )}
+              >
+                {emoji}
+              </button>
+            ))}
+
+            <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
+
+            <button
+              type="button"
+              aria-label="Show all emojis"
+              onClick={() => setShowFullPicker(true)}
+              className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <PlusIcon size={16} />
+            </button>
+          </div>
+        ) : (
+          <Picker
+            onEmojiClick={handleEmojiClick}
+            theme={resolvedTheme === "dark" ? Theme.DARK : Theme.LIGHT}
+            width="min(320px, calc(100vw - 2rem))"
+            height={380}
+            lazyLoadEmojis
+          />
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -91,12 +91,21 @@ const bubbleReactionsVariants = cva(
       side: {
         top: "top-0 -translate-y-3/4",
         bottom: "bottom-0 translate-y-3/4",
+        // Placed beside the bubble, vertically centered. `left` sits to the
+        // left of the bubble, `right` sits to the right of it.
+        left: "right-full top-1/2 -translate-y-1/2 mr-2",
+        right: "left-full top-1/2 -translate-y-1/2 ml-2",
       },
       align: {
-        start: "left-3",
-        end: "right-3",
+        start: "",
+        end: "",
       },
     },
+    compoundVariants: [
+      // Only the top/bottom placements need the horizontal alignment offset.
+      { side: ["top", "bottom"], align: "start", class: "left-3" },
+      { side: ["top", "bottom"], align: "end", class: "right-3" },
+    ],
     defaultVariants: {
       side: "bottom",
       align: "end",
@@ -111,7 +120,7 @@ function BubbleReactions({
   ...props
 }: React.ComponentProps<"div"> & {
   align?: "start" | "end"
-  side?: "top" | "bottom"
+  side?: "top" | "bottom" | "left" | "right"
 }) {
   return (
     <div
