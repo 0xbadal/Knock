@@ -51,7 +51,7 @@ export function SignupForm({
                   aria-invalid={!!fieldErrors?.username}
                 />
                 {fieldErrors?.username && (
-                  <span className="text-red-500 text-xs">{fieldErrors.username}</span>
+                  <span className="text-destructive text-xs">{fieldErrors.username}</span>
                 )}
               </Field>
               <Field>
@@ -77,7 +77,7 @@ export function SignupForm({
                   aria-invalid={!!fieldErrors?.email}
                 />
                 {fieldErrors?.email && (
-                  <span className="text-red-500 text-xs">{fieldErrors.email}</span>
+                  <span className="text-destructive text-xs">{fieldErrors.email}</span>
                 )}
               </Field>
               <Field>
@@ -93,7 +93,7 @@ export function SignupForm({
                       aria-invalid={!!fieldErrors?.password}
                     />
                     {fieldErrors?.password && (
-                      <span className="text-red-500 text-xs">{fieldErrors.password}</span>
+                      <span className="text-destructive text-xs">{fieldErrors.password}</span>
                     )}
                   </Field>
                   <Field>
@@ -109,7 +109,7 @@ export function SignupForm({
                       aria-invalid={!!fieldErrors?.confirm_password}
                     />
                     {fieldErrors?.confirm_password && (
-                      <span className="text-red-500 text-xs">{fieldErrors.confirm_password}</span>
+                      <span className="text-destructive text-xs">{fieldErrors.confirm_password}</span>
                     )}
                   </Field>
                 </Field>
@@ -119,7 +119,7 @@ export function SignupForm({
               </Field>
               <Field>
                 <Button type="submit" disabled={loading}>Create Account</Button>
-                {error && !fieldErrors && <span className="text-red-500 text-xs">{error}</span>}
+                {error && !fieldErrors && <span className="text-destructive text-xs">{error}</span>}
                 <FieldDescription className="text-center">
                   Already have an account? <NextLink href="/login">Log in</NextLink>
                 </FieldDescription>

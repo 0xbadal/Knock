@@ -1,11 +1,12 @@
+"use client"
+
 import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
-function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
-  return (
+function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {  return (
     <nav
       aria-label="breadcrumb"
       data-slot="breadcrumb"
@@ -47,7 +48,10 @@ function BreadcrumbLink({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
-        className: cn("transition-colors hover:text-foreground", className),
+        className: cn(
+          "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors duration-200 hover:bg-accent hover:text-accent-foreground",
+          className
+        ),
       },
       props
     ),

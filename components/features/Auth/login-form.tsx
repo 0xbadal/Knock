@@ -127,7 +127,7 @@ useEffect(() => {
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or continue with
               </FieldSeparator>
-              <Field className="has-[input:invalid]:border-pink-500 has-[input:focus]:border-sky-500">
+              <Field className="has-[input:invalid]:border-destructive has-[input:focus]:border-ring">
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
@@ -140,7 +140,7 @@ useEffect(() => {
                   className={fieldErrors?.email ? "input-error" : ""}
                 />
               </Field>
-              <Field className="has-[input:invalid]:border-pink-500 has-[input:focus]:border-sky-500">
+              <Field className="has-[input:invalid]:border-destructive has-[input:focus]:border-ring">
                 <div className="flex items-center">
                   <FieldLabel className={fieldErrors?.password ? "input-error" : ""} htmlFor="password">Password</FieldLabel>
                   <Link
@@ -158,7 +158,7 @@ useEffect(() => {
                   autoComplete="current-password"
                   aria-invalid={!!fieldErrors?.password}
                 />
-                {error && <span className="text-red-500 text-xs">{error}</span>}
+                {error && <span className="text-destructive text-xs">{error}</span>}
               </Field>
               <Field>
                 <Button type="submit" disabled={loading}>Login</Button>

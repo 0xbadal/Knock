@@ -140,13 +140,13 @@ export function ChatInput(
           flex-col
           rounded-2xl
           border
-          bg-white
+          bg-card
           transition-all duration-200
-          focus-within:border-blue-400
-          focus-within:shadow-[0_4px_24px_rgba(59,130,246,0.12)]
+          focus-within:border-ring
+          focus-within:shadow-lg focus-within:shadow-primary/10
           ${dragging
-            ? "border-blue-400 bg-blue-50/40 shadow-[0_4px_24px_rgba(59,130,246,0.18)]"
-            : "border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
+            ? "border-ring bg-accent/40 shadow-lg shadow-primary/15"
+            : "border-border shadow-sm"
           }
         `}
       >
@@ -157,14 +157,14 @@ export function ChatInput(
             className="
               pointer-events-none absolute inset-0 z-10
               flex items-center justify-center
-              rounded-2xl bg-blue-500/10
+              rounded-2xl bg-primary/10
             "
           >
             <span
               className="
-                rounded-lg bg-white/95 px-3 py-1.5
-                text-xs font-medium text-blue-600
-                shadow-sm ring-1 ring-blue-100
+                rounded-lg bg-card/95 px-3 py-1.5
+                text-xs font-medium text-primary
+                shadow-sm ring-1 ring-ring/20
               "
             >
               Drop files to attach
@@ -192,8 +192,8 @@ export function ChatInput(
               min-h-7 max-h-35
               resize-none overflow-y-auto
               bg-transparent
-              text-sm text-gray-800
-              placeholder:text-gray-400
+              text-sm text-foreground
+              placeholder:text-muted-foreground
               outline-none
               leading-7
             "
@@ -225,10 +225,10 @@ export function ChatInput(
                 rounded-xl
                 transition-all duration-200
                 active:scale-95
-                focus:outline-none focus:ring-2 focus:ring-blue-500
+                focus:outline-none focus:ring-2 focus:ring-ring
                 ${hasAttachments
-                  ? "bg-blue-50 text-blue-600 hover:bg-blue-100"
-                  : "text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                  ? "bg-primary/15 text-primary hover:bg-primary/25"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }
               `}
             >
@@ -238,9 +238,9 @@ export function ChatInput(
                   className="
                     absolute -right-1 -top-1
                     flex h-4 min-w-4 items-center justify-center
-                    rounded-full bg-blue-600 px-1
-                    text-[10px] font-semibold leading-none text-white
-                    ring-2 ring-white
+                    rounded-full bg-primary px-1
+                    text-[10px] font-semibold leading-none text-primary-foreground
+                    ring-2 ring-card
                   "
                 >
                   {attachments.length}
@@ -263,12 +263,12 @@ export function ChatInput(
                 className="
                   flex h-10 w-10 items-center justify-center
                   rounded-xl
-                  bg-blue-600 text-white
-                  shadow-sm
+                  bg-primary text-primary-foreground
+                  shadow-sm shadow-primary/25
                   transition-all duration-200
-                  hover:bg-blue-700 hover:shadow-md
-                  active:scale-95
-                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                  hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md
+                  active:translate-y-0 active:scale-95
+                  focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-card
                 "
               >
                 <SendHorizontal size={19} />
@@ -285,7 +285,7 @@ export function ChatInput(
         </div>
       </form>
 
-      <p className="mt-2 text-center text-[11px] text-gray-400">
+      <p className="mt-2 text-center text-[11px] text-muted-foreground">
         Press Enter to send · Shift + Enter for a new line
       </p>
     </div>

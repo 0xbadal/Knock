@@ -11,7 +11,6 @@ import {
     AvatarImage,
 } from "@/components/ui/avatar"
 import { useIsMobile } from "@/hooks/use-mobile";
-import "react-phone-number-input/style.css";
 import { Search } from "lucide-react";
 import { useUserContactInfo } from "../../../app/api/_providers/contact-provider";
 
@@ -27,8 +26,8 @@ export function ShowAddedContacts({connected}: ShowAddedContactsProps) {
         return (
             <>
                 {connection
-                    ? <div className="text-2xl font-black text-black">Connected</div>
-                    : <div className="text-2xl font-black text-black">Connecting...</div>
+                    ? <div className="text-2xl font-black text-foreground">Connected</div>
+                    : <div className="text-2xl font-black text-foreground">Connecting...</div>
                 }
                 <div className="m-4 p-4">
                     <Search />
@@ -39,7 +38,7 @@ export function ShowAddedContacts({connected}: ShowAddedContactsProps) {
                     <button className="m-4 text-left">Recent Calls</button>
                 </div>
                 <div className="m-4">
-                    <label className="text-blue-500 font-bold">Sorted by last seen time</label>
+                    <label className="text-primary font-bold">Sorted by last seen time</label>
                     <DropdownMenu>
                         <DropdownMenuTrigger render={
                             <Avatar>
@@ -47,7 +46,7 @@ export function ShowAddedContacts({connected}: ShowAddedContactsProps) {
                                 <AvatarFallback>N</AvatarFallback>
                             </Avatar>
                         } />
-                        <DropdownMenuContent className="w-32 text-black font-bold">
+                        <DropdownMenuContent className="w-32 text-foreground font-bold">
                             {userContactInfo?.username}
                         </DropdownMenuContent>
                     </DropdownMenu>

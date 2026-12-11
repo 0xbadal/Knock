@@ -32,11 +32,11 @@ export default function InvitePage() {
     }, [token, handleJoinRoom]);
 
     return (
-        <div className="flex min-h-svh items-center justify-center bg-muted p-6">
+        <div className="flex min-h-svh items-center justify-center bg-background p-6">
             <Card className="w-full max-w-sm">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        {status === "joined" && <CheckIcon className="size-4 text-emerald-600" />}
+                        {status === "joined" && <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />}
                         {status === "failed" && <XIcon className="size-4 text-destructive" />}
                         {status === "joining" && <Loader2Icon className="size-4 animate-spin" />}
                         {status === "joined" && "Invite accepted"}

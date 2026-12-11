@@ -20,9 +20,9 @@ const kindOf = (file: File): Kind => {
 };
 
 const TILE_TONES: Record<"pdf" | "audio" | "file", string> = {
-    pdf: "bg-red-50 text-red-500 ring-red-100",
-    audio: "bg-purple-50 text-purple-500 ring-purple-100",
-    file: "bg-gray-100 text-gray-500 ring-transparent",
+    pdf: "bg-destructive/10 text-destructive ring-destructive/20",
+    audio: "bg-accent text-accent-foreground ring-transparent",
+    file: "bg-muted text-muted-foreground ring-transparent",
 };
 
 function AttachmentThumb({ att }: { att: Attachment }) {
@@ -91,18 +91,18 @@ export function FileUploadPreview({ attachments, removeAttachment }: FileUploadP
                             key={`${att.file.name}-${att.file.lastModified}-${index}`}
                             className="
                                 flex items-center gap-2
-                                rounded-xl border border-gray-200/80 bg-white
+                                rounded-xl border border-border bg-card
                                 py-1.5 pl-1.5 pr-1.5
-                                shadow-[0_2px_8px_rgba(0,0,0,0.04)]
+                                shadow-sm
                             "
                         >
                             <AttachmentThumb att={att} />
 
                             <span className="flex min-w-0 flex-col">
-                                <span className="max-w-[140px] truncate text-xs font-medium text-gray-700">
+                                <span className="max-w-[140px] truncate text-xs font-medium text-foreground">
                                     {att.file.name}
                                 </span>
-                                <span className="text-[10px] text-gray-400">
+                                <span className="text-[10px] text-muted-foreground">
                                     {formatBytes(att.file.size)}
                                 </span>
                             </span>
@@ -113,10 +113,10 @@ export function FileUploadPreview({ attachments, removeAttachment }: FileUploadP
                                 aria-label={`Remove ${att.file.name}`}
                                 className="
                                     flex h-6 w-6 shrink-0 items-center justify-center
-                                    rounded-md text-gray-400
+                                    rounded-md text-muted-foreground
                                     transition-all duration-200
-                                    hover:bg-red-50 hover:text-red-500 active:scale-90
-                                    focus:outline-none focus:ring-2 focus:ring-red-500
+                                    hover:bg-destructive/10 hover:text-destructive active:scale-90
+                                    focus:outline-none focus:ring-2 focus:ring-destructive/60
                                 "
                             >
                                 <X size={13} />
