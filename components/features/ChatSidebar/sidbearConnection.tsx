@@ -15,7 +15,7 @@ export function InternetConnectivity({ isConnected }: { isConnected: boolean }) 
     <>
       {!isConnected &&
         <div className="grid w-full max-w-md items-start gap-4 pb-1">
-          <Alert className="text-red-400">
+          <Alert className="text-destructive">
             <InfoIcon />
             <AlertTitle>Connection lost</AlertTitle>
             <AlertDescription>

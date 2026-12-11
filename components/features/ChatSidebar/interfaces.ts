@@ -11,15 +11,11 @@ export type ShareDialogProps = {
   onOpenChange: (open: boolean) => void;
   showTrigger: boolean;
   isMobile: boolean
-  copied: boolean,
-  setCopied: Dispatch<SetStateAction<boolean>>,
 };
 
 export type ShareDialogComponentProps = {
   url: string,
   title: string,
-  copied: boolean,
-  setCopied: Dispatch<SetStateAction<boolean>>,
 }
 
 /**
@@ -45,13 +41,11 @@ export type LogoutAskButtonProps = {
 /**
  * @Note chat page right side copoenent interface
  */
-export type SidebarRightSideProps = {
+export type SidebarIntroCardProps = {
   user: UserInfo,
   isMobile: boolean,
   shareOpen: boolean,
   setShareOpen: Dispatch<SetStateAction<boolean>>,
   inviteUrl: string,
-  copied: boolean,
-  setCopied: Dispatch<SetStateAction<boolean>>,
   openShare: () => void,
 }

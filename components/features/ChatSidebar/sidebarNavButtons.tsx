@@ -26,6 +26,8 @@ import { NavbarContactInfo } from "../../Nav-bar/navbarContactInfo"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { SidebarGapSpacer } from "@/components/Nav-bar/sidebarGapSpacer"
 import { useChat } from "@/app/api/_providers/chat-provider"
+import { cn } from "@/lib/utils"
+import { AnimatedThemeToggle } from "@/components/ui/animated-theme-toggle"
 
 export function SidebarNav() {
   const { selectedContact } = useChat()
@@ -33,9 +35,9 @@ export function SidebarNav() {
   return (
     <>
       {selectedContact &&
-        <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+        <header className="sticky top-0 flex shrink-0 items-center gap-2 bg-chat/95 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-chat/80">
           <SidebarGapSpacer />
-          <div className="min-w-0 flex-1 px-3">
+          <div className="min-w-0 flex-1">
             <NavActions />
           </div>
         </header>
@@ -66,7 +68,8 @@ function NavActions() {
   const hintVisible = !hintDismissed && contacts.length > 0
 
   return (
-    <div className="flex w-full items-center gap-3 text-sm">
+    // One long capsule spans the header, from the contact chip to the ⋯ menu.
+    <div className="-mr-1 -ml-4 flex h-[52px] items-center gap-3 rounded-xl bg-card py-1 pr-2 pl-1.5 text-sm shadow-sm ring-1 ring-border/70 md:-ml-6">
       {/* Contact stack horizontal & overlapping so the header keeps its height */}
       <NavbarContactInfo isMobile={isMobile} />
 
@@ -86,7 +89,7 @@ function NavActions() {
               variant="ghost"
               size="icon"
               aria-label="More actions"
-              className="ml-auto h-8 w-8 rounded-lg text-muted-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
+              className="ml-auto h-8 w-8 rounded-lg text-muted-foreground transition-colors duration-200 hover:translate-y-0 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent dark:hover:text-accent-foreground hover:brightness-100 hover:shadow-none data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
             >
               <MoreHorizontal className="size-4" />
             </Button>}
@@ -142,20 +145,27 @@ export function NavSecondary({
   }[]
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
   return (
-    <SidebarGroup {...props}>
+    <SidebarGroup {...props} className={cn("items-center p-0", props.className)}>
       <SidebarGroupContent>
-        <SidebarMenu>
+        <SidebarMenu className="items-center gap-1.5">
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
+            <SidebarMenuItem key={item.title} className="flex justify-center">
               <SidebarMenuButton
                 size="sm"
                 tooltip={{ children: item.title, hidden: false }}
                 render={<a href={item.url} aria-label={item.title} />}
+                // Match the nav rail's tiles so the rail reads as one column.
+                className="size-11 justify-center rounded-2xl p-0 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-5"
               >
                 <item.icon />
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
+          {/* Theme toggle lives with the rail icons now; the footer is the
+              profile's capsule dock. */}
+          <SidebarMenuItem className="flex justify-center">
+            <AnimatedThemeToggle className="size-11 rounded-2xl border-transparent bg-transparent text-muted-foreground shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-none dark:border-transparent dark:bg-transparent" />
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

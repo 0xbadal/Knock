@@ -13,12 +13,6 @@ import {
 } from "lucide-react";
 
 import { useUserContactInfo } from "@/app/api/_providers/contact-provider";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -32,7 +26,6 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ContactInfo } from "@/components/types/interfaces";
 import {
-  AvatarComponetProps,
   NavbarContactInfoProps,
 } from "@/components/Nav-bar/interfaces";
 import { EditContact } from "../features/Profile/editContact";
@@ -41,8 +34,7 @@ import { MediaViewer } from "../features/Profile/media/mediaViewer";
 import { blockUser, clearUserChat, deleteUserChat, reportUser } from "@/app/api/_lib/navbar";
 import { AlertButton } from "./alertButtons";
 import { EventMessage } from "./eventMessage";
-
-const MAX_AVATARS = 4;
+import { UserAvatar } from "./UserAvatar";
 
 const initials = (name: string | undefined) =>
   (name ?? "")
@@ -153,10 +145,10 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
           <Button
             variant="ghost"
             aria-label="Open contact info"
-            className="-ml-6 size-auto gap-0 rounded-full bg-transparent p-0 hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent"
+            className="size-auto gap-0 rounded-full bg-transparent p-0 hover:translate-y-0 hover:brightness-100 hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent"
           >
-            <AvatarComponet size="size-11" hoverContext="Contact info" />
-            <p className="p-2 text-black">{displayName}</p>
+            <UserAvatar size="size-11" hoverContext="Contact info" />
+            <p className="max-w-[14rem] truncate pr-1 pl-2.5 text-sm font-semibold text-foreground">{displayName}</p>
           </Button>
         }
       />
@@ -190,7 +182,7 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
           {/* Identity: the whole stack, so every contact stays reachable.
               Clicking an avatar selects that contact; "View photo" opens it. */}
           <div className="flex flex-col items-center gap-3 px-4 pt-2 pb-5">
-            <AvatarComponet
+            <UserAvatar
               size="size-26"
               hoverContext="Select contact"
               onAvatarClick={(contact) => setSelectedId(contact.contactId)}
@@ -224,6 +216,7 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
             onOpenChange={setMediaOpen}
             isMobile={isMobile}
             swipeDirection="right"
+            contactId={selected?.contactId}
           />}
 
           <Separator className="my-2" />
@@ -361,55 +354,5 @@ function ActionRow({
 
       {trailing && <span className="shrink-0">{trailing}</span>}
     </button>
-  );
-}
-
-function AvatarComponet({ size, hoverContext, onAvatarClick }: AvatarComponetProps) {
-  const { userContactInfo } = useUserContactInfo();
-  const contacts = userContactInfo ?? [];
-
-  return (
-    <>
-      {contacts.length > 0 && (
-        <div className="group/contacts relative">
-          <AvatarGroup className="transition-transform duration-200 hover:-translate-y-0.5">
-            {contacts.slice(0, MAX_AVATARS).map((contact) => (
-              <Avatar
-                className={cn(size, onAvatarClick && "cursor-pointer")}
-                key={contact.contactId}
-                onClick={
-                  onAvatarClick
-                    ? (e) => {
-                      e.stopPropagation(); // don't also fire the wrapper button
-                      onAvatarClick(contact);
-                    }
-                    : undefined
-                }
-              >
-                {contact.avatar ? (
-                  <AvatarImage src={contact.avatar} alt={contact.username} />
-                ) : null}
-                <AvatarFallback className="text-[11px] font-semibold">
-                  {initials(contact.username)}
-                </AvatarFallback>
-              </Avatar>
-            ))}
-            {contacts.length > MAX_AVATARS && (
-              <span
-                aria-label={`${contacts.length - MAX_AVATARS} more contacts`}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground ring-2 ring-background"
-              >
-                +{contacts.length - MAX_AVATARS}
-              </span>
-            )}
-          </AvatarGroup>
-
-          {/* Hover caption absolutely positioned so it never shifts layout */}
-          <span className="pointer-events-none absolute top-full left-0 z-50 mt-1.5 max-w-[260px] truncate rounded-md bg-foreground px-2 py-1 text-[11px] font-medium text-background opacity-0 shadow-md transition-opacity duration-150 group-hover/contacts:opacity-100">
-            {hoverContext}
-          </span>
-        </div>
-      )}
-    </>
   );
 }

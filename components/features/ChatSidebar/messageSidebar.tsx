@@ -11,18 +11,19 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { TerminalIcon, UserRoundPen } from "lucide-react"
+import { UserRoundPen } from "lucide-react"
+import Image from "next/image"
 import Link from 'next/link'
 import { sidebarIcons } from "../../types/icons"
 import { Spinner } from "../../ui/spinner"
 import { MessageSidebarProps } from "@/components/types/props"
-import { SidebarUserAvatar } from "./Avatar/sidebarUserAvatar"
+import { SidebarUserAvatar } from "./buttons/sidebarUserAvatar"
 import { NavSecondary } from "./sidebarNavButtons"
 import { InternetConnectivity } from "./sidbearConnection"
 import { cn } from "@/lib/utils"
 
 /**
- * 
+ *
  * @dev Main sidebar layout of chat.
  * @dev Handle connnection between different UI components.
  */
@@ -45,83 +46,84 @@ export function MessageSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
+      className="overflow-hidden *:data-[sidebar=sidebar]:flex-row *:data-[sidebar=sidebar]:gap-3 *:data-[sidebar=sidebar]:bg-transparent *:data-[sidebar=sidebar]:p-3 group-data-[side=left]:border-r-0"
       {...props}
     >
+      {/* Icon rail — its own floating card */}
       <Sidebar
         collapsible="none"
-        className="w-[calc(var(--sidebar-width-icon)+1px)]! border-r"
+        className="w-[68px]! shrink-0 overflow-hidden rounded-[22px] bg-card shadow-sm ring-1 ring-border/70"
       >
-        <SidebarHeader>
+        <SidebarHeader className="items-center p-0 pt-3">
           <SidebarMenu>
-            <SidebarMenuItem>
+            <SidebarMenuItem className="flex justify-center">
               <SidebarMenuButton
                 size="lg"
-                className="md:h-8 md:p-0"
-                render={<Link href="/" />}
+                className="size-12 justify-center rounded-full p-0 hover:bg-transparent active:bg-transparent"
+                render={<Link href="/" aria-label="Knock home" />}
               >
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <TerminalIcon className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Knock</span>
-                  <span className="truncate text-xs">Enterprise</span>
-                </div>
+                <Image
+                  src="/kawaii-cat-logo.png"
+                  alt="Knock"
+                  width={48}
+                  height={48}
+                  priority
+                  className="size-12 rounded-full"
+                />
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupContent className="px-1.5 md:px-0">
-              <SidebarMenu>
-                {sidebarIcons.navMain.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      tooltip={{
-                        children: item.title,
-                        hidden: false,
-                      }}
-                      onClick={async () => {
-                        setActiveItem(item);
-                        setOpen(true);
-                      }}
-                      isActive={activeItem?.title === item.title}
-                      className="px-2.5 md:px-2"
-                    >
-                      {item.icon}
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          <NavSecondary items={sidebarIcons.navSecondary} className="mt-auto" />
+
+        <SidebarContent className="items-center px-0 pt-4 pb-2">
+          <SidebarMenu className="items-center gap-1.5">
+            {sidebarIcons.navMain.map((item) => (
+              <SidebarMenuItem key={item.title} className="flex justify-center">
+                <SidebarMenuButton
+                  tooltip={{
+                    children: item.title,
+                    hidden: false,
+                  }}
+                  onClick={async () => {
+                    setActiveItem(item);
+                    setOpen(true);
+                  }}
+                  isActive={activeItem?.title === item.title}
+                  className="size-11 justify-center rounded-2xl p-0 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-primary [&>svg]:size-5"
+                >
+                  {item.icon}
+                  <span className="sr-only">{item.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+          <NavSecondary items={sidebarIcons.navSecondary} className="mt-auto px-0" />
         </SidebarContent>
-        <SidebarFooter>
-          {userData ? <SidebarUserAvatar user={userData} /> : <span> <UserRoundPen size={18} /></span>}
+
+        <SidebarFooter className="items-center gap-2 p-0 pb-3">
+          {userData ? <SidebarUserAvatar user={userData} /> : <span className="flex size-9 items-center justify-center text-muted-foreground"><UserRoundPen size={18} /></span>}
         </SidebarFooter>
       </Sidebar>
 
-      <Sidebar collapsible="none" className="hidden flex-1 md:flex">
+      {/* Conversation list — its own floating card */}
+      <Sidebar collapsible="none" className="hidden min-w-0 flex-1 flex-col overflow-hidden rounded-[22px] bg-card shadow-sm ring-1 ring-border/70 md:flex">
         {/* This section shows the sidebar navMain icons */}
-        <SidebarHeader className="gap-3.5 border-b p-4">
+        <SidebarHeader className="gap-4 px-5 pt-5 pb-2">
           <div className="flex w-full items-center justify-between">
-            <div className="text-base font-medium text-foreground">
+            <div className="text-xl font-semibold tracking-tight text-foreground">
               {activeItem?.title}
             </div>
-            {/* <Label className="flex items-center gap-2 text-sm">
-              <span>Unreads</span>
-              <Switch className="shadow-none" />
-            </Label> */}
           </div>
-          <SidebarInput placeholder="Type to search..." onChange={() => { }} />
+          <SidebarInput
+            placeholder="Search and connect..."
+            className="h-11 rounded-full border-0 bg-muted px-4 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/30"
+            onChange={() => { }}
+          />
         </SidebarHeader>
         {/* This section shows the sidbar users chat history */}
         <SidebarContent>
-          <SidebarGroup className="p-0 pt-0.5">
-            <SidebarGroupContent className="flex flex-col">
+          <SidebarGroup className="p-0">
+            <SidebarGroupContent className="flex flex-col gap-1 px-3 pb-3">
               {/* Connection prop, show when user isn't connected to internet */}
               {<InternetConnectivity isConnected={isConnected} />}
               {/* Spinner animation, show before loading the sidebar user contacts */}
@@ -137,21 +139,25 @@ export function MessageSidebar({
                     onClick={() => { onSelectContact(contact) }}
                     aria-current={isSelected ? "true" : undefined}
                     className={cn(
-                      "flex w-full items-start gap-3 border-b px-4 py-3 text-left text-sm leading-tight transition-colors last:border-b-0",
-                      "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                      isSelected && "bg-sidebar-accent text-sidebar-accent-foreground",
+                      "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm leading-tight transition-colors",
+                      "hover:bg-sidebar-accent/70",
+                      isSelected && "bg-sidebar-accent hover:bg-sidebar-accent",
                     )}
                   >
-                    <Avatar className="size-11 shrink-0">
-                      <AvatarImage src={contact.toUserAvatar} alt={contact.toUsername} />
-                      <AvatarFallback>
+                    <Avatar className="size-11 shrink-0 rounded-2xl">
+                      <AvatarImage
+                        src={contact.toUserAvatar}
+                        alt={contact.toUsername}
+                        className="rounded-2xl object-cover"
+                      />
+                      <AvatarFallback className="rounded-2xl bg-primary text-sm font-semibold text-primary-foreground">
                         {contact.toUsername?.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
 
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                       <div className="flex w-full items-center gap-2">
-                        <span className="truncate font-medium">{contact.toUsername}</span>
+                        <span className="truncate font-semibold text-foreground">{contact.toUsername}</span>
                         <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                           {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
                             month: 'short', day: 'numeric', year: 'numeric',
@@ -161,7 +167,7 @@ export function MessageSidebar({
                       {visible ? (
                         <span className="self-start truncate text-xs text-muted-foreground">{status}</span>
                       ) : (
-                        <span className="line-clamp-2 text-xs text-muted-foreground">
+                        <span className="truncate text-xs text-muted-foreground">
                           {contact.lastMessage}
                         </span>
                       )}

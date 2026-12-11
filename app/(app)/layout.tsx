@@ -13,7 +13,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarProvider
           style={
             {
-              "--sidebar-width": "350px",
+              "--sidebar-width": "430px",
+              "--sidebar-width-icon": "72px",
             } as React.CSSProperties
           }
         >

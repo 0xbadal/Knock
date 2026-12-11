@@ -24,13 +24,14 @@ import {
 import { ChevronsUpDownIcon, BadgeCheckIcon, CreditCardIcon, LogOutIcon, Settings2, UserRoundPlus } from "lucide-react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ShareDialog } from "@/components/features/ChatSidebar/Avatar/shareLink"
+import { ShareDialog } from "@/components/features/ChatSidebar/buttons/shareLink"
 import { useUserLink } from "@/app/api/_handlers/data-handlers"
 import { useLogout } from "@/app/api/_handlers/auth-handlers"
 import { LogoutAskButton } from "./logoutButton"
 import { NavUserProps } from "../interfaces"
 import { auth } from "@/config/firebase"
 import { signOut } from "firebase/auth"
+import { cn } from "@/lib/utils"
 
 /**
  * 
@@ -42,7 +43,6 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
-  const [copied, setCopied] = useState(false);
   const { handleUserLink } = useUserLink();
   const { handleLogoutSubmit } = useLogout();
   const [logout, setlogout] = useState(false);
@@ -77,28 +77,33 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
   return (
     <>
       <SidebarMenu>
-        <SidebarMenuItem>
+        <SidebarMenuItem className="flex justify-center">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <SidebarMenuButton
                   size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:p-0"
+                  className={cn(
+                    "justify-center rounded-full p-0 transition-[width,background-color] duration-300 ease-out",
+                    "hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground",
+                    // Mobile keeps the full-width profile row from the sheet.
+                    isMobile ? "w-full" : "w-12 hover:w-13"
+                  )}
                 />
               }
             >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar} alt={user.username} />
-                <AvatarFallback className="rounded-lg">
+              <Avatar className="h-9 w-9 rounded-full">
+                <AvatarImage src={user.avatar} alt={user.username} className="rounded-full object-cover" />
+                <AvatarFallback className="rounded-full">
                   {user.username.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
                 <AvatarBadge className="bg-green-600 dark:bg-green-800" />
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className={cn("grid flex-1 text-left text-sm leading-tight", !isMobile && "hidden")}>
                 <span className="truncate font-medium">{user.username}</span>
                 <span className="truncate text-xs">{user.email}</span>
               </div>
-              <ChevronsUpDownIcon className="ml-auto size-4" />
+              <ChevronsUpDownIcon className={cn("ml-auto size-4", !isMobile && "hidden")} />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent
@@ -170,8 +175,6 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
         onOpenChange={setShareOpen}
         showTrigger={false}
         isMobile={isMobile}
-        copied={copied}
-        setCopied={setCopied}
       />
 
       {/* Logout pop up, render when user click on logout button */}

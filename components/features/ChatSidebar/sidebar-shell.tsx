@@ -6,7 +6,7 @@ import { useSidebar } from '@/components/ui/sidebar'
 import { NavItem } from '@/components/types/interfaces'
 import { sidebarIcons } from '@/components/types/icons'
 import { useSidebarDataProvider } from '@/app/api/_providers/sidebar-provider'
-import { SidebarRightSide } from './sidebarRightSide'
+import { SidebarIntroCard } from './sidebarIntroCard'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useUserLink } from '@/app/api/_handlers/data-handlers'
 
@@ -25,7 +25,6 @@ export function SidebarShell() {
     // Invite link states
     const [shareOpen, setShareOpen] = useState(false)
     const [inviteUrl, setInviteUrl] = useState("");
-    const [copied, setCopied] = useState(false);
     const { handleUserLink } = useUserLink();
     const openShare = async () => {
         const link = await handleUserLink();
@@ -67,14 +66,12 @@ export function SidebarShell() {
             />
 
             {!isMobile && !selectedContact &&
-                <SidebarRightSide
+                <SidebarIntroCard
                     user={userData}
                     isMobile={isMobile}
                     shareOpen={shareOpen}
                     setShareOpen={setShareOpen}
                     inviteUrl={inviteUrl}
-                    copied={copied}
-                    setCopied={setCopied}
                     openShare={openShare}
                 />
             }
