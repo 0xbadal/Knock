@@ -26,7 +26,7 @@ async function getUserDetails(userId: string): Promise<userData> {
     return user as userData ?? "Unknown";
 }
 
-// These three are pure string builders — no DB call, so they must stay
+// These three are pure string builders no DB call, so they must stay
 // synchronous; callers use the return value directly.
 // Personal room (1:1 with self)
 function getPersonalRoomId(userId: string) {
@@ -62,39 +62,43 @@ async function isUserInRoom(roomId: string, userId: string) {
 }
 
 // Atomic sequence counter, one row per room.
-async function nextSeqForRoom(roomId: string) {
-    const row = await prisma.room.upsert({
-        where: { id: roomId },
-        create: { id: roomId, lastseq: 1 },
-        update: { lastseq: { increment: 1 } },
-    });
-    return row.lastseq;
-}
+async function getNextRoomSeq(tx, roomId: string) {
+  const room = await tx.room.upsert({
+    where: { id: roomId },
+    create: { id: roomId, lastSeq: 1 },
+    update: { lastSeq: { increment: 1 } },
+    select: { lastSeq: true },
+  });
+  return room.lastSeq;
+}   
 
 // --- Messages ---
 
+// The `Message` model has no recipient column: for a DM the roomId already
+// encodes both participants, so a client-supplied toId must never be stored.
 type Message = {
     id: string,
     roomId: string,
     fromId: string,
-    toId: string,
     text: string,
     seq: number,
     timestamp: Date,
 }
 
-function insertMessage(msg: Message) {
-    const { id, roomId, fromId, toId, text, seq, timestamp } = msg;
-
-    return prisma.message.create({
-        data: {
-            id,
-            roomId,
-            fromId,
-            text,
-            seq,
-            createdAt: timestamp,
-        },
+async function insertMessage(msg: Message) {
+    const { id, roomId, fromId, text, seq, timestamp } = msg;
+    await prisma.$transaction(async (tx)=>{
+        const seq = await db.getNextRoomSeq(tx, roomId);
+        return prisma.message.create({
+            data: {
+                id,
+                roomId,
+                fromId,
+                text,
+                seq,
+                createdAt: timestamp,
+            },
+        });
     });
 }
 
@@ -155,29 +159,32 @@ async function createGroupRoom(creatorId: string, name = "") {
     const roomId = `grp_${uuidv4()}`;
     const now = new Date();
 
-    // The Room row owns the roomId; GroupRoom/GroupMembers reference it.
-    await prisma.room.create({ data: { id: roomId } });
+    // All three rows or none: a Room row without its GroupRoom would be a
+    // room nobody can join or address.
+    return prisma.$transaction(async (tx) => {
+        await tx.room.create({ data: { id: roomId } });
 
-    await prisma.groupRoom.createMany({
-        data: {
-            id: roomId, // must match what we return, not the DB default
-            roomId: roomId,
-            name: name,
-            createdBy: creatorId,
-            createdAt: now,
-        },
+        await tx.groupRoom.create({
+            data: {
+                id: roomId, // must match what we return, not the DB default
+                roomId: roomId,
+                name: name,
+                createdBy: creatorId,
+                createdAt: now,
+            },
+        });
+
+        // Creator is always a member
+        await tx.roomMember.create({
+            data: {
+                roomId: roomId,
+                userId: creatorId,
+                joinedAt: now,
+            },
+        });
+
+        return roomId;
     });
-
-    // Creator is always a member
-    await prisma.roomMember.createMany({
-        data: {
-            roomId: roomId,
-            userId: creatorId,
-            joinedAt: now,
-        },
-    });
-
-    return roomId;
 }
 
 async function addGroupMember(roomId: string, userId: string) {
@@ -188,12 +195,14 @@ async function addGroupMember(roomId: string, userId: string) {
 
     if (!exist) throw new Error('Group not found');
 
+    // Adding someone twice is a no-op, not a unique-constraint error.
     await prisma.roomMember.createMany({
         data: {
             roomId: roomId,
             userId: userId,
             joinedAt: new Date(),
         },
+        skipDuplicates: true,
     });
 }
 
@@ -204,13 +213,15 @@ async function removeGroupMember(roomId: string, userId: string) {
         select: { createdBy: true },
     });
 
+    if (!room) throw new Error('Group not found');
+
     // 2. Validate creator restriction
-    if (room?.createdBy === userId) {
+    if (room.createdBy === userId) {
         throw new Error('Creator cannot leave');
     }
 
     // 3. Delete the membership record
-    await prisma.groupMembers.deleteMany({
+    await prisma.roomMember.deleteMany({
         where: {
             roomId: roomId,
             userId: userId,
@@ -219,18 +230,27 @@ async function removeGroupMember(roomId: string, userId: string) {
 }
 
 async function getGroupMembers(roomId: string) {
-    const rows = await prisma.groupMembers.findMany({
+    const rows = await prisma.roomMember.findMany({
         where: { roomId },
         select: { userId: true },
     });
-    return rows.map((item) => item.userId);
+    return rows.map((item: { userId: string }) => item.userId);
 }
 
 async function isGroupMember(roomId: string, userId: string) {
-    const member = await prisma.groupMembers.findFirst({
+    const member = await prisma.roomMember.findFirst({
         where: { roomId, userId },
     });
     return !!member;
+}
+
+// Only the creator may add or remove group members.
+async function isGroupCreator(roomId: string, userId: string) {
+    const room = await prisma.groupRoom.findUnique({
+        where: { id: roomId },
+        select: { createdBy: true },
+    });
+    return room?.createdBy === userId;
 }
 
 const db = {
@@ -240,14 +260,15 @@ const db = {
     getDirectRoomId,
     getGroupRoomId,
     isUserInRoom,
-    nextSeqForRoom,
+    getNextRoomSeq,
     insertMessage,
     getMessagesAfter,
     getMessagesBefore,
     createGroupRoom,
     addGroupMember,
     removeGroupMember,
-    getGroupMembers
+    getGroupMembers,
+    isGroupCreator,
 }
 
 export default db;

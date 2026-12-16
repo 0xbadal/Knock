@@ -1,14 +1,12 @@
-/**
- * @dev brodcast the websocket server to every router
- */
-import { WebSocketServer } from 'ws';
+import { broadcastToRoom } from '@/api/webSockets/context'
 
-export function broadcast(wss: WebSocketServer, payload: unknown, roomId?: string) {
-  const msg = JSON.stringify(payload);
-  wss.clients.forEach((client) => {
-    // need to validate room id with room id during join time
-    // if (info.roomId !== roomId || client.readyState !== WebSocket.OPEN) return;
-    if (client.readyState !== WebSocket.OPEN) return;
-    client.send(msg);
-  });
+/**
+ * @dev Broadcast a payload to one room.
+ *
+ * This is the entry point HTTP routes use when an action happens outside the
+ * socket (e.g. a file upload). A room is required: an unscoped broadcast would
+ * send one conversation's data to every connected user.
+ */
+export function broadcast(payload: unknown, roomId: string) {
+  broadcastToRoom(roomId, payload)
 }

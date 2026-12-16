@@ -7,6 +7,7 @@ import { broadcast } from '../utils/ws';
 import { v4 as uuidv4 } from 'uuid';
 import { ParsedForm } from "../file-upload/interfaces";
 import db from "../utils/rooms";
+import { prisma } from "@/api/lib/prisma";
 
 const mediaRouter = Router();
 
@@ -51,7 +52,7 @@ type MediaRow = {
     fileName: string;
     fileType: string;
     filePath: string;
-    fileCaption: string | null;
+    thumbnail: string | null;
     fileSize: number;
     createdAt: Date;
 };
@@ -63,8 +64,8 @@ type MediaRow = {
 function toMediaMetadata(row: MediaRow) {
     // Images can fall back to the main file; video/audio need a real thumbnail
     // (an <img> cannot render a media file), so they get an empty string.
-    const thumbUrl = row.fileCaption
-        ? uploadUrl(row.fileCaption)
+    const thumbUrl = row.thumbnail
+        ? uploadUrl(row.thumbnail)
         : row.fileType.startsWith("image/")
             ? uploadUrl(row.filePath)
             : "";
@@ -126,25 +127,28 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
             )
         ));
 
-        const seq = await db.nextSeqForRoom(roomId);
-        const timestamp = Date.now()
-
-        // Broadcast the uploaded files to the receiver via websocket.
-        broadcast(req.app.locals.wss, {
-            type: 'media_uploaded',
-            id: uuidv4(), // message id
-            seq: seq,
-            from: fromUserId,
-            files: mediaRows.map((row: MediaRow) => ({
-                ...toMediaMetadata(row),
-                mediaId: row.id, // media id the client uses to fetch the file
-                fileName: row.fileName,
-            })),
-            timestamp: timestamp,
-            success: true,
+        prisma.$transaction(async (tx)=>{
+            const seq = await db.getNextRoomSeq(tx, roomId);
+            const timestamp = Date.now()
+            
+            // Broadcast the uploaded files to the receiver via websocket. Scoped to
+            // the DM room so other users never see this conversation's metadata.
+            broadcast({
+                type: 'media_uploaded',
+                id: uuidv4(), // message id
+                seq: seq,
+                from: fromUserId,
+                files: mediaRows.map((row: MediaRow) => ({
+                    ...toMediaMetadata(row),
+                    mediaId: row.id, // media id the client uses to fetch the file
+                    fileName: row.fileName,
+                })),
+                timestamp: timestamp,
+                success: true,
+            }, roomId);
         });
-
-        return res.json({ success: true, count: files.length });
+            
+            return res.json({ success: true, count: files.length });
     } catch (err) {
         console.error(`File transfer failed, ${err}`);
         if (!res.headersSent) {
