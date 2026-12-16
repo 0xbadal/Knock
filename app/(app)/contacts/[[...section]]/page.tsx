@@ -1,4 +1,4 @@
-import { ContactButoon } from "@/components/features/Profile/addContact";
+import { Contacts } from "@/components/features/Profile/contacts";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -56,17 +56,7 @@ export default async function page(props: PageProps<"/contacts/[[...section]]">)
           </BreadcrumbList>
         </Breadcrumb>
       </header>
-
-      <div className="flex flex-1 flex-col items-center justify-center gap-1 p-6 text-center">
-        <h1 className="text-2xl text-foreground">Add Contacts</h1>
-        <p className="text-muted-foreground p-1">
-          You have no contacts on Knock yet.<br />
-        </p>
-        <span className="text-muted-foreground">
-          <pre /> How about adding them?
-        </span>
-        <ContactButoon title={"New Contact"} context={"New Contact"} slug={section?.[0] ?? null} />
-      </div>
+        <Contacts title={"New Contact"} context={"New Contact"} />
     </div>
   );
 }

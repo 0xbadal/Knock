@@ -87,7 +87,7 @@ export function SidebarUserAvatar({ user }: NavUserProps) {
                     "justify-center rounded-full p-0 transition-[width,background-color] duration-300 ease-out",
                     "hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground",
                     // Mobile keeps the full-width profile row from the sheet.
-                    isMobile ? "w-full" : "w-12 hover:w-13"
+                    isMobile ? "w-full" : "w-10 h-10 hover:w-10"
                   )}
                 />
               }

@@ -1,7 +1,6 @@
 "use client"
 
 import {
-    Drawer,
     DrawerContent,
     DrawerFooter,
     DrawerHeader,
@@ -16,43 +15,21 @@ import {
     FieldGroup
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, UserPlus2 } from "lucide-react";
 import { useState } from "react";
-import { ContactButtonSubmit, ContactFormValues } from "../../types/interfaces";
 import { useHandleContact } from "@/app/api/_handlers/data-handlers";
-import { useUserContactInfo } from "@/app/api/_providers/contact-provider";
 import { PhoneInputButton } from "../phoneInput";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { ContactButtonSubmit, ContactFormValues } from "@/components/types/interfaces";
 
 /**
  * 
  * @dev This function is used to let the users to add other users to their contact list. 
  */
-export function ContactButoon({ title, context }: ContactButtonSubmit) {
-    const [open, setOpen] = useState(false);
-    const isMobile = useIsMobile();
-
-    if (isMobile) {
-        return (
-            <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
-                <AddContact title={title} context={context} />
-            </Drawer>
-        );
-    }
-
-    return (
-        <Drawer swipeDirection="left" open={open} onOpenChange={setOpen}>
-            <AddContact title={title} context={context} />
-        </Drawer >
-    );
-}
-
-function AddContact({ title, context }: ContactButtonSubmit) {
+export function AddContact({ title, context, refresh, trigger }: ContactButtonSubmit) {
     const [submited, setSubmit] = useState<boolean | null>(false);
     const { handleContact, error: contactError } = useHandleContact();
-    const { refresh } = useUserContactInfo();
     const router = useRouter();
 
     const {
@@ -73,7 +50,7 @@ function AddContact({ title, context }: ContactButtonSubmit) {
             setSubmit(false);
             // Refetch contacts before leaving so the chat page can resolve the
             // new contact's number to its user id and open the conversation.
-            refresh();
+            refresh?.();
             router.replace(`/chat?contact=${encodeURIComponent(data.phone)}`);
         },
         (errors) => {
@@ -86,10 +63,12 @@ function AddContact({ title, context }: ContactButtonSubmit) {
     return (
         <>
             <DrawerTrigger render={
-                <InteractiveHoverButton className="border-gray-400">
-                    <UserPlus2 className="size-4" aria-hidden />
-                    {title}
-                </InteractiveHoverButton>
+                trigger ?? (
+                    <InteractiveHoverButton className="border-gray-400">
+                        <UserPlus2 className="size-4" aria-hidden />
+                        {title}
+                    </InteractiveHoverButton>
+                )
             } />
             <DrawerContent initialFocus={() => document.getElementById("first-name")}>
                 <DrawerHeader>
