@@ -1,30 +1,30 @@
 import { v4 as uuidv4 } from 'uuid';
 import { prisma } from "../lib/prisma"
+import db from '../controller/utils/rooms';
 
 /**
  * Persist one uploaded file.
- *
- * `filePath` is the main file and `fileCaption` holds the generated thumbnail
- * path (see `controller/file-upload/*`). The column is called `fileCaption` in
- * the migration history, so we keep that name here and only alias it at the
- * API boundary.
  */
 export async function uploadFileInDatabase(
     fromUserId: string, toUserId: string, roomId: string, fileName: string,
     filePath: string, fileSize: number, thumbPath: string, fileType: string
 ) {
-    return prisma.media.create({
-        data: {
-            id: uuidv4(),
-            roomId: roomId,
-            fromId: fromUserId,
-            contactId: toUserId,
-            fileName: fileName,
-            fileSize: fileSize,
-            fileCaption: thumbPath,
-            fileType: fileType,
-            filePath: filePath,
-        }
+    await prisma.$transaction(async (tx)=>{
+    const seq = await db.getNextRoomSeq(tx, roomId);
+        return prisma.media.create({
+            data: {
+                id: uuidv4(),
+                roomId: roomId,
+                fromId: fromUserId,
+                contactId: toUserId,
+                fileName: fileName,
+                fileSize: fileSize,
+                thumbnail: thumbPath,
+                seq: seq,
+                fileType: fileType,
+                filePath: filePath,
+            }
+        });
     });
 }
 
@@ -46,7 +46,7 @@ export function getMediaFileFromDatabase(mediaId: string, userId: string) {
             fileName: true,
             fileType: true,
             filePath: true,
-            fileCaption: true,
+            thumbnail: true,
             fileSize: true,
             createdAt: true,
         }
@@ -74,7 +74,7 @@ export function getMediaMetadataFromDatabase(userId: string, contactId: string) 
             fileName: true,
             fileType: true,
             filePath: true,
-            fileCaption: true,
+            thumbnail: true,
             fileSize: true,
             createdAt: true,
         }

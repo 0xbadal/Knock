@@ -40,30 +40,30 @@ model Message {
 }
 
 model Media {
-  id        String   @id @default(uuid())
-  roomId    String
-  fromId    String
-  contactId String
+  id          String   @id @default(uuid())
+  roomId      String
+  fromId      String
+  contactId   String
   fileName    String
   fileSize    Int
   fileType    String
-  /// Path to the generated thumbnail. Named `fileCaption` by the existing
-  /// migration; the upload pipeline stores the thumbnail path here.
-  fileCaption String
+  thumbnail   String
   filePath    String
+  seq         Int      @default(0)
   createdAt   DateTime @default(now())
-  room      Room     @relation(fields: [roomId], references: [id])
-  sender    User     @relation("SentMedia", fields: [fromId], references: [id])
-  recipient User     @relation("ReceivedMedia", fields: [contactId], references: [id])
+  
+  room        Room     @relation(fields: [roomId], references: [id])
+  sender      User     @relation("SentMedia", fields: [fromId], references: [id])
+  recipient   User     @relation("ReceivedMedia", fields: [contactId], references: [id])
 
-  @@index([roomId])
+  @@unique([roomId, seq], name: "roomMediaSeqUnique")
   @@index([fromId])
   @@index([contactId])
 }
 
 model Room {
   id        String       @id
-  lastseq   Int          @default(0)
+  lastseq   Int          @default(0)   // tracks the latest seq number assigned in a room.
   createdAt DateTime     @default(now())
   contacts  Contacts[]
   group     GroupRoom?
@@ -87,7 +87,7 @@ model RoomMember {
   roomId      String
   userId      String
   joinedAt    DateTime @default(now())
-  lastReadSeq Int      @default(0)
+  lastReadSeq Int      @default(0)          // tracks how far a particular member has read.
   room        Room     @relation(fields: [roomId], references: [id])
   user        User     @relation(fields: [userId], references: [id])
 
