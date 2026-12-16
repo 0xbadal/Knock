@@ -132,41 +132,6 @@ dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Resp
     }
 });
 
-dataRouter.get('/api/conversations/:id/messages', requireAuth, async (req: Request, res: Response) => {
-    const userId = authUserId(req);
-    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
-
-    const { cursor, limit } = req.query;
-    const cursorNum = cursor ? Number(cursor as string) : undefined;
-    const limitNum = limit ? Number(limit as string) : undefined;
-
-    const user = await prisma.message.findUnique({
-        where: { id: userId },
-        select: { roomId: true }
-    });
-
-    const roomId = user?.roomId;
-    if (!roomId) return res.status(401).json({ error: 'No room associated' });
-
-    // authorize first
-    const membership = await prisma.roomMember.findUnique({
-        where: { roomId_userId: { roomId, userId } },
-    });
-    if (!membership) return res.status(403).json({ error: "Not a member" });
-
-    const rows = await prisma.message.findMany({
-        where: { roomId, ...(cursorNum ? { seq: { lt: cursorNum } } : {}) },
-        orderBy: { seq: "desc" },          // fetch newest first...
-        take: limitNum,
-    });
-    const messages = rows.reverse();      // ...then flip for display
-
-    res.json({
-        messages,
-        nextCursor: rows.length === 50 ? rows[0].seq : null, // oldest in this page
-    });
-});
-
 dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
