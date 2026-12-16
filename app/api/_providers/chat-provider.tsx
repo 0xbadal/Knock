@@ -2,7 +2,7 @@
 
 import React, { useContext } from "react"
 import { createContext } from "react"
-import useRoomConnection from "@/app/api/_lib/room-connections"
+import useRoomConnection from "@/app/api/_lib/websockets/room-connections"
 import { ChatContextValue } from "@/components/types/providerTypes"
 import { UserSidebarData } from "@/components/types/interfaces"
 import { useUserContactInfo } from "./contact-provider"
@@ -56,7 +56,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   // A manual pick always wins over the deep link.
   const activeContact = selectedContact ?? deepLinkedContact
 
-  const { messages, sendMessage, uploadedFiles, connection, loadMore, loadingMore, hasMore } =
+  const { messages, sendMessage, connection, loadMore, loadingMore, hasMore } =
     useRoomConnection({
       toUserId: activeContact?.toUserId ?? null,
     })
@@ -69,7 +69,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         connection,
         messages,
         sendMessage,
-        uploadedFiles,
         loadMore,
         loadingMore,
         hasMore,
