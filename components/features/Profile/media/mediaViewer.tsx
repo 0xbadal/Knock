@@ -28,7 +28,7 @@ import {
     useContactMediaData,
     type ContactMediaItem,
 } from "../../../../app/api/_providers/media-provider";
-import { retriveMedia } from "@/app/api/_lib/upload-file";
+import { retriveMedia } from "@/app/api/_lib/nodejs/upload-file";
 import { useUserContactInfo } from "@/app/api/_providers/contact-provider";
 
 type MediaViewerProps = {

@@ -1,6 +1,10 @@
 import { MessageContext } from "@/app/api/_lib/interfaces";
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 import { FieldError } from "react-hook-form";
+
+// Re-exported so `providerTypes` and `_lib/nodejs/data` can import the chat
+// message shape from this module (they only reference the type).
+export type { MessageContext };
 
 export interface MessageStructure {
   username: string;
@@ -105,7 +109,13 @@ export type ContactButtonSubmit = {
   title: string;
   context: string;
   slug?: string | null;
-}
+  refresh?: () => void;
+  /**
+   * Replaces the default drawer trigger. The contact-list header uses this to
+   * render its own "New contact" button.
+   */
+  trigger?: ReactElement;
+};
 
 export type PhoneInputButtonProps = {
   submited: boolean | null;

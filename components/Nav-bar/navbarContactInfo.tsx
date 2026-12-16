@@ -31,7 +31,7 @@ import {
 import { EditContact } from "../features/Profile/editContact";
 import ImageModal from "../features/Profile/imageViewer";
 import { MediaViewer } from "../features/Profile/media/mediaViewer";
-import { blockUser, clearUserChat, deleteUserChat, reportUser } from "@/app/api/_lib/navbar";
+import { blockUser, clearUserChat, deleteUserChat, reportUser } from "@/app/api/_lib/nodejs/navbar";
 import { AlertButton } from "./alertButtons";
 import { EventMessage } from "./eventMessage";
 import { UserAvatar } from "./UserAvatar";

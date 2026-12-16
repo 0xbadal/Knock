@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { get_userSidbarData } from "../_lib/data"
+import { get_userSidbarData } from "../_lib/nodejs/data"
 import { SidebarPage } from "@/components/types/interfaces"
 
 export function useSidebarDataProvider() {

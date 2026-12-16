@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PhoneInputButton } from "../phoneInput";
-import { editUserContactInfo } from "@/app/api/_lib/profile";
+import { editUserContactInfo } from "@/app/api/_lib/nodejs/profile";
 
 /**
  * @dev Nested drawer that lets the user rename a contact or change its number.

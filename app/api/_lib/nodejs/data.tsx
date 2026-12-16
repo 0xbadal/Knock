@@ -134,7 +134,7 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
     return contactInfoRequest;
 }
 
-export async function get_userMessages(cursor: number, limit: number, conversationId: string | null): Promise<ApiResult<MessagePage>> {
+export async function get_userHistoryMessages(cursor: number, limit: number, conversationId: string | null): Promise<ApiResult<MessagePage>> {
     const params = new URLSearchParams();
     if (cursor) params.set('cursor', String(cursor));
     if (limit) params.set('limit', String(limit));
@@ -143,7 +143,7 @@ export async function get_userMessages(cursor: number, limit: number, conversati
 
     userMessagesRequest = (async () => {
         try {
-            const response = await fetch(`/api/conversations/${conversationId}/messages/${params}`, {
+            const response = await fetch(`/api/users/${conversationId}/history/${params}`, {
                 method: "GET",
                 credentials: "include",
                 headers: {

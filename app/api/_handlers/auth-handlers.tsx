@@ -10,8 +10,8 @@ import {
   user_otp_status,
   user_otp_verify,
   user_signup,
-} from "@/app/api/_lib/authontication"
-import { join_room } from '@/app/api/_lib/data'
+} from "@/app/api/_lib/nodejs/authontication"
+import { join_room } from '@/app/api/_lib/nodejs/data'
 import type { FieldErrors } from "@/components/types/interfaces"
 
 // The invite page parks its return path in `?next=` so an unauthenticated

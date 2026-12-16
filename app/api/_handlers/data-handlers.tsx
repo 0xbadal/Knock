@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { ApiResult, ContactFormValues, Contacts, ProfileInfo } from "@/components/types/interfaces";
-import { add_newContact, get_inviteLink, get_userContactInfo, get_userdata, get_userMessages, verify_userNumber } from "../_lib/data";
+import { add_newContact, get_inviteLink, get_userContactInfo, get_userdata, get_userMessages, verify_userNumber } from "../_lib/nodejs/data";
 import { useRouter } from "next/navigation";
 import { buildInviteLink, loginPathForCurrentPage } from "@/app/api/helper"
 

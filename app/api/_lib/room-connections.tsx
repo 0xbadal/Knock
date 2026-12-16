@@ -3,7 +3,7 @@
 import type { SendMessage } from '@/components/features/Message/interfaces';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react'
-import { retriveMedia, uploadMediaFile } from './upload-file';
+import { retriveMedia, uploadMediaFile } from './nodejs/upload-file';
 import { MessageContext, MessageProps, RoomConnectionProps, UploadedFileProps } from './interfaces';
 
 // Must match the page size the API returns for `type: 'history'`.

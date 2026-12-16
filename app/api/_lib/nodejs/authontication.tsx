@@ -1,5 +1,5 @@
 import { Userdata, ApiResult } from "@/components/types/interfaces";
-import { readFieldErrors, readPayload, toErrorMessage } from "../helper";
+import { readFieldErrors, readPayload, toErrorMessage, } from "../../helper";
 
 type AuthResponse = { message?: string; code?: string };
 type OtpStatusResponse = { email?: string; username?: string };

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import type { UserInfo } from "@/components/types/interfaces"
-import { get_userdata } from "../_lib/data"
+import { get_userdata } from "../_lib/nodejs/data"
 import { useRouter } from "next/navigation"
 import { loginPathForCurrentPage } from "../helper"
 import { UserContextValue } from "@/components/types/providerTypes"

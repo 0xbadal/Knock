@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react";
-import { getContactMediaMetaData, type ContactMediaItem } from "../_lib/profile";
+import { getContactMediaMetaData, type ContactMediaItem } from "../_lib/nodejs/profile";
 
 export type { ContactMediaItem };
 
