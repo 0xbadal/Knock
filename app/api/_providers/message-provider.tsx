@@ -2,17 +2,16 @@
 
 import { MessagePage } from "@/components/types/interfaces"
 import React, { useState } from "react";
-import { get_userMessages } from "../_lib/data";
+import { get_userHistoryMessages } from "../_lib/nodejs/data";
 import { useRouter } from "next/navigation";
 import { loginPathForCurrentPage } from "../helper";
-import { useMessagesProps } from "@/components/types/providerTypes";
 
-export function useMessages({toUserId}: useMessagesProps) {
+export function useMessages() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [messages, setMessages] = useState<MessagePage | undefined>(undefined);
+  const [historyMessages, setHistoryMessages] = useState<MessagePage | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
   const [cursor, setCursor] = useState<number | null>(null);
   const router = useRouter();
@@ -24,7 +23,7 @@ export function useMessages({toUserId}: useMessagesProps) {
     const fetchMessages = async () => {
       try {
         setError(null);
-        const result = await get_userMessages(cursor ?? 0, limit, toUserId);
+        const result = await get_userHistoryMessages(cursor ?? 0, limit);
         if (!result.ok) throw new Error(`HTTP ${result.status}`);
         if (result.status === 401) {
           router.replace(loginPathForCurrentPage());
@@ -32,7 +31,7 @@ export function useMessages({toUserId}: useMessagesProps) {
         }
         if (result && alive) {
           const newMessages = result.data?.messages ?? [];
-          setMessages(prev => ({
+          setHistoryMessages(prev => ({
             messages: attempt === 0 ? newMessages : [...(prev?.messages ?? []), ...newMessages],
             nextCursor: result.data?.nextCursor ?? null,
           }));
@@ -59,5 +58,5 @@ export function useMessages({toUserId}: useMessagesProps) {
     setAttempt(n => n + 1);
   }, [hasMore, loading, loadingMore]);
 
-  return { loading, loadingMore, error, messages, hasMore, loadMore };
+  return { loading, loadingMore, error, historyMessages, hasMore, loadMore };
 }
