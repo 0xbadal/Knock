@@ -14,8 +14,10 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppearanceSettings } from "@/components/features/theme/appearance-settings"
+import { WallpaperSettings } from "@/components/features/theme/wallpaper-settings"
 import {
   BellIcon,
+  ImageIcon,
   MenuIcon,
   HomeIcon,
   PaintbrushIcon,
@@ -34,6 +36,8 @@ export interface SettingsSection {
   slug: string
   name: string
   icon: React.ReactNode
+  /** Optional one-liner under the section title. */
+  description?: string
 }
 
 export const settingsSections: SettingsSection[] = [
@@ -56,6 +60,13 @@ export const settingsSections: SettingsSection[] = [
     slug: "appearance",
     name: "Appearance",
     icon: <PaintbrushIcon className="size-4 shrink-0" />,
+    description: "Pick a theme and the accent that colours the app.",
+  },
+  {
+    slug: "wallpaper",
+    name: "Wallpaper",
+    icon: <ImageIcon className="size-4 shrink-0" />,
+    description: "Choose the backdrop behind your conversations.",
   },
   {
     slug: "messages-media",
@@ -183,7 +194,7 @@ export function SettingsShell({
           orientation="vertical"
           className="mr-2 data-[orientation=vertical]:h-4"
         />
-          <Breadcrumb>
+        <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink render={<Link href="/chat" />}>
@@ -297,10 +308,17 @@ export function SettingsView({ slug }: { slug: string | null }) {
         <div>
           <h1 className="text-lg font-semibold">{active.name}</h1>
           <p className="text-sm text-muted-foreground">
-            Customize how {active.name.toLowerCase()} behaves for you.
+            {active.description ??
+              `Customize how ${active.name.toLowerCase()} behaves for you.`}
           </p>
         </div>
-        {active.slug === "appearance" ? <AppearanceSettings /> : <PlaceholderBlocks />}
+        {active.slug === "appearance" ? (
+          <AppearanceSettings />
+        ) : active.slug === "wallpaper" ? (
+          <WallpaperSettings />
+        ) : (
+          <PlaceholderBlocks />
+        )}
       </div>
     </SettingsShell>
   )

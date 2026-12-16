@@ -294,3 +294,38 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Wallpaper veil — a pointer-transparent wash between the artwork and the
+ * messages so bubbles stay readable over busy patterns. The opacity is the
+ * "Wallpaper dimming" preference (0–1 of the default strength). The colour is
+ * picked from the wallpaper's tone in features/theme/wallpaper.tsx, mirrored
+ * onto <html data-wallpaper-tone>; an unknown wallpaper uses the light rules.
+ */
+.chat-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: rgba(255, 255, 255, var(--wallpaper-veil-alpha, 0.35));
+  opacity: var(--wallpaper-veil-opacity, 1);
+  transition:
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+
+/* Light artwork in dark mode, and any tone we don't recognise, gets the deep
+ * wash so bubbles keep their contrast. Known tones below override this. */
+.dark .chat-veil {
+  background-color: rgba(11, 13, 20, 0.74);
+}
+
+/* Dark artwork in either mode. */
+[data-wallpaper-tone="dark"] .chat-veil {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* "Match theme" swaps its own artwork, so the veil follows the mode. */
+.dark[data-wallpaper-tone="auto"] .chat-veil {
+  background-color: rgba(0, 0, 0, 0.2);
+}

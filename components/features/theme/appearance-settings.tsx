@@ -6,6 +6,7 @@ import { useTheme } from "next-themes"
 
 import { cn } from "@/lib/utils"
 import { ACCENTS, applyAccent, useAccent } from "./dark-mode"
+import { BubbleThemePicker } from "./bubble-theme-picker"
 
 const THEMES = [
   {
@@ -118,6 +119,17 @@ export function AppearanceSettings() {
             )
           })}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-medium">Bubble theme</h2>
+          <p className="text-xs text-muted-foreground">
+            Colours for your message bubbles. Independent of the theme and
+            wallpaper.
+          </p>
+        </div>
+        <BubbleThemePicker />
       </section>
 
       <p className="text-xs text-muted-foreground">

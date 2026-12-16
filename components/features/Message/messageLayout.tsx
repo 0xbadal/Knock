@@ -13,8 +13,7 @@ import { ChatInput } from "./Input-Box/input-box"
 import type { UIEvent } from "react"
 import { cn } from "cn"
 import Image from 'next/image';
-import chatBackgroundLight from "@/public/light-Mode-cat.jpg"
-import chatBackgroundDark from "@/public/dark-Mode-cat.png"
+import { ChatWallpaper } from "../theme/wallpaper"
 import MessageHistory from "./messageHistory"
 import { EmojiPicker } from "./emoji-picker"
 import { MessageLayoutProps } from "./interfaces"
@@ -51,31 +50,9 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
         <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[22px] bg-card shadow-sm ring-1 ring-border/70">
             <div className="flex min-h-0 flex-1 flex-col">
                 <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-                    {/* Light wallpaper: white paper with grey cat doodles. */}
-                    <Image
-                        src={chatBackgroundLight}
-                        alt=""
-                        aria-hidden
-                        fill
-                        className="z-0 object-cover object-center dark:hidden"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        priority
-                    />
-                    {/*
-                      Dark wallpaper: the matching night version. Its background
-                      is near-black, so `mix-blend-screen` drops the black out
-                      (screen with black is a no-op) and only the doodles glow —
-                      that keeps the layered bg-chat surface exactly as designed
-                      instead of dragging the chat window down to rail-black.
-                    */}
-                    <Image
-                        src={chatBackgroundDark}
-                        alt=""
-                        aria-hidden
-                        fill
-                        className="z-0 hidden object-cover object-center opacity-50 mix-blend-screen dark:block"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                    />
+                    {/* Follows Settings → Wallpaper; "Match theme" swaps the
+                        light and dark artwork with the theme. */}
+                    <ChatWallpaper priority />
                     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
                         <MessageScroller>
                             <MessageScrollerViewport onScroll={handleScroll}>
@@ -117,7 +94,7 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                                                         </Avatar>
                                                     </MessageAvatar>
                                                     <MessageContent>
-                                                        <Bubble variant={mine(msg) ? "default" : "tinted"}>
+                                                        <Bubble variant={mine(msg) ? "sent" : "received"}>
                                                             <BubbleContent className="px-1 py-2">
                                                                 {/* current messages */}
                                                                 {msg.text
