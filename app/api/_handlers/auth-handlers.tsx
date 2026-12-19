@@ -13,16 +13,14 @@ import {
 } from "@/app/api/_lib/nodejs/authontication"
 import { join_room } from '@/app/api/_lib/nodejs/data'
 import type { FieldErrors } from "@/components/types/interfaces"
+import { readNextPathFromSearch } from "@/app/api/_lib/auth/redirect"
 
 // The invite page parks its return path in `?next=` so an unauthenticated
-// visitor can be sent back after logging in or signing up.
-//  A open-redirect guard
+// visitor can be sent back after logging in or signing up. Validation lives in
+// `_lib/auth/redirect` so the server proxy and client apply the same guard.
 export function readNextPath(): string | null {
   if (typeof window === "undefined") return null;
-  const next = new URLSearchParams(window.location.search).get("next");
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
-  if (next.includes("\\") || /[\u0000-\u001f]/.test(next)) return null;
-  return next;
+  return readNextPathFromSearch(window.location.search);
 }
 
 export function withNext(path: string): string {
@@ -324,7 +322,6 @@ export function useLogout() {
 }
 
 export function useJoinRoom() {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -333,12 +330,8 @@ export function useJoinRoom() {
     setError(null);
     try {
       const res = await join_room(room);
-      if (res.status === 401) {
-        setError("Session expired, please log in again");
-        router.replace(`/login?next=${encodeURIComponent(`/invite/${room}`)}`)
-        return;
-      }
 
+      // 401s redirect to /login?next=… via authFetch.
       if (!res.ok) {
         // An invalid/expired invite is a 404, not a dead session, surface it
         // instead of bouncing the user to the login page.

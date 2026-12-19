@@ -1,9 +1,9 @@
 "use client"
 
-import { useContactInfo } from '@/app/api/_handlers/data-handlers';
 import React, { ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import { ContactInfo } from '../../../components/types/interfaces';
 import { UserContactInfoContext } from '@/components/types/providerTypes';
+import { get_userContactInfo } from '../_lib/nodejs/data';
 
 const userContactContext = React.createContext<UserContactInfoContext | null>(null);
 
@@ -15,32 +15,41 @@ export function useUserContactInfo(): UserContactInfoContext {
 
 export function ContactProvider({ children }: { children: ReactNode }) {
 
-    const { error: contactError, handleUserContacInfo } = useContactInfo();
-    const [error, setError] = useState<string | null>('');
+    const [error, setError] = useState<string | null>(null);
+    // `connection` here means "the contact list loaded", not a socket state.
     const [connection, setConnection] = useState(false);
     const [userContactInfo, setUserContactInfo] = useState<ContactInfo[] | undefined>(undefined);
 
-    const [loading, setLoading] = React.useState(true)
-    const [attempt, setAttempt] = React.useState(0)
+    const [loading, setLoading] = useState(true)
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         let alive = true;
 
         const fetchData = async () => {
+            setError(null);
             setConnection(false);
-            setError('');
 
             try {
-                const result = await handleUserContacInfo();
-                // Only update state if the component is still mounted and the request was successful
-                if (alive && result) {
-                    setUserContactInfo(result.data);
-                    setConnection(true);
+                const result = await get_userContactInfo();
+                if (!alive) return;
+
+                // 401s already redirect to /login?next=… via authFetch, so only
+                // non-auth failures need to surface here.
+                if (!result.ok) {
+                    setError(result.error ?? `Could not load contacts (HTTP ${result.status})`);
+                    return;
                 }
-            } catch (error) {
-                if (alive) {
-                    setError(contactError);
-                }
+
+                setUserContactInfo(result.data ?? []);
+                setConnection(true);
+            } catch (err) {
+                if (!alive) return;
+                setError(err instanceof Error ? err.message : String(err));
+            } finally {
+                // Always release the spinner, including on failure, otherwise
+                // every consumer of `loading` waits forever.
+                if (alive) setLoading(false);
             }
         };
 
@@ -63,10 +72,8 @@ export function ContactProvider({ children }: { children: ReactNode }) {
     ), [userContactInfo, connection, loading, error, refresh]);
 
     return (
-        <>
-            <userContactContext.Provider value={value}>
-                {children}
-            </userContactContext.Provider>
-        </>
+        <userContactContext.Provider value={value}>
+            {children}
+        </userContactContext.Provider>
     );
 }

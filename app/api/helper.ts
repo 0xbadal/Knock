@@ -1,5 +1,7 @@
 import { FieldErrors } from "@/components/types/interfaces";
-import { readNextPath } from "./_handlers/auth-handlers";
+import { loginPathForNext, readNextPathFromSearch } from "./_lib/auth/redirect";
+
+export { isSafeNext } from "./_lib/auth/redirect";
 
 type ErrorPayload = {
     error?: unknown;
@@ -72,13 +74,11 @@ export function buildInviteLink(room: string): string {
     return `${window.location.origin}${path}`;
 }
 
-// ── Safe-next guard ──────────────────────────────────────────────
-export function isSafeNext(next: string): boolean {
-  return next.startsWith("/") && !next.startsWith("//");
-}
-
+// ── safe post-login redirect URL ──────────────────────────────────────────────
 export function loginPathForCurrentPage(): string {
-  const next = readNextPath() ?? window.location.pathname + window.location.search;
-  if (!next || next === "/login" || !isSafeNext(next)) return "/login";
-  return `/login?next=${encodeURIComponent(next)}`;
+  if (typeof window === "undefined") return "/login";
+  const next =
+    readNextPathFromSearch(window.location.search) ??
+    window.location.pathname + window.location.search;
+  return loginPathForNext(next);
 }

@@ -1,4 +1,5 @@
 import { ApiResult } from "@/components/types/interfaces";
+import { authFetch } from "../http/auth-fetch";
 
 type clearChat = { cleared: boolean };
 type blockUser = { blocked: boolean };
@@ -7,7 +8,7 @@ type reportUser = { reported: boolean };
 
 export async function clearUserChat(contactNumber: string): Promise<ApiResult<clearChat>> {
     try {
-        const response = await fetch('/api/users/clearchat', {
+        const response = await authFetch('/api/users/clearchat', {
             method: 'DELETE',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -38,7 +39,7 @@ export async function clearUserChat(contactNumber: string): Promise<ApiResult<cl
 
 export async function blockUser(contactNumber: string): Promise<ApiResult<blockUser>> {
     try {
-        const response = await fetch('/api/users/blockuser', {
+        const response = await authFetch('/api/users/blockuser', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -69,7 +70,7 @@ export async function blockUser(contactNumber: string): Promise<ApiResult<blockU
 
 export async function deleteUserChat(contactNumber: string): Promise<ApiResult<deleteChat>> {
     try {
-        const response = await fetch('/api/users/deletechat', {
+        const response = await authFetch('/api/users/deletechat', {
             method: 'DELETE',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -100,7 +101,7 @@ export async function deleteUserChat(contactNumber: string): Promise<ApiResult<d
 
 export async function reportUser(contactNumber: string): Promise<ApiResult<reportUser>> {
     try {
-        const response = await fetch('/api/users/reportuser', {
+        const response = await authFetch('/api/users/reportuser', {
             method: 'DELETE',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },

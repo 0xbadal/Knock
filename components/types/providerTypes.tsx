@@ -22,7 +22,7 @@ export type UserContactInfoContext = {
 }
 
 export type UserContextValue = {
-  data: UserInfo
+  data: UserInfo | undefined
   loading: boolean
   error: string
   refresh: () => void

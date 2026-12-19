@@ -1,4 +1,5 @@
 import { ApiResult, Contacts, ContactInfo, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo, MessageContext, MessagePage, UserSidebarData, SidebarPage } from "@/components/types/interfaces";
+import { authFetch } from "../http/auth-fetch";
 
 // Reused while a request is still in flight so concurrent callers (two
 // components mounting in the same tick, or React StrictMode's double effect)
@@ -37,7 +38,7 @@ export async function add_newContact(contactInfo: Contacts): Promise<ApiResult<P
 
     addcontactrequest = (async () => {
         try {
-            const response = await fetch('/api/users/addContact', {
+            const response = await authFetch('/api/users/addContact', {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -64,7 +65,7 @@ export function get_userdata(): Promise<ApiResult<UserInfo>> {
 
     userdataRequest = (async () => {
         try {
-            const response = await fetch('/api/users/userdata', {
+            const response = await authFetch('/api/users/userdata', {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -169,7 +170,7 @@ export async function get_inviteLink(): Promise<ApiResult<InviteLinkResult>> {
 
     invitelinkrequest = (async () => {
         try {
-            const response = await fetch('/api/users/link', {
+            const response = await authFetch('/api/users/link', {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -198,7 +199,7 @@ export async function join_room(token: string): Promise<ApiResult<joinRoomList>>
 
     joinroomrequest = (async () => {
         try {
-            const response = await fetch('/api/users/join', {
+            const response = await authFetch('/api/users/join', {
                 method: "POST",
                 credentials: "include",
                 headers: {

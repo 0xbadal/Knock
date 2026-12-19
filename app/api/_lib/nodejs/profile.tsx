@@ -1,5 +1,6 @@
 import { EditContactInfo } from "@/components/Nav-bar/interfaces";
 import { ApiResult } from "@/components/types/interfaces";
+import { authFetch } from "../http/auth-fetch";
 
 type editContact = { editable: boolean }
 type contactMedia = { media: boolean }
@@ -57,7 +58,7 @@ export async function editUserContactInfo(info: EditContactInfo): Promise<ApiRes
 
 export async function getContactMediaMetaData(userId: string): Promise<ApiResult<contactMediaMetadata>> {
     try {
-        const response = await fetch(`/api/users/contactMedia/${userId}`, {
+        const response = await authFetch(`/api/users/contactMedia/${userId}`, {
             method: 'GET',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -87,7 +88,7 @@ export async function getContactMediaMetaData(userId: string): Promise<ApiResult
 
 export async function getContactMediaData(userId: string): Promise<ApiResult<contactMedia>> {
     try {
-        const response = await fetch(`/api/users/contactMediaData/${userId}`, {
+        const response = await authFetch(`/api/users/contactMediaData/${userId}`, {
             method: 'GET',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },

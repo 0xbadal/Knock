@@ -1,8 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ApiResult, ContactFormValues, Contacts, ProfileInfo } from "@/components/types/interfaces";
-import { add_newContact, get_inviteLink, get_userContactInfo, get_userdata, get_userMessages, verify_userNumber } from "../_lib/nodejs/data";
-import { useRouter } from "next/navigation";
-import { buildInviteLink, loginPathForCurrentPage } from "@/app/api/helper"
+import { add_newContact, get_inviteLink, verify_userNumber } from "../_lib/nodejs/data";
+import { buildInviteLink } from "@/app/api/helper"
 
 export function useNumberExist() {
   const [error, setError] = useState("");
@@ -69,57 +68,14 @@ export function useHandleContact() {
   return { handleContact, error, submitting };
 }
 
-export function useContactInfo() {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const redirected = useRef(false);
-
-  async function handleUserContacInfo() {
-    try {
-      const res = await get_userContactInfo();
-
-      if (res.status === 401) {
-        if (redirected.current) return;
-        redirected.current = true;
-        setError("Session expired, please log in again");
-        router.replace(loginPathForCurrentPage());
-        return;
-      }
-
-      if (!res.ok) {
-        setError(`Could not load contact info (HTTP ${res.status})`)
-        return;
-      }
-
-      setError("");
-      return res;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
-      if (process.env.NODE_ENV !== "production") {
-        console.error('Invite link failed:', err);
-      };
-    }
-  }
-  return { error, handleUserContacInfo };
-}
-
 export function useUserLink() {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const redirected = useRef(false);
 
   async function handleUserLink() {
     try {
       const res = await get_inviteLink();
       
-      if (res.status === 401) {
-        if (redirected.current) return;
-        redirected.current = true;
-        setError("Session expired, please log in again");
-        router.replace(loginPathForCurrentPage());
-        return;
-      }
-
+      // 401s redirect to /login?next=… via authFetch.
       if (!res.ok) {
         setError(`Could not load invite link (HTTP ${res.status})`)
         return;

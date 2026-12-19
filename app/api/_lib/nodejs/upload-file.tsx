@@ -1,4 +1,5 @@
 import { ApiResult } from "@/components/types/interfaces";
+import { authFetch } from "../http/auth-fetch";
 
 type uploadMedia = { success: boolean, count: number };
 
@@ -30,7 +31,7 @@ export async function uploadMediaFile(files: File[], text: string, toUserId: str
             lastModified: first.lastModified,
         }).forEach(([key, value]) => formData.append(key, String(value)));
 
-        const response = await fetch('/api/users/uploadFile', {
+        const response = await authFetch('/api/users/uploadFile', {
             method: 'POST',
             credentials: 'include',
             // Browser sets Content-Type: multipart/form-data
@@ -61,7 +62,7 @@ export async function uploadMediaFile(files: File[], text: string, toUserId: str
 
 export async function retriveMedia(mediaId: string): Promise<ApiResult<RetrivedMedia>> {
     try {
-        const response = await fetch(`/api/users/retriveMedia/${encodeURIComponent(mediaId)}`, {
+        const response = await authFetch(`/api/users/retriveMedia/${encodeURIComponent(mediaId)}`, {
             method: 'GET',
             credentials: 'include',
         });
