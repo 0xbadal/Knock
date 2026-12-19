@@ -421,7 +421,28 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         ws.send(JSON.stringify({ type: 'history', beforeSeq }))
     }
 
-    return ({ sendMessage, showMediaFiles, loadMore, messages, connection, loadingMore, hasMore });
+    // Drop the local list and re-open on the newest page. Used after "clear
+    // chat" / "delete chat", where the server's per-user clear cursor hides
+    // everything up to the action and the next history page may be empty.
+    const refreshMessages = () => {
+        setMessages([])
+        seenIdsRef.current = new Set()
+        lastSeqRef.current = 0
+        oldestSeqRef.current = null
+        hasMoreRef.current = false
+        historyLoadingRef.current = false
+        pendingBeforeSeqRef.current = null
+        setHasMore(false)
+        setLoadingMore(false)
+
+        const ws = wsRef.current
+        if (toUserId && ws && ws.readyState === WebSocket.OPEN) {
+            historyLoadingRef.current = true
+            ws.send(JSON.stringify({ type: 'history' }))
+        }
+    }
+
+    return ({ sendMessage, showMediaFiles, loadMore, refreshMessages, messages, connection, loadingMore, hasMore });
 }
 
 export default RoomConnection;

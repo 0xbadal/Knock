@@ -27,11 +27,15 @@ type contactMediaMetadata = {
 
 export async function editUserContactInfo(info: EditContactInfo): Promise<ApiResult<editContact>> {
     try {
-        const response = await fetch('/api/users/editContact', {
-            method: ' PATCH',
+        const response = await authFetch('/api/users/editContact', {
+            method: 'PATCH',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({info}),
+            body: JSON.stringify({
+                contactNumber: info.phoneNumber,
+                firstName: info.firstName,
+                lastName: info.lastName ?? "",
+            }),
     });
 
     const payload = await response.json().catch(() => null);

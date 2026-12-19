@@ -7,6 +7,8 @@ export type EditContactInfoProps = {
   number: string | undefined;
   errors?: string; // Errors from server zod checks
   contactError?: string; // Api errors
+  refresh?: () => void; // Re-fetch the contact list after a successful edit
+  onDeleted?: () => void; // Called after the contact is deleted from the edit drawer
 }
 
 type SwipeDirection = "left" | "right" | "up" | "down";

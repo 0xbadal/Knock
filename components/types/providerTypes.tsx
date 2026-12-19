@@ -9,6 +9,10 @@ export type ChatContextValue = {
     messages: MessageContext[]
     sendMessage: SendMessage
     loadMore: () => void
+    refreshMessages: () => void
+    // Bumped whenever the conversation is cleared/deleted so the HTTP history
+    // hook reloads its first page too (not just the live WebSocket list).
+    historyRefreshKey: number
     loadingMore: boolean
     hasMore: boolean
 }

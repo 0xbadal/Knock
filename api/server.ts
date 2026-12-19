@@ -12,6 +12,7 @@ import { authRouter } from '@/api/controller/routes/auth-route.ts'
 import { dataRouter } from '@/api/controller/routes/data-route.ts'
 import { roomRouter } from '@/api/controller/routes/room-routes'
 import { mediaRouter } from '@/api/controller/routes/media-route'
+import { contactActionsRouter } from './controller/routes/contact-actions-route'
 import { jwtSecret, requireAuth } from '@/api/controller/middleware/auth'
 
 import { broadcastToRoom, mqttClient, sendError, wss } from './webSockets/context'
@@ -235,6 +236,7 @@ app.use(authRouter)
 app.use(dataRouter)
 app.use(roomRouter)
 app.use(mediaRouter)
+app.use(contactActionsRouter)
 app.use(
     '/local-s3/uploads', requireAuth,
     express.static(path.resolve('./local-s3/uploads')),

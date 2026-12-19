@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useUserContactInfo } from "@/app/api/_providers/contact-provider";
+import { useChat } from "@/app/api/_providers/chat-provider";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -46,7 +47,8 @@ const initials = (name: string | undefined) =>
     .toUpperCase() || "?";
 
 export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
-  const { userContactInfo } = useUserContactInfo();
+  const { userContactInfo, refresh: refreshContacts } = useUserContactInfo();
+  const { selectedContact, setSelectedContact, refreshMessages } = useChat();
   const contacts = userContactInfo ?? [];
 
   const [open, setOpen] = useState(false);
@@ -98,6 +100,9 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       notify("Couldn't clear this chat", "error", result.error);
       return;
     }
+    // The server stored a per-user clear cursor; reload the conversation so
+    // the old bubbles disappear from this device only.
+    refreshMessages();
     notify("Chat cleared", "success", "Messages were removed successfully.");
   };
 
@@ -122,6 +127,13 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       notify("Couldn't delete this chat", "error", result.error);
       return;
     }
+    // The contact row is gone server-side: close the drawer, drop it from the
+    // contact list, and deselect it if it was the open conversation.
+    if (selectedContact?.toUserId === selected?.contactId) {
+      setSelectedContact(null);
+    }
+    setOpen(false);
+    refreshContacts();
     notify("Chat deleted", "success", "The chat was removed from your contact.");
   };
 
@@ -163,7 +175,7 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
                 variant="ghost"
                 size="icon"
                 aria-label="Close contact info"
-                className="shrink-0 text-muted-foreground hover:text-foreground"
+                className="shrink-0 text-muted-foreground hover:text-foreground hover:translate-y-0"
               >
                 <X />
               </Button>
@@ -175,6 +187,13 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
             swipeDirection="right"
             username={selected?.username}
             number={selected?.number}
+            refresh={refreshContacts}
+            onDeleted={() => {
+              if (selectedContact?.toUserId === selected?.contactId) {
+                setSelectedContact(null);
+              }
+              setOpen(false);
+            }}
           />
         </DrawerHeader>
 

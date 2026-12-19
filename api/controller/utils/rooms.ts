@@ -44,6 +44,43 @@ function getGroupRoomId(groupId: string) {
     return `group:${groupId}`;
 }
 
+// The other participant of a two-user DM room (`dm:<a>:<b>`), or null for a
+// personal room / group. Used to enforce blocks on outgoing messages.
+function getDirectRoomPeer(roomId: string, userId: string) {
+    if (!roomId.startsWith('dm:')) return null;
+
+    const [, first, second] = roomId.split(':');
+    if (first === userId) return second ?? null;
+    if (second === userId) return first ?? null;
+    return null;
+}
+
+// A block is mutual for messaging: either direction silences the conversation.
+async function hasBlockBetween(userIdA: string, userIdB: string) {
+    const block = await prisma.block.findFirst({
+        where: {
+            OR: [
+                { blockerId: userIdA, blockedId: userIdB },
+                { blockerId: userIdB, blockedId: userIdA },
+            ],
+        },
+        select: { id: true },
+    });
+
+    return Boolean(block);
+}
+
+// Seq at which this user last cleared the room. Messages/media at or below it
+// are hidden for that user only.
+async function getClearedUpToSeq(userId: string, roomId: string) {
+    const cleared = await prisma.chatClear.findUnique({
+        where: { userId_roomId: { userId, roomId } },
+        select: { clearedUpToSeq: true },
+    });
+
+    return cleared?.clearedUpToSeq ?? 0;
+}
+
 async function isUserInRoom(roomId: string, userId: string) {
     if (!roomId || !userId) return false;
 
@@ -123,9 +160,11 @@ function toClientMessage(m: {
 
 // ---- Handle history messages ------
 
-async function getMessagesAfter(roomId: string, lastSeq = 0) {
+async function getMessagesAfter(roomId: string, lastSeq = 0, afterSeq = 0) {
     const rows = await prisma.message.findMany({
-        where: { roomId, seq: { gt: lastSeq } },
+        // `afterSeq` is the caller's clear-chat cursor: never resurface rows
+        // the user has already cleared, even on reconnect/gap fill.
+        where: { roomId, seq: { gt: Math.max(lastSeq, afterSeq) } },
         orderBy: { seq: 'asc' },
         take: 50,
         select: { id: true, fromId: true, text: true, seq: true, createdAt: true },
@@ -138,9 +177,16 @@ async function getMessagesAfter(roomId: string, lastSeq = 0) {
 
 // One page of older messages, newest-first in the DB query so a chat opens on
 // the latest page and "load more" walks backwards by seq.
-async function getMessagesBefore(roomId: string, beforeSeq?: number, limit = 50) {
+async function getMessagesBefore(roomId: string, beforeSeq?: number, limit = 50, afterSeq = 0) {
+    const seqFilter: { gt?: number; lt?: number } = {};
+    if (afterSeq > 0) seqFilter.gt = afterSeq;
+    if (beforeSeq && beforeSeq > 0) seqFilter.lt = beforeSeq;
+
     const rows = await prisma.message.findMany({
-        where: { roomId, ...(beforeSeq && beforeSeq > 0 ? { seq: { lt: beforeSeq } } : {}) },
+        where: {
+            roomId,
+            ...(Object.keys(seqFilter).length > 0 ? { seq: seqFilter } : {}),
+        },
         orderBy: { seq: 'desc' },
         // One extra row tells us whether there is another page without a count.
         take: limit + 1,
@@ -259,6 +305,9 @@ const db = {
     getPersonalRoomId,
     getDirectRoomId,
     getGroupRoomId,
+    getDirectRoomPeer,
+    hasBlockBetween,
+    getClearedUpToSeq,
     isUserInRoom,
     getNextRoomSeq,
     insertMessage,

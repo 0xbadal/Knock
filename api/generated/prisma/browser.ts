@@ -57,3 +57,18 @@ export type Contacts = Prisma.ContactsModel
  * 
  */
 export type Invite = Prisma.InviteModel
+/**
+ * Model ChatClear
+ * 
+ */
+export type ChatClear = Prisma.ChatClearModel
+/**
+ * Model Block
+ * 
+ */
+export type Block = Prisma.BlockModel
+/**
+ * Model Report
+ * 
+ */
+export type Report = Prisma.ReportModel

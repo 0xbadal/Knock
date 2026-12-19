@@ -2,7 +2,7 @@ import { forward } from "@/app/api/proxy";
 
 export const runtime = "nodejs";
 
-// POST /api/users/editContact -> Express POST /api/users/editContact (requireAuth)
-export function POST(request: Request) {
+// PATCH /api/users/editContact -> Express PATCH /api/users/editContact (requireAuth)
+export function PATCH(request: Request) {
   return forward(request, "/api/users/editContact");
 }

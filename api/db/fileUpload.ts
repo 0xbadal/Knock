@@ -23,7 +23,17 @@ export async function uploadFileInDatabase(
                 seq: seq,
                 fileType: fileType,
                 filePath: filePath,
-            }
+            },
+            select: {
+                id: true,
+                fileName: true,
+                fileType: true,
+                filePath: true,
+                thumbnail: true,
+                fileSize: true,
+                seq: true,
+                createdAt: true,
+            },
         });
     });
 }

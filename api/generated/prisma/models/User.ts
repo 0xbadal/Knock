@@ -206,6 +206,11 @@ export type UserWhereInput = {
   roomMember?: Prisma.RoomMemberListRelationFilter
   sentMedia?: Prisma.MediaListRelationFilter
   receivedMedia?: Prisma.MediaListRelationFilter
+  chatClears?: Prisma.ChatClearListRelationFilter
+  blocksMade?: Prisma.BlockListRelationFilter
+  blockedBy?: Prisma.BlockListRelationFilter
+  reportsFiled?: Prisma.ReportListRelationFilter
+  reportsAgainst?: Prisma.ReportListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -224,6 +229,11 @@ export type UserOrderByWithRelationInput = {
   roomMember?: Prisma.RoomMemberOrderByRelationAggregateInput
   sentMedia?: Prisma.MediaOrderByRelationAggregateInput
   receivedMedia?: Prisma.MediaOrderByRelationAggregateInput
+  chatClears?: Prisma.ChatClearOrderByRelationAggregateInput
+  blocksMade?: Prisma.BlockOrderByRelationAggregateInput
+  blockedBy?: Prisma.BlockOrderByRelationAggregateInput
+  reportsFiled?: Prisma.ReportOrderByRelationAggregateInput
+  reportsAgainst?: Prisma.ReportOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -245,6 +255,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   roomMember?: Prisma.RoomMemberListRelationFilter
   sentMedia?: Prisma.MediaListRelationFilter
   receivedMedia?: Prisma.MediaListRelationFilter
+  chatClears?: Prisma.ChatClearListRelationFilter
+  blocksMade?: Prisma.BlockListRelationFilter
+  blockedBy?: Prisma.BlockListRelationFilter
+  reportsFiled?: Prisma.ReportListRelationFilter
+  reportsAgainst?: Prisma.ReportListRelationFilter
 }, "id" | "username" | "email" | "number">
 
 export type UserOrderByWithAggregationInput = {
@@ -289,6 +304,11 @@ export type UserCreateInput = {
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -307,6 +327,11 @@ export type UserUncheckedCreateInput = {
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserUpdateInput = {
@@ -325,6 +350,11 @@ export type UserUpdateInput = {
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -343,6 +373,11 @@ export type UserUncheckedUpdateInput = {
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -534,6 +569,76 @@ export type UserUpdateOneRequiredWithoutInvitesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInvitesInput, Prisma.UserUpdateWithoutInvitesInput>, Prisma.UserUncheckedUpdateWithoutInvitesInput>
 }
 
+export type UserCreateNestedOneWithoutChatClearsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatClearsInput, Prisma.UserUncheckedCreateWithoutChatClearsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatClearsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutChatClearsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatClearsInput, Prisma.UserUncheckedCreateWithoutChatClearsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatClearsInput
+  upsert?: Prisma.UserUpsertWithoutChatClearsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutChatClearsInput, Prisma.UserUpdateWithoutChatClearsInput>, Prisma.UserUncheckedUpdateWithoutChatClearsInput>
+}
+
+export type UserCreateNestedOneWithoutBlocksMadeInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlocksMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutBlockedByInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlockedByInput, Prisma.UserUncheckedCreateWithoutBlockedByInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlockedByInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBlocksMadeNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlocksMadeInput
+  upsert?: Prisma.UserUpsertWithoutBlocksMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBlocksMadeInput, Prisma.UserUpdateWithoutBlocksMadeInput>, Prisma.UserUncheckedUpdateWithoutBlocksMadeInput>
+}
+
+export type UserUpdateOneRequiredWithoutBlockedByNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlockedByInput, Prisma.UserUncheckedCreateWithoutBlockedByInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlockedByInput
+  upsert?: Prisma.UserUpsertWithoutBlockedByInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBlockedByInput, Prisma.UserUpdateWithoutBlockedByInput>, Prisma.UserUncheckedUpdateWithoutBlockedByInput>
+}
+
+export type UserCreateNestedOneWithoutReportsFiledInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsFiledInput, Prisma.UserUncheckedCreateWithoutReportsFiledInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsFiledInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReportsAgainstInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsAgainstInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportsFiledNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsFiledInput, Prisma.UserUncheckedCreateWithoutReportsFiledInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsFiledInput
+  upsert?: Prisma.UserUpsertWithoutReportsFiledInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsFiledInput, Prisma.UserUpdateWithoutReportsFiledInput>, Prisma.UserUncheckedUpdateWithoutReportsFiledInput>
+}
+
+export type UserUpdateOneRequiredWithoutReportsAgainstNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsAgainstInput
+  upsert?: Prisma.UserUpsertWithoutReportsAgainstInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsAgainstInput, Prisma.UserUpdateWithoutReportsAgainstInput>, Prisma.UserUncheckedUpdateWithoutReportsAgainstInput>
+}
+
 export type UserCreateWithoutMessagesInput = {
   id?: string
   username: string
@@ -549,6 +654,11 @@ export type UserCreateWithoutMessagesInput = {
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutMessagesInput = {
@@ -566,6 +676,11 @@ export type UserUncheckedCreateWithoutMessagesInput = {
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutMessagesInput = {
@@ -599,6 +714,11 @@ export type UserUpdateWithoutMessagesInput = {
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMessagesInput = {
@@ -616,6 +736,11 @@ export type UserUncheckedUpdateWithoutMessagesInput = {
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserCreateWithoutSentMediaInput = {
@@ -633,6 +758,11 @@ export type UserCreateWithoutSentMediaInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutUserInput
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutSentMediaInput = {
@@ -650,6 +780,11 @@ export type UserUncheckedCreateWithoutSentMediaInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutSentMediaInput = {
@@ -672,6 +807,11 @@ export type UserCreateWithoutReceivedMediaInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutUserInput
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutReceivedMediaInput = {
@@ -689,6 +829,11 @@ export type UserUncheckedCreateWithoutReceivedMediaInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutReceivedMediaInput = {
@@ -722,6 +867,11 @@ export type UserUpdateWithoutSentMediaInput = {
   messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMediaInput = {
@@ -739,6 +889,11 @@ export type UserUncheckedUpdateWithoutSentMediaInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUpsertWithoutReceivedMediaInput = {
@@ -767,6 +922,11 @@ export type UserUpdateWithoutReceivedMediaInput = {
   messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedMediaInput = {
@@ -784,6 +944,11 @@ export type UserUncheckedUpdateWithoutReceivedMediaInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserCreateWithoutCreatedGroupsInput = {
@@ -801,6 +966,11 @@ export type UserCreateWithoutCreatedGroupsInput = {
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutCreatedGroupsInput = {
@@ -818,6 +988,11 @@ export type UserUncheckedCreateWithoutCreatedGroupsInput = {
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutCreatedGroupsInput = {
@@ -851,6 +1026,11 @@ export type UserUpdateWithoutCreatedGroupsInput = {
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedGroupsInput = {
@@ -868,6 +1048,11 @@ export type UserUncheckedUpdateWithoutCreatedGroupsInput = {
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserCreateWithoutRoomMemberInput = {
@@ -885,6 +1070,11 @@ export type UserCreateWithoutRoomMemberInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutRoomMemberInput = {
@@ -902,6 +1092,11 @@ export type UserUncheckedCreateWithoutRoomMemberInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutRoomMemberInput = {
@@ -935,6 +1130,11 @@ export type UserUpdateWithoutRoomMemberInput = {
   messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoomMemberInput = {
@@ -952,6 +1152,11 @@ export type UserUncheckedUpdateWithoutRoomMemberInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserCreateWithoutContactOfInput = {
@@ -969,6 +1174,11 @@ export type UserCreateWithoutContactOfInput = {
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutContactOfInput = {
@@ -986,6 +1196,11 @@ export type UserUncheckedCreateWithoutContactOfInput = {
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutContactOfInput = {
@@ -1008,6 +1223,11 @@ export type UserCreateWithoutContactsInput = {
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutContactsInput = {
@@ -1025,6 +1245,11 @@ export type UserUncheckedCreateWithoutContactsInput = {
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutContactsInput = {
@@ -1058,6 +1283,11 @@ export type UserUpdateWithoutContactOfInput = {
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContactOfInput = {
@@ -1075,6 +1305,11 @@ export type UserUncheckedUpdateWithoutContactOfInput = {
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUpsertWithoutContactsInput = {
@@ -1103,6 +1338,11 @@ export type UserUpdateWithoutContactsInput = {
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContactsInput = {
@@ -1120,6 +1360,11 @@ export type UserUncheckedUpdateWithoutContactsInput = {
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
 }
 
 export type UserCreateWithoutInvitesInput = {
@@ -1137,6 +1382,11 @@ export type UserCreateWithoutInvitesInput = {
   roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
 }
 
 export type UserUncheckedCreateWithoutInvitesInput = {
@@ -1154,6 +1404,11 @@ export type UserUncheckedCreateWithoutInvitesInput = {
   roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
   sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
   receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
 }
 
 export type UserCreateOrConnectWithoutInvitesInput = {
@@ -1187,6 +1442,11 @@ export type UserUpdateWithoutInvitesInput = {
   roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitesInput = {
@@ -1204,6 +1464,531 @@ export type UserUncheckedUpdateWithoutInvitesInput = {
   roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
   sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
   receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
+}
+
+export type UserCreateWithoutChatClearsInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
+}
+
+export type UserUncheckedCreateWithoutChatClearsInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsUncheckedCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomUncheckedCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
+}
+
+export type UserCreateOrConnectWithoutChatClearsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatClearsInput, Prisma.UserUncheckedCreateWithoutChatClearsInput>
+}
+
+export type UserUpsertWithoutChatClearsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutChatClearsInput, Prisma.UserUncheckedUpdateWithoutChatClearsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatClearsInput, Prisma.UserUncheckedCreateWithoutChatClearsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutChatClearsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutChatClearsInput, Prisma.UserUncheckedUpdateWithoutChatClearsInput>
+}
+
+export type UserUpdateWithoutChatClearsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
+}
+
+export type UserUncheckedUpdateWithoutChatClearsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUncheckedUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUncheckedUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUncheckedUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
+}
+
+export type UserCreateWithoutBlocksMadeInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
+}
+
+export type UserUncheckedCreateWithoutBlocksMadeInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsUncheckedCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomUncheckedCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
+}
+
+export type UserCreateOrConnectWithoutBlocksMadeInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+}
+
+export type UserCreateWithoutBlockedByInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
+}
+
+export type UserUncheckedCreateWithoutBlockedByInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsUncheckedCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomUncheckedCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
+}
+
+export type UserCreateOrConnectWithoutBlockedByInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlockedByInput, Prisma.UserUncheckedCreateWithoutBlockedByInput>
+}
+
+export type UserUpsertWithoutBlocksMadeInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBlocksMadeInput, Prisma.UserUncheckedUpdateWithoutBlocksMadeInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBlocksMadeInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBlocksMadeInput, Prisma.UserUncheckedUpdateWithoutBlocksMadeInput>
+}
+
+export type UserUpdateWithoutBlocksMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBlocksMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUncheckedUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUncheckedUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUncheckedUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
+}
+
+export type UserUpsertWithoutBlockedByInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBlockedByInput, Prisma.UserUncheckedUpdateWithoutBlockedByInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlockedByInput, Prisma.UserUncheckedCreateWithoutBlockedByInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBlockedByInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBlockedByInput, Prisma.UserUncheckedUpdateWithoutBlockedByInput>
+}
+
+export type UserUpdateWithoutBlockedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBlockedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUncheckedUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUncheckedUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUncheckedUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
+}
+
+export type UserCreateWithoutReportsFiledInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsAgainst?: Prisma.ReportCreateNestedManyWithoutReportedInput
+}
+
+export type UserUncheckedCreateWithoutReportsFiledInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsUncheckedCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomUncheckedCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsAgainst?: Prisma.ReportUncheckedCreateNestedManyWithoutReportedInput
+}
+
+export type UserCreateOrConnectWithoutReportsFiledInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsFiledInput, Prisma.UserUncheckedCreateWithoutReportsFiledInput>
+}
+
+export type UserCreateWithoutReportsAgainstInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportCreateNestedManyWithoutReporterInput
+}
+
+export type UserUncheckedCreateWithoutReportsAgainstInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  number: string
+  createdAt?: Date | string
+  avatar?: string | null
+  contactOf?: Prisma.ContactsUncheckedCreateNestedManyWithoutContactInput
+  contacts?: Prisma.ContactsUncheckedCreateNestedManyWithoutUserInput
+  createdGroups?: Prisma.GroupRoomUncheckedCreateNestedManyWithoutCreatorInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInviterInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutUserInput
+  roomMember?: Prisma.RoomMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutSenderInput
+  receivedMedia?: Prisma.MediaUncheckedCreateNestedManyWithoutRecipientInput
+  chatClears?: Prisma.ChatClearUncheckedCreateNestedManyWithoutUserInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blockedBy?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsFiled?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+}
+
+export type UserCreateOrConnectWithoutReportsAgainstInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+}
+
+export type UserUpsertWithoutReportsFiledInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsFiledInput, Prisma.UserUncheckedUpdateWithoutReportsFiledInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsFiledInput, Prisma.UserUncheckedCreateWithoutReportsFiledInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsFiledInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsFiledInput, Prisma.UserUncheckedUpdateWithoutReportsFiledInput>
+}
+
+export type UserUpdateWithoutReportsFiledInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsAgainst?: Prisma.ReportUpdateManyWithoutReportedNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsFiledInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUncheckedUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUncheckedUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUncheckedUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsAgainst?: Prisma.ReportUncheckedUpdateManyWithoutReportedNestedInput
+}
+
+export type UserUpsertWithoutReportsAgainstInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsAgainstInput, Prisma.UserUncheckedUpdateWithoutReportsAgainstInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsAgainstInput, Prisma.UserUncheckedCreateWithoutReportsAgainstInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsAgainstInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsAgainstInput, Prisma.UserUncheckedUpdateWithoutReportsAgainstInput>
+}
+
+export type UserUpdateWithoutReportsAgainstInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsAgainstInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactOf?: Prisma.ContactsUncheckedUpdateManyWithoutContactNestedInput
+  contacts?: Prisma.ContactsUncheckedUpdateManyWithoutUserNestedInput
+  createdGroups?: Prisma.GroupRoomUncheckedUpdateManyWithoutCreatorNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInviterNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutUserNestedInput
+  roomMember?: Prisma.RoomMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMedia?: Prisma.MediaUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMedia?: Prisma.MediaUncheckedUpdateManyWithoutRecipientNestedInput
+  chatClears?: Prisma.ChatClearUncheckedUpdateManyWithoutUserNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blockedBy?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsFiled?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
 }
 
 
@@ -1220,6 +2005,11 @@ export type UserCountOutputType = {
   roomMember: number
   sentMedia: number
   receivedMedia: number
+  chatClears: number
+  blocksMade: number
+  blockedBy: number
+  reportsFiled: number
+  reportsAgainst: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1231,6 +2021,11 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   roomMember?: boolean | UserCountOutputTypeCountRoomMemberArgs
   sentMedia?: boolean | UserCountOutputTypeCountSentMediaArgs
   receivedMedia?: boolean | UserCountOutputTypeCountReceivedMediaArgs
+  chatClears?: boolean | UserCountOutputTypeCountChatClearsArgs
+  blocksMade?: boolean | UserCountOutputTypeCountBlocksMadeArgs
+  blockedBy?: boolean | UserCountOutputTypeCountBlockedByArgs
+  reportsFiled?: boolean | UserCountOutputTypeCountReportsFiledArgs
+  reportsAgainst?: boolean | UserCountOutputTypeCountReportsAgainstArgs
 }
 
 /**
@@ -1299,6 +2094,41 @@ export type UserCountOutputTypeCountReceivedMediaArgs<ExtArgs extends runtime.Ty
   where?: Prisma.MediaWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountChatClearsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatClearWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBlocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BlockWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBlockedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BlockWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsFiledArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsAgainstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1316,6 +2146,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   roomMember?: boolean | Prisma.User$roomMemberArgs<ExtArgs>
   sentMedia?: boolean | Prisma.User$sentMediaArgs<ExtArgs>
   receivedMedia?: boolean | Prisma.User$receivedMediaArgs<ExtArgs>
+  chatClears?: boolean | Prisma.User$chatClearsArgs<ExtArgs>
+  blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
+  blockedBy?: boolean | Prisma.User$blockedByArgs<ExtArgs>
+  reportsFiled?: boolean | Prisma.User$reportsFiledArgs<ExtArgs>
+  reportsAgainst?: boolean | Prisma.User$reportsAgainstArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1359,6 +2194,11 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   roomMember?: boolean | Prisma.User$roomMemberArgs<ExtArgs>
   sentMedia?: boolean | Prisma.User$sentMediaArgs<ExtArgs>
   receivedMedia?: boolean | Prisma.User$receivedMediaArgs<ExtArgs>
+  chatClears?: boolean | Prisma.User$chatClearsArgs<ExtArgs>
+  blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
+  blockedBy?: boolean | Prisma.User$blockedByArgs<ExtArgs>
+  reportsFiled?: boolean | Prisma.User$reportsFiledArgs<ExtArgs>
+  reportsAgainst?: boolean | Prisma.User$reportsAgainstArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1375,6 +2215,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     roomMember: Prisma.$RoomMemberPayload<ExtArgs>[]
     sentMedia: Prisma.$MediaPayload<ExtArgs>[]
     receivedMedia: Prisma.$MediaPayload<ExtArgs>[]
+    chatClears: Prisma.$ChatClearPayload<ExtArgs>[]
+    blocksMade: Prisma.$BlockPayload<ExtArgs>[]
+    blockedBy: Prisma.$BlockPayload<ExtArgs>[]
+    reportsFiled: Prisma.$ReportPayload<ExtArgs>[]
+    reportsAgainst: Prisma.$ReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1786,6 +2631,11 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   roomMember<T extends Prisma.User$roomMemberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roomMemberArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentMedia<T extends Prisma.User$sentMediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentMediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receivedMedia<T extends Prisma.User$receivedMediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedMediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatClears<T extends Prisma.User$chatClearsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatClearsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatClearPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blocksMade<T extends Prisma.User$blocksMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blocksMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blockedBy<T extends Prisma.User$blockedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blockedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsFiled<T extends Prisma.User$reportsFiledArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsFiledArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsAgainst<T extends Prisma.User$reportsAgainstArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsAgainstArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2404,6 +3254,126 @@ export type User$receivedMediaArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.MediaScalarFieldEnum | Prisma.MediaScalarFieldEnum[]
+}
+
+/**
+ * User.chatClears
+ */
+export type User$chatClearsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatClear
+   */
+  select?: Prisma.ChatClearSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatClear
+   */
+  omit?: Prisma.ChatClearOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatClearInclude<ExtArgs> | null
+  where?: Prisma.ChatClearWhereInput
+  orderBy?: Prisma.ChatClearOrderByWithRelationInput | Prisma.ChatClearOrderByWithRelationInput[]
+  cursor?: Prisma.ChatClearWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatClearScalarFieldEnum | Prisma.ChatClearScalarFieldEnum[]
+}
+
+/**
+ * User.blocksMade
+ */
+export type User$blocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Block
+   */
+  select?: Prisma.BlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Block
+   */
+  omit?: Prisma.BlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BlockInclude<ExtArgs> | null
+  where?: Prisma.BlockWhereInput
+  orderBy?: Prisma.BlockOrderByWithRelationInput | Prisma.BlockOrderByWithRelationInput[]
+  cursor?: Prisma.BlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BlockScalarFieldEnum | Prisma.BlockScalarFieldEnum[]
+}
+
+/**
+ * User.blockedBy
+ */
+export type User$blockedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Block
+   */
+  select?: Prisma.BlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Block
+   */
+  omit?: Prisma.BlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BlockInclude<ExtArgs> | null
+  where?: Prisma.BlockWhereInput
+  orderBy?: Prisma.BlockOrderByWithRelationInput | Prisma.BlockOrderByWithRelationInput[]
+  cursor?: Prisma.BlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BlockScalarFieldEnum | Prisma.BlockScalarFieldEnum[]
+}
+
+/**
+ * User.reportsFiled
+ */
+export type User$reportsFiledArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.reportsAgainst
+ */
+export type User$reportsAgainstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
 }
 
 /**

@@ -34,6 +34,15 @@ export async function handleMessage(ws: WebSocket, msg: WsMessage) {
         return
     }
 
+    // A block in either direction silences the DM. Without this the blocked
+    // user could keep writing even though the blocker's contact drawer says
+    // they are blocked.
+    const peerId = db.getDirectRoomPeer(room, fromUserId)
+    if (peerId && (await db.hasBlockBetween(fromUserId, peerId))) {
+        sendError(ws, 'You cannot message this contact')
+        return
+    }
+
     const id = uuidv4()
     prisma.$transaction(async (tx) => {
 
@@ -78,22 +87,33 @@ export async function handleHistory(ws: WebSocket, msg: WsMessage) {
     const beforeSeq = Number(msg.beforeSeq)
     const lastSeq = Number(msg.lastSeq ?? 0)
 
+    // A one-sided "clear chat" stores the room seq at clear time; anything at
+    // or below it must stay hidden for this user, including after a reconnect.
+    const fromUserId = SocketVars.get(ws)?.userId
+    const cleared = fromUserId
+        ? await prisma.chatClear.findUnique({
+            where: { userId_roomId: { userId: fromUserId, roomId: info.roomId } },
+            select: { clearedUpToSeq: true },
+        })
+        : null
+    const afterSeq = cleared?.clearedUpToSeq ?? 0
+
     // Older page: walk backwards from the oldest message the client
     // already has (scroll-to-top pagination).
     if (Number.isFinite(beforeSeq) && beforeSeq > 0) {
-        const page = await db.getMessagesBefore(info.roomId, beforeSeq, limit)
+        const page = await db.getMessagesBefore(info.roomId, beforeSeq, limit, afterSeq)
         ws.send(JSON.stringify({ type: 'history', messages: page.messages, hasMore: page.hasMore }))
         return
     }
 
     // Forward backfill from a known seq (reconnect / gap fill).
     if (Number.isFinite(lastSeq) && lastSeq > 0) {
-        const messages = await db.getMessagesAfter(info.roomId, lastSeq)
+        const messages = await db.getMessagesAfter(info.roomId, lastSeq, afterSeq)
         ws.send(JSON.stringify({ type: 'history', messages, hasMore: messages.length >= limit }))
         return
     }
 
     // No cursor: open on the newest page, not the oldest one.
-    const page = await db.getMessagesBefore(info.roomId, undefined, limit)
+    const page = await db.getMessagesBefore(info.roomId, undefined, limit, afterSeq)
     ws.send(JSON.stringify({ type: 'history', messages: page.messages, hasMore: page.hasMore }))
 }

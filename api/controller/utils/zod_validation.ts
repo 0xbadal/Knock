@@ -79,6 +79,24 @@ const contactSchema = z.object({
     number: z.e164()
 });
 
+// Contact actions (clear chat, block, report, delete chat) all address the
+// other user by the phone number shown in the contact drawer.
+const contactActionSchema = z.object({
+    contactNumber: z.string().trim().min(1, { message: "Contact is required" }).max(32),
+});
+
+const reportUserSchema = contactActionSchema.extend({
+    reason: z.string().trim().max(500).optional(),
+});
+
+// Renaming a contact only changes the caller's private `contactName`; it never
+// touches the other user's account.
+const editContactSchema = z.object({
+    contactNumber: z.string().trim().min(1, { message: "Contact is required" }).max(32),
+    firstName: z.string().trim().min(1, { message: "First name is required" }).max(32),
+    lastName: z.string().trim().max(32).optional().default(""),
+});
+
 export {
     signupSchema,
     loginSchema,
@@ -89,4 +107,7 @@ export {
     jwtSchema,
     numberExistSchema,
     contactSchema,
+    contactActionSchema,
+    reportUserSchema,
+    editContactSchema,
 };

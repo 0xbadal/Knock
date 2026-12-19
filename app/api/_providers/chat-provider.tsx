@@ -56,10 +56,18 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   // A manual pick always wins over the deep link.
   const activeContact = selectedContact ?? deepLinkedContact
 
-  const { messages, sendMessage, connection, loadMore, loadingMore, hasMore } =
+  const { messages, sendMessage, connection, loadMore, refreshMessages, loadingMore, hasMore } =
     useRoomConnection({
       toUserId: activeContact?.toUserId ?? null,
     })
+  const [historyRefreshKey, setHistoryRefreshKey] = React.useState(0)
+
+  // Both message sources must drop the old rows after clear/delete chat: the
+  // live WebSocket list and the separately paged HTTP history.
+  const refreshConversation = React.useCallback(() => {
+    refreshMessages()
+    setHistoryRefreshKey((n) => n + 1)
+  }, [refreshMessages])
 
   return (
     <ChatContext.Provider
@@ -70,6 +78,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         messages,
         sendMessage,
         loadMore,
+        refreshMessages: refreshConversation,
+        historyRefreshKey,
         loadingMore,
         hasMore,
       }}

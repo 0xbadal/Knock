@@ -24,6 +24,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { PhoneInputButton } from "../phoneInput";
 import { editUserContactInfo } from "@/app/api/_lib/nodejs/profile";
+import { deleteUserChat } from "@/app/api/_lib/nodejs/navbar";
+import { AlertButton } from "@/components/Nav-bar/alertButtons";
 
 /**
  * @dev Nested drawer that lets the user rename a contact or change its number.
@@ -36,9 +38,13 @@ export function EditContact({
   number,
   errors: serverErrors,
   contactError,
+  refresh,
+  onDeleted,
 }: EditContactInfoProps) {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  // Delete sits behind a confirmation so a mis-tap can't drop the contact.
+  const [confirmDelete, setConfirmDelete] = useState(false);
   // Phone errors stay quiet until the user actually tries to save.
   const [attempted, setAttempted] = useState(false);
 
@@ -67,6 +73,25 @@ export function EditContact({
       setFailed(null);
       setAttempted(false);
     }
+    setConfirmDelete(false);
+  };
+
+  const handleDelete = async () => {
+    setConfirmDelete(false);
+    if (!number) {
+      setFailed("This contact has no phone number.");
+      return;
+    }
+
+    const result = await deleteUserChat(number);
+    if (!result.ok) {
+      setFailed(result.error ?? "Couldn't delete this chat. Please try again.");
+      return;
+    }
+
+    refresh?.();
+    onDeleted?.();
+    setOpen(false);
   };
 
   const onSubmit = handleSubmit(
@@ -82,13 +107,14 @@ export function EditContact({
           phoneNumber: values.phone ?? "",
         });
 
-        // `null`/`false` means the API rejected the change keep the drawer
-        // open so the user can fix it instead of silently losing their input.
-        if (!result) {
-          setFailed(contactError ?? "Couldn't save your changes. Please try again.");
+        // A rejected change keeps the drawer open so the user can fix it
+        // instead of silently losing their input.
+        if (!result.ok) {
+          setFailed(result.error ?? contactError ?? "Couldn't save your changes. Please try again.");
           return;
         }
 
+        refresh?.();
         setOpen(false);
       } catch {
         setFailed("Couldn't save your changes. Please try again.");
@@ -117,7 +143,7 @@ export function EditContact({
             variant="ghost"
             size="icon"
             aria-label="Edit contact"
-            className="shrink-0 text-muted-foreground hover:text-foreground"
+            className="shrink-0 text-muted-foreground hover:text-foreground hover:translate-y-0"
           >
             <Pencil />
           </Button>
@@ -153,10 +179,19 @@ export function EditContact({
             aria-label="Delete contact"
             title="Delete contact"
             className="ml-auto shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => { }}
+            onClick={() => setConfirmDelete(true)}
           >
             <Trash2 />
           </Button>
+          {confirmDelete && (
+            <AlertButton
+              title="Delete contact"
+              description="This will also remove the user from your chat list"
+              open={confirmDelete}
+              onOpenChange={setConfirmDelete}
+              onConfirm={handleDelete}
+            />
+          )}
         </DrawerHeader>
 
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">

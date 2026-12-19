@@ -112,6 +112,16 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
             return res.status(401).json({ success: false, count: files.length });
         }
 
+        // Same block rule as the WebSocket message path: a blocked pair cannot
+        // keep exchanging files through the HTTP uploader.
+        if (await db.hasBlockBetween(fromUserId, toUserId)) {
+            return res.status(403).json({
+                success: false,
+                count: 0,
+                error: 'You cannot message this contact',
+            });
+        }
+
         // One database row per uploaded file, using the real metadata from the
         // upload pipeline instead of the client's first-file fields.
         const mediaRows = await Promise.all(files.map((file) =>
@@ -205,7 +215,10 @@ mediaRouter.get('/api/users/contactMedia/:userId', requireAuth, async (req, res)
             return res.status(403).json({ success: false, error: 'Forbidden' });
         }
 
-        const rows = await getMediaMetadataFromDatabase(requesterId, contactId);
+        // "Clear chat" is one-sided: media at or below the requester's clear
+        // cursor is hidden from their media drawer but stays for the other side.
+        const clearedUpToSeq = await db.getClearedUpToSeq(requesterId, roomId);
+        const rows = await getMediaMetadataFromDatabase(requesterId, contactId, clearedUpToSeq);
 
         return res.status(200).json({
             success: true,
