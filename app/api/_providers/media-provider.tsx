@@ -16,36 +16,37 @@ export function useContactMediaData(userId?: string) {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0)
   const [userContactMediaData, setUserContactMediaData] = useState<ContactMediaItem[] | undefined>(undefined);
+  // Which contact the current data belongs to. Without this, switching from
+  // contact A to B keeps A's files in state for one paint, so the viewer shows
+  // the wrong conversation's media and `loading` reads false.
+  const [loadedFor, setLoadedFor] = useState<string | undefined>(undefined);
+
+  if (loadedFor !== userId) {
+    // Render-phase reset: React re-renders immediately, so the stale list never
+    // reaches the DOM. Doing this in an effect would flash it for a frame.
+    setLoadedFor(userId);
+    setUserContactMediaData(undefined);
+    setError(null);
+  }
 
   // `undefined` means "not loaded yet"; an empty array is a completed load
   // with no media.
   const loading = Boolean(userId) && userContactMediaData === undefined;
 
   useEffect(() => {
+    // Nothing to fetch until a contact is selected; the render-phase reset
+    // above already cleared any previous contact's data.
+    if (!userId) return;
+
     let alive = true;
 
     const fetchMediaData = async () => {
-      // Yield once so the resets below do not run synchronously inside the
-      // effect body (React's set-state-in-effect rule).
-      await Promise.resolve();
-      if (!alive) return;
-
-      if (!userId) {
-        setUserContactMediaData(undefined);
-        setError(null);
-        return;
-      }
-
-      setUserContactMediaData(undefined);
-      setError(null);
-
       try {
         const result = await getContactMediaMetaData(userId);
         if (!alive) return;
 
         if (result.ok && result.data) {
           setUserContactMediaData(result.data.files ?? []);
-          setError(null);
         } else {
           setUserContactMediaData([]);
           setError(result.error ?? "Could not load media");
@@ -58,6 +59,7 @@ export function useContactMediaData(userId?: string) {
     }
 
     fetchMediaData();
+
     // Cleanup function: runs before the effect re-runs or on unmount
     return () => {
       alive = false;
@@ -65,8 +67,12 @@ export function useContactMediaData(userId?: string) {
   }, [userId, attempt]);
 
   const load = useCallback(() => {
+    if (!userId) return;
+    // Clear first so a retry shows the spinner instead of the old list.
+    setUserContactMediaData(undefined);
+    setError(null);
     setAttempt((n) => n + 1);
-  }, []);
+  }, [userId]);
 
   return { error, loading, load, userContactMediaData };
 }
