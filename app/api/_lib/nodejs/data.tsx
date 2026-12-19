@@ -190,26 +190,33 @@ export async function get_userHistoryMessages(
                 data: {
                     // Older pages are prepended by the caller, so each page is
                     // returned in the order the list expects (oldest first).
-                    messages: items.map((item) => ({
-                        id: item.id,
-                        seq: item.seq,
-                        from: item.sender?.id ?? '',
-                        ...(item.type === 'media'
-                            ? {
-                                file: {
-                                    mediaId: item.id,
-                                    mimeType: item.file?.type ?? '',
-                                    size: item.file?.size ?? 0,
-                                    fileName: item.file?.name ?? '',
-                                    fileUrl: item.file?.downloadUrl ?? '',
-                                    // The content endpoint streams the file; the
-                                    // thumbnail is not part of this payload.
-                                    thumbUrl: '',
-                                },
-                            }
-                            : { text: item.text ?? '' }),
-                        createdAt: new Date(item.createdAt).toISOString(),
-                    })),
+                    messages: items.map((item) => {
+                        const mimeType = item.file?.type ?? '';
+                        const downloadUrl = item.file?.downloadUrl ?? '';
+                        return {
+                            id: item.id,
+                            seq: item.seq,
+                            from: item.sender?.id ?? '',
+                            ...(item.type === 'media'
+                                ? {
+                                    file: {
+                                        mediaId: item.id,
+                                        mimeType,
+                                        size: item.file?.size ?? 0,
+                                        fileName: item.file?.name ?? '',
+                                        fileUrl: downloadUrl,
+                                        // History does not include a separate
+                                        // thumbnail; images can render directly
+                                        // from the content endpoint.
+                                        thumbUrl: mimeType.startsWith('image/')
+                                            ? downloadUrl
+                                            : '',
+                                    },
+                                }
+                                : { text: item.text ?? '' }),
+                            createdAt: new Date(item.createdAt).toISOString(),
+                        };
+                    }),
                     nextCursor: body.pageInfo?.nextCursor ?? null,
                 },
             };

@@ -8,6 +8,9 @@ import { UserSidebarData } from "@/components/types/interfaces"
 import type { UserRealtimeEvent } from "@/app/api/_lib/interfaces"
 import { useSidebarDataProvider } from "./sidebar-provider"
 import { useUserContactInfo } from "./contact-provider"
+import { useUser } from "./user-provider"
+import { useHistoryMessages } from "./message-provider"
+import { mergeMessagesByTimestamp, removeLocalMessages } from "@/app/api/_lib/websockets/local-messages"
 
 /**
  * @dev Helper function to connect room-Connection (websocket) to user interface (UI) 
@@ -97,19 +100,66 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshContacts, refreshSidebar])
 
-  const { messages, sendMessage, connection, loadMore, refreshMessages, loadingMore, hasMore } =
-    useRoomConnection({
-      toUserId: activeContact?.toUserId ?? null,
-      onUserEvent: handleUserEvent,
-    })
+  const { data: userData } = useUser()
   const [historyRefreshKey, setHistoryRefreshKey] = React.useState(0)
 
-  // Both message sources must drop the old rows after clear/delete chat: the
-  // live WebSocket list and the separately paged HTTP history.
+  const {
+    messages: liveMessages,
+    sendMessage,
+    connection,
+    refreshMessages: resetLiveMessages,
+  } = useRoomConnection({
+    toUserId: activeContact?.toUserId ?? null,
+    onUserEvent: handleUserEvent,
+  })
+
+  // History is paged over HTTP; live messages still arrive over WebSocket.
+  // Merge both sources by timestamp/id so live/local rows and paged history
+  // form one conversation timeline.
+  const {
+    historyMessages,
+    loadingHistory,
+    loadingMore,
+    hasMore,
+    loadMore,
+  } = useHistoryMessages(activeContact?.toUserId ?? null, historyRefreshKey)
+
+  const messages = React.useMemo(
+    () => mergeMessagesByTimestamp(liveMessages, historyMessages?.messages ?? []),
+    [liveMessages, historyMessages],
+  )
+
+  // A history row proves the message reached the server, so drop any matching
+  // optimistic local-only copy from this device.
+  React.useEffect(() => {
+    const viewerId = userData?.userId
+    const peerId = activeContact?.toUserId
+    const rows = historyMessages?.messages
+    if (!viewerId || !peerId || !rows?.length) return
+    removeLocalMessages(viewerId, peerId, rows.map((row) => row.id))
+  }, [historyMessages, activeContact?.toUserId, userData?.userId])
+
+  // Reconnects can miss live frames while the socket is down; refresh the
+  // newest HTTP page once the socket comes back.
+  const connectedOnceRef = React.useRef(false)
+  const disconnectedRef = React.useRef(false)
+  React.useEffect(() => {
+    if (connection) {
+      if (connectedOnceRef.current && disconnectedRef.current) {
+        setHistoryRefreshKey((key) => key + 1)
+      }
+      connectedOnceRef.current = true
+      disconnectedRef.current = false
+    } else if (connectedOnceRef.current) {
+      disconnectedRef.current = true
+    }
+  }, [connection])
+
+  // Clear/delete chat drops both the live rows and the paged HTTP history.
   const refreshConversation = React.useCallback(() => {
-    refreshMessages()
+    resetLiveMessages()
     setHistoryRefreshKey((n) => n + 1)
-  }, [refreshMessages])
+  }, [resetLiveMessages])
 
   return (
     <ChatContext.Provider
@@ -122,6 +172,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         loadMore,
         refreshMessages: refreshConversation,
         historyRefreshKey,
+        loadingHistory,
         loadingMore,
         hasMore,
       }}

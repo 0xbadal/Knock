@@ -32,13 +32,20 @@ const initials = (name: string | undefined) =>
         .join("")
         .toUpperCase() || "?";
 
-export function MessageLayout({ userData, messages, sendMessage, contactInfo, reactions, setReactions, loadMore, loadingMore }: MessageLayoutProps) {
+const messageImageSrc = (msg: MessageContext) => {
+    const file = msg.file
+    if (!file) return ""
+    if (file.thumbUrl) return file.thumbUrl
+    return file.mimeType?.startsWith("image/") ? file.fileUrl : ""
+}
+
+export function MessageLayout({ userData, messages, sendMessage, contactInfo, reactions, setReactions, loadMore, loadingHistory, loadingMore, hasMore }: MessageLayoutProps) {
 
     const mine = (msg: MessageContext) => msg.from === userData?.userId
-
+    const showInitialLoading = loadingHistory && messages.length === 0
     const handleScroll = (event: UIEvent<HTMLDivElement>) => {
         if (event.currentTarget.scrollTop > LOAD_MORE_THRESHOLD) return
-        // `loadMore` is itself guarded (no socket, no more pages, in flight).
+        if (!hasMore || loadingHistory || loadingMore) return
         loadMore()
     }
 
@@ -55,9 +62,14 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                     <ChatWallpaper priority />
                     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
                         <MessageScroller>
-                            <MessageScrollerViewport onScroll={handleScroll}>
+                            <MessageScrollerViewport
+                                onScroll={handleScroll}
+                                preserveScrollOnPrepend
+                            >
                                 <MessageScrollerContent className="px-2 pb-2">
-                                    {messages.length === 0
+                                    {showInitialLoading
+                                        ? <MessageHistory loadingHistory />
+                                        : messages.length === 0
                                         ? <Empty className="h-full">
                                             <EmptyHeader>
                                                 <EmptyMedia variant="icon">
@@ -65,11 +77,16 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                                                 </EmptyMedia>
                                                 <EmptyTitle>No messages yet</EmptyTitle>
                                                 <EmptyDescription>
-                                                    Send the first message to see the see the messages.
+                                                    Send the first message to see the messages.
                                                 </EmptyDescription>
                                             </EmptyHeader>
                                         </Empty>
-                                        : messages.map((msg) => (
+                                        : <>
+                                            <MessageHistory
+                                                loadingHistory={loadingHistory}
+                                                loadingMore={loadingMore}
+                                            />
+                                            {messages.map((msg) => (
                                             <MessageScrollerItem
                                                 key={msg.id}
                                                 messageId={msg.id}
@@ -99,22 +116,40 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                                                                 {/* current messages */}
                                                                 {msg.text
                                                                     ? <span>{msg.text}</span>
-                                                                    :
-                                                                    <Image
-                                                                        src={msg.file.thumbUrl}
-                                                                        alt={msg.file?.fileName ?? "file"}
-                                                                        width={350}
-                                                                        height={300}
-                                                                        style={{
-                                                                            maxWidth: '350px',
-                                                                            maxHeight: '300px',
-                                                                            width: 'auto',
-                                                                            height: 'auto',
-                                                                            objectFit: 'contain',
-                                                                            backgroundColor: '#000',
-                                                                        }}
-                                                                    />
-                                                                }
+                                                                    : msg.file
+                                                                    ? (() => {
+                                                                        const imageSrc = messageImageSrc(msg)
+                                                                        if (imageSrc) {
+                                                                            return (
+                                                                                <Image
+                                                                                    unoptimized
+                                                                                    src={imageSrc}
+                                                                                    alt={msg.file?.fileName || "file"}
+                                                                                    width={350}
+                                                                                    height={300}
+                                                                                    style={{
+                                                                                        maxWidth: '350px',
+                                                                                        maxHeight: '300px',
+                                                                                        width: 'auto',
+                                                                                        height: 'auto',
+                                                                                        objectFit: 'contain',
+                                                                                        backgroundColor: '#000',
+                                                                                    }}
+                                                                                />
+                                                                            )
+                                                                        }
+                                                                        return (
+                                                                            <a
+                                                                                href={msg.file?.fileUrl || undefined}
+                                                                                target="_blank"
+                                                                                rel="noreferrer"
+                                                                                className="underline underline-offset-2"
+                                                                            >
+                                                                                {msg.file?.fileName || "Open attachment"}
+                                                                            </a>
+                                                                        )
+                                                                    })()
+                                                                    : null}
                                                             </BubbleContent>
                                                             {/* The chosen reaction lives under the
                                                                 text, straddling the bubble's lower
@@ -168,7 +203,8 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                                                     </MessageContent>
                                                 </Message>
                                             </MessageScrollerItem>
-                                        ))}
+                                            ))}
+                                        </>}
                                     {/* <Marker role="status">
                                                 <MarkerContent className="shimmer">
                                                 <span className="font-medium">Oliver</span> is typing...
@@ -176,7 +212,6 @@ export function MessageLayout({ userData, messages, sendMessage, contactInfo, re
                                                 </Marker> */}
                                 </MessageScrollerContent>
                             </MessageScrollerViewport>
-                            <MessageHistory loading={loadingMore} />
                             <MessageScrollerButton />
                         </MessageScroller>
                     </MessageScrollerProvider>

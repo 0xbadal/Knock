@@ -9,13 +9,11 @@ import { useUserContactInfo } from "@/app/api/_providers/contact-provider"
 
 export function ChatShell() {
   const { data: userData } = useUser()
-  const { selectedContact, messages, sendMessage, connection, loadMore, loadingMore } = useChat()
+  const { selectedContact, messages, sendMessage, connection, loadMore, loadingHistory, loadingMore, hasMore } = useChat()
   const [reactions, setReactions] = React.useState<Record<string, string[]>>({})
   // Shows user connection (internet) state
   const [isConnected, setIsConnected] = useState(true);
   const [mounted, setMounted] = useState(false);
-  // Shows whether other users has open connection
-  const status = connection ? "Online" : "Offline"
   const { userContactInfo } = useUserContactInfo()
   // Resolve the contact that is actually open (deep-linked or picked) so the
   // avatar initials belong to this conversation, not just the first contact.
@@ -57,11 +55,12 @@ export function ChatShell() {
             setReactions={setReactions}
             loadMore={loadMore}
             loadingMore={loadingMore}
+            loadingHistory={loadingHistory}
+            hasMore={hasMore}
             contactInfo={contactName}
           />
         </div>
       }
-
     </div>
   );
 }

@@ -13,6 +13,7 @@ export type ChatContextValue = {
     // Bumped whenever the conversation is cleared/deleted so the HTTP history
     // hook reloads its first page too (not just the live WebSocket list).
     historyRefreshKey: number
+    loadingHistory: boolean
     loadingMore: boolean
     hasMore: boolean
 }

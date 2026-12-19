@@ -26,6 +26,9 @@ export function useHistoryMessages(userId: string | null, refreshKey = 0) {
   // because the cursor moved.
   const cursorRef = React.useRef<number | null>(null);
   const loadedForRef = React.useRef<string | null>(null);
+  // Guards synchronous double-triggering (e.g. rapid scroll events) before
+  // React commits `loadingMore`/`loadingHistory` state.
+  const loadingRef = React.useRef(false);
 
   // Identify the loaded conversation *and* its refresh generation. Bumping
   // `refreshKey` reuses the reset path so the old page is dropped immediately
@@ -46,20 +49,30 @@ export function useHistoryMessages(userId: string | null, refreshKey = 0) {
   }
 
   React.useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      loadedForRef.current = null;
+      cursorRef.current = null;
+      loadingRef.current = false;
+      return;
+    }
 
     let alive = true;
     const limit = 50;
 
     // First run after a switch/reset: no cursor, so start from the newest page.
-    if (loadedForRef.current !== streamKey) {
+    // Refs are only touched inside the effect (never during render).
+    const isInitial = loadedForRef.current !== streamKey;
+    if (isInitial) {
       loadedForRef.current = streamKey;
       cursorRef.current = null;
+      loadingRef.current = false;
     }
+    const beforeSeq = cursorRef.current;
+    loadingRef.current = true;
 
     const fetchMessages = async () => {
       try {
-        const result = await get_userHistoryMessages(cursorRef.current, limit, userId);
+        const result = await get_userHistoryMessages(beforeSeq, limit, userId);
 
         // 401s are handled centrally by authFetch (redirect to /login?next=…),
         // so this hook only reports non-auth failures.
@@ -69,18 +82,36 @@ export function useHistoryMessages(userId: string | null, refreshKey = 0) {
         const page = result.data;
         const rows = page?.messages ?? [];
 
-        setHistoryMessages((prev) => ({
-          // Older pages prepend; the first page of a conversation replaces
-          // (the state was cleared during the render-phase reset above).
-          messages: prev ? [...rows, ...prev.messages] : rows,
-          nextCursor: page?.nextCursor ?? null,
-        }));
-        cursorRef.current = page?.nextCursor ?? null;
-        setHasMore(!!page?.nextCursor);
+        setHistoryMessages((prev) => {
+          // The first page replaces (the state was cleared during the
+          // render-phase reset above); older pages prepend. Dedupe by id so a
+          // live message that also landed in history cannot duplicate.
+          const byId = new Map<string, MessageContext>();
+          for (const row of rows) byId.set(row.id, row);
+          if (!isInitial) {
+            for (const row of prev?.messages ?? []) {
+              if (!byId.has(row.id)) byId.set(row.id, row);
+            }
+          }
+          return {
+            messages: [...byId.values()],
+            nextCursor: page?.nextCursor ?? null,
+          };
+        });
+        const nextCursor = page?.nextCursor ?? null;
+        // Guard against a server that ignores `beforeSeq` (or returns the same
+        // cursor): stop paginating instead of letting scroll events loop.
+        const madeProgress =
+          isInitial ||
+          (rows.length > 0 &&
+            (nextCursor === null || beforeSeq === null || nextCursor < beforeSeq));
+        cursorRef.current = nextCursor;
+        setHasMore(!!nextCursor && madeProgress);
       } catch (err) {
         if (alive) setError(err instanceof Error ? err.message : String(err));
       } finally {
         if (alive) {
+          loadingRef.current = false;
           setLoadingHistory(false);
           setLoadingMore(false);
         }
@@ -92,7 +123,8 @@ export function useHistoryMessages(userId: string | null, refreshKey = 0) {
   }, [attempt, userId, streamKey]);
 
   const loadMore = React.useCallback(() => {
-    if (!userId || !hasMore || loadingHistory || loadingMore) return;
+    if (!userId || !hasMore || loadingHistory || loadingMore || loadingRef.current) return;
+    loadingRef.current = true;
     setError(null);
     setLoadingMore(true);
     setAttempt((n) => n + 1);

@@ -16,9 +16,6 @@ import {
     removeLocalMessages,
 } from './local-messages'
 
-// Must match the page size the API returns for `type: 'history'`.
-const PAGE_SIZE = 50
-
 // Reconnect backoff: 1s, 2s, 4s, ... capped at 15s, giving up after ~10 tries.
 const RECONNECT_BASE_MS = 1_000
 const RECONNECT_MAX_MS = 15_000
@@ -41,7 +38,6 @@ type ServerFrame = {
     timestamp?: number
     success?: boolean
     message?: string
-    hasMore?: boolean
     roomId?: string
     toUserId?: string
     peerId?: string | null
@@ -53,13 +49,6 @@ type ServerFrame = {
         fileUrl: string
         thumbUrl: string
     }>
-    messages?: Array<{
-        id: string
-        seq: number
-        from: string
-        text: string
-        timestamp: number
-    }>
 }
 
 export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
@@ -67,23 +56,13 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
     const viewerId = userData?.userId ?? null
     const [messages, setMessages] = useState<MessageContext[]>([])
     const [connection, setConnection] = useState(false)
-    const [loadingMore, setLoadingMore] = useState(false)
-    const [hasMore, setHasMore] = useState(false)
     const wsRef = useRef<WebSocket | null>(null)
     // store the user message temporary
     const pendingRef = useRef<MessageProps[]>([])
-    const lastSeqRef = useRef(0)
     // Server echoes every message back to us (including our own), so the id is
     // what stops duplicates from a history backfill racing a live message.
     // Ids (not seqs) are the key because a multi-file upload shares one seq.
     const seenIdsRef = useRef<Set<string>>(new Set())
-    const historyRequestedRef = useRef(false)
-    // Oldest seq currently in the list; the cursor for the next older page.
-    const oldestSeqRef = useRef<number | null>(null)
-    const hasMoreRef = useRef(false)
-    const historyLoadingRef = useRef(false)
-    // Cursor of the in-flight backwards request (null = initial/forward load).
-    const pendingBeforeSeqRef = useRef<number | null>(null)
     // Latest target/event callback for callbacks that outlive a single render.
     const toUserIdRef = useRef<string | null>(toUserId)
     const viewerIdRef = useRef<string | null>(viewerId)
@@ -121,11 +100,6 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
             if (!socket || socket.readyState !== WebSocket.OPEN) return false
             socket.send(JSON.stringify(payload))
             return true
-        }
-
-        const requestHistory = (payload: Record<string, unknown>) => {
-            if (!send({ type: 'history', ...payload })) return
-            historyLoadingRef.current = true
         }
 
         const scheduleReconnect = () => {
@@ -229,7 +203,6 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                     if (seq <= 0) return
                     if (seenIdsRef.current.has(id)) return
                     seenIdsRef.current.add(id)
-                    lastSeqRef.current = Math.max(lastSeqRef.current, seq)
                     // The server persisted this message (normal send or a
                     // retried local one): its local-only copy is no longer needed.
                     removeLocalMessages(
@@ -259,18 +232,7 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                         msg.toUserId === toUserIdRef.current
                     ) {
                         joinPendingRef.current = false
-                        const active = toUserIdRef.current
-
-                        send({ type: 'mark_read', toUserId: active })
-
-                        // First connection: open on the newest page. Reconnect:
-                        // fill the gap since the newest message we already have.
-                        if (historyRequestedRef.current && lastSeqRef.current > 0) {
-                            requestHistory({ lastSeq: lastSeqRef.current })
-                        } else {
-                            historyRequestedRef.current = true
-                            requestHistory({})
-                        }
+                        send({ type: 'mark_read', toUserId: toUserIdRef.current })
                     }
                     setConnection(true)
                     return
@@ -306,69 +268,8 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                     }
 
                     if (next.length === 0) return
-                    lastSeqRef.current = Math.max(lastSeqRef.current, seq)
                     setMessages(prev => mergeMessagesByTimestamp(prev, next))
                     send({ type: 'mark_read', toUserId: toUserIdRef.current, seq })
-                    return
-                }
-
-                if (msg.type === 'history') {
-                    // A response for the previous contact can still be in flight
-                    // when the user switches conversations on the same socket.
-                    if (!toUserIdRef.current || joinPendingRef.current) return
-                    const rows: MessageContext[] = (msg.messages ?? []).map((m) => ({
-                        id: m.id,
-                        seq: m.seq,
-                        from: m.from,
-                        text: m.text,
-                        createdAt: toIso(m.timestamp),
-                    }))
-                    const requestedBefore = pendingBeforeSeqRef.current
-
-                    historyLoadingRef.current = false
-                    pendingBeforeSeqRef.current = null
-                    setLoadingMore(false)
-
-                    let added = 0
-                    for (const m of rows) {
-                        if (!seenIdsRef.current.has(m.id)) added += 1
-                        seenIdsRef.current.add(m.id)
-                        lastSeqRef.current = Math.max(lastSeqRef.current, m.seq)
-                    }
-                    // A history row proves the message reached the server; any
-                    // matching local-only copy is now superseded by that row.
-                    removeLocalMessages(
-                        viewerIdRef.current,
-                        toUserIdRef.current,
-                        rows.map((m) => m.id),
-                    )
-
-                    if (rows.length > 0) {
-                        // Rows arrive ascending, so [0] is the oldest in the page.
-                        const oldest = rows[0].seq
-                        oldestSeqRef.current =
-                            oldestSeqRef.current === null
-                                ? oldest
-                                : Math.min(oldestSeqRef.current, oldest)
-                    }
-
-                    let more =
-                        typeof msg.hasMore === 'boolean'
-                            ? msg.hasMore
-                            : rows.length >= PAGE_SIZE
-
-                    // A backwards page that adds nothing means the cursor is
-                    // exhausted (also stops an infinite loop against a server
-                    // that ignores `beforeSeq`).
-                    if (requestedBefore !== null && added === 0) more = false
-
-                    hasMoreRef.current = more
-                    setHasMore(more)
-
-                    // Merge rather than replace: live messages and local-only
-                    // blocked messages can already be on screen while the
-                    // backfill is in flight. Merge by timestamp, dedupe by id.
-                    setMessages(prev => mergeMessagesByTimestamp(prev, rows))
                     return
                 }
 
@@ -392,10 +293,6 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                 if (wsRef.current !== socket) return
                 wsRef.current = null
                 setConnection(false)
-                // A dead socket must not block pagination forever.
-                historyLoadingRef.current = false
-                pendingBeforeSeqRef.current = null
-                setLoadingMore(false)
                 scheduleReconnect()
             }
 
@@ -447,15 +344,7 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
     useEffect(() => {
         setMessages([])
         seenIdsRef.current = new Set()
-        lastSeqRef.current = 0
         pendingRef.current = []
-        historyRequestedRef.current = false
-        oldestSeqRef.current = null
-        hasMoreRef.current = false
-        historyLoadingRef.current = false
-        pendingBeforeSeqRef.current = null
-        setHasMore(false)
-        setLoadingMore(false)
 
         const active = toUserId
         const socket = wsRef.current
@@ -557,48 +446,15 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
         return retriveMedia(mediaId);
     }
 
-    // Fetch the page of messages immediately older than what we already have.
-    // Called from the scroll container when the user reaches the top; the
-    // guards live in refs so repeated scroll events can't stack requests.
-    const loadMore = () => {
-        const ws = wsRef.current
-        if (!ws || ws.readyState !== WebSocket.OPEN) return
-        if (!hasMoreRef.current || historyLoadingRef.current) return
-
-        const beforeSeq = oldestSeqRef.current
-        if (!beforeSeq) return
-
-        historyLoadingRef.current = true
-        pendingBeforeSeqRef.current = beforeSeq
-        setLoadingMore(true)
-        ws.send(JSON.stringify({ type: 'history', beforeSeq }))
-    }
-
-    // Drop the local list and re-open on the newest page. Used after "clear
-    // chat" / "delete chat", where the server's per-user clear cursor hides
-    // everything up to the action and the next history page may be empty.
+    // Drop the live rows and this device's local-only messages. Used after
+    // "clear chat" / "delete chat"; ChatProvider also refreshes HTTP history.
     const refreshMessages = () => {
-        // Clear/delete chat also hides this device's local-only messages for
-        // the conversation; blocking itself never calls this.
         clearLocalMessages(viewerIdRef.current, toUserIdRef.current)
         setMessages([])
         seenIdsRef.current = new Set()
-        lastSeqRef.current = 0
-        oldestSeqRef.current = null
-        hasMoreRef.current = false
-        historyLoadingRef.current = false
-        pendingBeforeSeqRef.current = null
-        setHasMore(false)
-        setLoadingMore(false)
-
-        const ws = wsRef.current
-        if (toUserIdRef.current && ws && ws.readyState === WebSocket.OPEN) {
-            historyLoadingRef.current = true
-            ws.send(JSON.stringify({ type: 'history' }))
-        }
     }
 
-    return ({ sendMessage, showMediaFiles, loadMore, refreshMessages, messages, connection, loadingMore, hasMore });
+    return ({ sendMessage, showMediaFiles, refreshMessages, messages, connection });
 }
 
 export default RoomConnection;
