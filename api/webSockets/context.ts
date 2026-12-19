@@ -1,4 +1,5 @@
 import mqtt from 'mqtt'
+import { randomUUID } from 'crypto'
 import { WebSocket, WebSocketServer } from 'ws'
 import { clients, roomIdSubs } from './interfaces'
 
@@ -12,6 +13,10 @@ import { clients, roomIdSubs } from './interfaces'
 
 const BROKER = process.env.BROKER || '127.0.0.1'
 const BROKER_PORT = process.env.BROKER_PORT || 1883
+
+// Identifies this process on MQTT topics so an instance can ignore its own
+// echo after it already delivered the event to local sockets.
+export const INSTANCE_ID = randomUUID()
 
 export const wss = new WebSocketServer({
     noServer: true,

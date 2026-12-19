@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { prisma } from '../../lib/prisma.ts';
+import type { Prisma } from '../../generated/prisma/client.ts';
 
 // --- Rooms ---
 
@@ -98,15 +99,16 @@ async function isUserInRoom(roomId: string, userId: string) {
     return (await getUserRoomId(userId)) === roomId;
 }
 
-// Atomic sequence counter, one row per room.
-async function getNextRoomSeq(tx, roomId: string) {
+// Atomic sequence counter, one row per room. Must run inside the caller's
+// transaction so the row lock it takes covers the write that uses the seq.
+async function getNextRoomSeq(tx: Prisma.TransactionClient, roomId: string) {
   const room = await tx.room.upsert({
     where: { id: roomId },
-    create: { id: roomId, lastSeq: 1 },
-    update: { lastSeq: { increment: 1 } },
-    select: { lastSeq: true },
+    create: { id: roomId, lastseq: 1 },
+    update: { lastseq: { increment: 1 } },
+    select: { lastseq: true },
   });
-  return room.lastSeq;
+  return room.lastseq;
 }   
 
 // --- Messages ---
@@ -118,15 +120,21 @@ type Message = {
     roomId: string,
     fromId: string,
     text: string,
-    seq: number,
     timestamp: Date,
 }
 
+/**
+ * @dev Allocate the room's next seq and write the row in ONE transaction.
+ * Returns the stored row so the caller can broadcast the seq that was
+ * actually written.
+ */
 async function insertMessage(msg: Message) {
-    const { id, roomId, fromId, text, seq, timestamp } = msg;
-    await prisma.$transaction(async (tx)=>{
-        const seq = await db.getNextRoomSeq(tx, roomId);
-        return prisma.message.create({
+    const { id, roomId, fromId, text, timestamp } = msg;
+
+    return prisma.$transaction(async (tx) => {
+        const seq = await getNextRoomSeq(tx, roomId);
+
+        return tx.message.create({
             data: {
                 id,
                 roomId,
@@ -135,6 +143,7 @@ async function insertMessage(msg: Message) {
                 seq,
                 createdAt: timestamp,
             },
+            select: { id: true, seq: true, createdAt: true },
         });
     });
 }

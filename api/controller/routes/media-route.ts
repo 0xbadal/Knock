@@ -7,7 +7,6 @@ import { broadcast } from '../utils/ws';
 import { v4 as uuidv4 } from 'uuid';
 import { ParsedForm } from "../file-upload/interfaces";
 import db from "../utils/rooms";
-import { prisma } from "@/api/lib/prisma";
 
 const mediaRouter = Router();
 
@@ -123,7 +122,10 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
         }
 
         // One database row per uploaded file, using the real metadata from the
-        // upload pipeline instead of the client's first-file fields.
+        // upload pipeline instead of the client's first-file fields. Each row
+        // already committed its own seq, so the frame just carries the newest
+        // one: the client stores it as its `lastSeq` cursor, and a lower value
+        // would make a reconnect re-fetch these files.
         const mediaRows = await Promise.all(files.map((file) =>
             uploadFileInDatabase(
                 fromUserId,
@@ -137,28 +139,26 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
             )
         ));
 
-        prisma.$transaction(async (tx)=>{
-            const seq = await db.getNextRoomSeq(tx, roomId);
-            const timestamp = Date.now()
-            
-            // Broadcast the uploaded files to the receiver via websocket. Scoped to
-            // the DM room so other users never see this conversation's metadata.
-            broadcast({
-                type: 'media_uploaded',
-                id: uuidv4(), // message id
-                seq: seq,
-                from: fromUserId,
-                files: mediaRows.map((row: MediaRow) => ({
-                    ...toMediaMetadata(row),
-                    mediaId: row.id, // media id the client uses to fetch the file
-                    fileName: row.fileName,
-                })),
-                timestamp: timestamp,
-                success: true,
-            }, roomId);
-        });
-            
-            return res.json({ success: true, count: files.length });
+        const seq = mediaRows.reduce((max, row) => Math.max(max, row.seq), 0)
+
+        const timestamp = Date.now()
+        // Broadcast the uploaded files to the receiver via websocket. Scoped to
+        // the DM room so other users never see this conversation's metadata.
+        broadcast({
+            type: 'media_uploaded',
+            id: uuidv4(), // message id
+            seq: seq,
+            from: fromUserId,
+            files: mediaRows.map((row) => ({
+                ...toMediaMetadata(row),
+                mediaId: row.id, // media id the client uses to fetch the file
+                fileName: row.fileName,
+            })),
+            timestamp,
+            success: true,
+        }, roomId);
+
+        return res.json({ success: true, count: files.length });
     } catch (err) {
         console.error(`File transfer failed, ${err}`);
         if (!res.headersSent) {

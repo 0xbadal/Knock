@@ -3,15 +3,16 @@ import { prisma } from "../lib/prisma"
 import db from '../controller/utils/rooms';
 
 /**
- * Persist one uploaded file.
+ * Persist one uploaded file and return the stored row.
  */
 export async function uploadFileInDatabase(
     fromUserId: string, toUserId: string, roomId: string, fileName: string,
     filePath: string, fileSize: number, thumbPath: string, fileType: string
 ) {
-    await prisma.$transaction(async (tx)=>{
-    const seq = await db.getNextRoomSeq(tx, roomId);
-        return prisma.media.create({
+    return await prisma.$transaction(async (tx) => {
+        const seq = await db.getNextRoomSeq(tx, roomId);
+
+        return tx.media.create({
             data: {
                 id: uuidv4(),
                 roomId: roomId,
@@ -69,13 +70,14 @@ export function getMediaFileFromDatabase(mediaId: string, userId: string) {
  * The query matches both directions: a message can be sent by either user, so
  * filtering only on `fromId` would hide half of the conversation.
  */
-export function getMediaMetadataFromDatabase(userId: string, contactId: string) {
+export function getMediaMetadataFromDatabase(userId: string, contactId: string, afterSeq = 0) {
     return prisma.media.findMany({
         where: {
             OR: [
                 { fromId: userId, contactId },
                 { fromId: contactId, contactId: userId },
             ],
+            ...(afterSeq > 0 ? { seq: { gt: afterSeq } } : {}),
         },
         orderBy: { createdAt: 'desc' },
         select: {

@@ -89,6 +89,7 @@ export type MqttPayload = {
     seq?: number
     timestamp?: number
     status?: string
+    origin?: string
 }
 
 // Message types for the presence protocol

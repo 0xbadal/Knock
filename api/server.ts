@@ -15,7 +15,7 @@ import { mediaRouter } from '@/api/controller/routes/media-route'
 import { contactActionsRouter } from './controller/routes/contact-actions-route'
 import { jwtSecret, requireAuth } from '@/api/controller/middleware/auth'
 
-import { broadcastToRoom, mqttClient, sendError, wss } from './webSockets/context'
+import { broadcastToRoom, INSTANCE_ID, mqttClient, sendError, wss } from './webSockets/context'
 import { MqttPayload, MessageTypes, SocketVars, userIdBySocket, WsMessage } from './webSockets/interfaces'
 import { handleAuthenticate } from './webSockets/auth'
 import { handleDisconnect, handleJoin } from './webSockets/connections'
@@ -24,6 +24,8 @@ import { handleAddMember, handleCreateGroup, handleRemoveMember } from './webSoc
 import { handleGetPresence, handleSubscribe, handleUnsubscribe } from './webSockets/Tracker/presence'
 import { handleSetStatus } from './webSockets/Tracker/status'
 import { handleHeartbeat, stopHeartbeatChecker } from './webSockets/Tracker/heartbeat'
+import { prisma } from './lib/prisma'
+import { historyRouter } from './controller/routes/history-route'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -208,8 +210,12 @@ mqttClient.on('message', (topic, payload) => {
     }
 
     if (kind === 'receive') {
-        // Fan out to every socket in the room, including the sender. The client
-        // dedupes on seq, so echoing back to us is what confirms the message.
+        // This instance's own publish was already broadcast locally right
+        // after commit. Skipping the echo avoids sending every message twice.
+        if (msg.origin === INSTANCE_ID) return
+
+        // Fan out to sockets in the room. With several server instances, this
+        // is how one instance's message reaches sockets on the others.
         broadcastToRoom(roomId, {
             type: 'message',
             id: msg.id,
@@ -236,6 +242,7 @@ app.use(authRouter)
 app.use(dataRouter)
 app.use(roomRouter)
 app.use(mediaRouter)
+app.use(historyRouter)
 app.use(contactActionsRouter)
 app.use(
     '/local-s3/uploads', requireAuth,
@@ -246,9 +253,26 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
     res.status(500).json({ error: "Something went wrong, please try again" });
 })
 
-httpServer.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
-})
+// --- Server setup --------------------------------------------------------
+
+async function startServer() {
+    try {
+        // Establish database connection before accepting requests
+        await prisma.$connect();
+
+        console.log("Database connected successfully");
+
+        httpServer.listen(port, () => {
+            console.log(`Server listening on port ${port}`);
+        });
+
+    } catch (error) {
+        console.error("Database connection failed:", error);
+        process.exit(1);
+    }
+}
+
+startServer();
 
 // --- Shutdown ------------------------------------------------------------
 let shuttingDown = false

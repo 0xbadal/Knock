@@ -1,9 +1,14 @@
 import type { WebSocket } from 'ws'
 import { v4 as uuidv4 } from 'uuid'
 import db from '../controller/utils/rooms'
-import { mqttClient, sendError } from './context'
-import { clients, SocketVars, WsMessage } from './interfaces'
 import { prisma } from '../lib/prisma'
+import {
+    broadcastToRoom,
+    INSTANCE_ID,
+    mqttClient,
+    sendError,
+} from './context'
+import { clients, SocketVars, WsMessage } from './interfaces'
 
 /**
  * @dev Persist and fan out one text message.
@@ -44,33 +49,50 @@ export async function handleMessage(ws: WebSocket, msg: WsMessage) {
     }
 
     const id = uuidv4()
-    prisma.$transaction(async (tx) => {
+    const timestamp = Date.now()
 
-        const seq = await db.getNextRoomSeq(tx, room)
-        const timestamp = Date.now()
-
-        // Persist first: if MQTT is down the message still exists for backfill.
-        await db.insertMessage({
+    // One transaction owns both the seq allocation and the insert (see
+    // insertMessage). Nothing else may open a transaction touching this room's
+    // counter row, or the two deadlock on its lock.
+    let saved: { id: string; seq: number; createdAt: Date }
+    try {
+        saved = await db.insertMessage({
             id,
             roomId: room,
             fromId: fromUserId,
             text,
-            seq,
             timestamp: new Date(timestamp),
         })
+    } catch (err) {
+        console.error('Failed to persist message:', err instanceof Error ? err.message : err)
+        sendError(ws, 'Could not send message')
+        return
+    }
 
-        // Publish under the wildcard the room subscribed to (chat/<room>/+/receive)
-        // so the broker echoes it back to every socket in the room, us included.
-        // The middle segment is the user id, not the username: usernames are
-        // user-controlled and may contain '/', '+', '#' and break the topic.
-        mqttClient.publish(`chat/${room}/${fromUserId}/receive`, JSON.stringify({
-            id,
-            from: fromUserId,
-            text,
-            seq,
-            timestamp,
-        }), { qos: 1 })
-    });
+    // Fan out only after the row is committed, so nobody receives a seq that a
+    // rollback would erase.
+    const frame = {
+        type: 'message',
+        id: saved.id,
+        from: fromUserId,
+        text,
+        seq: saved.seq,
+        timestamp: saved.createdAt.getTime(),
+    }
+
+    // Deliver to sockets connected to this process immediately. Recipients must
+    // not depend on the MQTT broker being reachable for live delivery; if it is
+    // down, `publish` below only queues the packet and never echoes it back.
+    broadcastToRoom(room, frame)
+
+    // Also publish for other server instances bridged through MQTT. The
+    // wildcard subscription is `chat/<room>/+/receive`, so the middle segment
+    // is the user id (usernames may contain '/', '+', '#'). `origin` lets this
+    // instance skip its own echo, which it already delivered above.
+    mqttClient.publish(`chat/${room}/${fromUserId}/receive`, JSON.stringify({
+        ...frame,
+        origin: INSTANCE_ID,
+    }), { qos: 1 })
 }
 
 /**
