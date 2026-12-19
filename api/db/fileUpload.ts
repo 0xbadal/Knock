@@ -58,6 +58,7 @@ export function getMediaFileFromDatabase(mediaId: string, userId: string) {
             fileType: true,
             filePath: true,
             thumbnail: true,
+            seq: true,
             fileSize: true,
             createdAt: true,
         }

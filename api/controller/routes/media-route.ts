@@ -142,6 +142,21 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
 
         const seq = mediaRows.reduce((max, row) => Math.max(max, row.seq), 0)
 
+        // Mirror the WebSocket message path: if the recipient deleted this
+        // chat, their new incoming media re-opens it as a fresh conversation.
+        try {
+            const restored = await db.ensureContactForRecipient(toUserId, fromUserId, roomId)
+            if (restored) {
+                sendToUser(toUserId, {
+                    type: 'contacts_changed',
+                    roomId,
+                    peerId: fromUserId,
+                })
+            }
+        } catch (err) {
+            console.error('Failed to restore media recipient contact:', err)
+        }
+
         // Mark the sender read (they are in the conversation). The recipient is
         // only auto-read when their socket is already sitting in this room.
         await db.markRoomRead(roomId, fromUserId, seq).catch((err) => {
@@ -211,6 +226,13 @@ mediaRouter.get('/api/users/retriveMedia/:id', requireAuth, async (req, res) => 
         // The requester must still belong to the room the file was sent in.
         if (!(await db.isUserInRoom(file.roomId, userId))) {
             return res.status(403).json({ success: false, error: 'Forbidden' });
+        }
+
+        // A one-sided clear/delete hides the media row for this user as well;
+        // opening it by direct id must not bypass the clear cursor.
+        const clearedUpToSeq = await db.getClearedUpToSeq(userId, file.roomId);
+        if (file.seq <= clearedUpToSeq) {
+            return res.status(404).json({ success: false, error: 'Not found' });
         }
 
         return res.status(200).json({ success: true, ...toMediaMetadata(file) });

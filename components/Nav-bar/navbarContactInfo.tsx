@@ -12,8 +12,10 @@ import {
   X,
 } from "lucide-react";
 
+import { useRouter } from "next/navigation";
 import { useUserContactInfo } from "@/app/api/_providers/contact-provider";
 import { useChat } from "@/app/api/_providers/chat-provider";
+import { useSidebarDataProvider } from "@/app/api/_providers/sidebar-provider";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -47,8 +49,10 @@ const initials = (name: string | undefined) =>
     .toUpperCase() || "?";
 
 export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
+  const router = useRouter();
   const { userContactInfo, refresh: refreshContacts } = useUserContactInfo();
   const { selectedContact, setSelectedContact, refreshMessages } = useChat();
+  const { refresh: refreshSidebar } = useSidebarDataProvider();
   const contacts = userContactInfo ?? [];
 
   const [open, setOpen] = useState(false);
@@ -118,6 +122,21 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
     notify(`${displayName} blocked`, "success", "You won't see messages from this contact anymore.");
   };
 
+  // Close the deleted conversation and refresh the sidebar immediately,
+  // whether the delete came from this drawer or the nested edit drawer.
+  const closeDeletedConversation = (contactId: string | undefined) => {
+    if (contactId && selectedContact?.toUserId === contactId) {
+      setSelectedContact(null);
+    }
+    refreshSidebar();
+    if (
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).has("contact")
+    ) {
+      router.replace("/chat");
+    }
+  };
+
   // Delete chat, removes the contact user chat and contact user from user contact list as well.
   const [deleteChat, setDeletedChat] = useState(false);
   const handleDeleteChat = async () => {
@@ -128,12 +147,10 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       return;
     }
     // The contact row is gone server-side: close the drawer, drop it from the
-    // contact list, and deselect it if it was the open conversation.
-    if (selectedContact?.toUserId === selected?.contactId) {
-      setSelectedContact(null);
-    }
+    // contact list, and drop it from the sidebar without a manual refresh.
     setOpen(false);
     refreshContacts();
+    closeDeletedConversation(selected?.contactId);
     notify("Chat deleted", "success", "The chat was removed from your contact.");
   };
 
@@ -189,10 +206,8 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
             number={selected?.number}
             refresh={refreshContacts}
             onDeleted={() => {
-              if (selectedContact?.toUserId === selected?.contactId) {
-                setSelectedContact(null);
-              }
               setOpen(false);
+              closeDeletedConversation(selected?.contactId);
             }}
           />
         </DrawerHeader>

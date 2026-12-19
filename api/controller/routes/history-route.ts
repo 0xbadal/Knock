@@ -236,6 +236,12 @@ historyRouter.get("/api/media/:mediaId/content", requireAuth,
                 return res.status(404).json({ error: 'Forbidden' });
             }
 
+            // A one-sided clear/delete hides older media for this user, even
+            // if the media id is requested directly.
+            if (media.seq <= await db.getClearedUpToSeq(userId, media.roomId)) {
+                return res.sendStatus(404);
+            }
+
             // Set response headers.
             res.setHeader(
                 "Content-Type",

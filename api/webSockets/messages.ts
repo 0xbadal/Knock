@@ -71,6 +71,24 @@ export async function handleMessage(ws: WebSocket, msg: WsMessage) {
         return
     }
 
+    // If the recipient previously deleted this chat while the sender kept the
+    // contact, this new message starts a fresh conversation for the recipient.
+    // Their clear cursor stays in place, so older messages stay hidden.
+    if (peerId) {
+        try {
+            const restored = await db.ensureContactForRecipient(peerId, fromUserId, room)
+            if (restored) {
+                sendToUser(peerId, {
+                    type: 'contacts_changed',
+                    roomId: room,
+                    peerId: fromUserId,
+                })
+            }
+        } catch (err) {
+            console.error('Failed to restore recipient contact:', err instanceof Error ? err.message : err)
+        }
+    }
+
     // Fan out only after the row is committed, so nobody receives a seq that a
     // rollback would erase.
     const frame = {
@@ -176,18 +194,27 @@ export async function handleHistory(ws: WebSocket, msg: WsMessage) {
         return
     }
 
+    const fromUserId = SocketVars.get(ws)?.userId
+    if (!fromUserId) {
+        sendError(ws, 'Not authenticated')
+        return
+    }
+    // Re-check on every read: a contact deleted after joining must not keep
+    // receiving history from this room.
+    if (!(await db.isUserInRoom(info.roomId, fromUserId))) {
+        sendError(ws, 'Not authorized for this room')
+        return
+    }
+
     const beforeSeq = Number(msg.beforeSeq)
     const lastSeq = Number(msg.lastSeq ?? 0)
 
     // A one-sided "clear chat" stores the room seq at clear time; anything at
     // or below it must stay hidden for this user, including after a reconnect.
-    const fromUserId = SocketVars.get(ws)?.userId
-    const cleared = fromUserId
-        ? await prisma.chatClear.findUnique({
-            where: { userId_roomId: { userId: fromUserId, roomId: info.roomId } },
-            select: { clearedUpToSeq: true },
-        })
-        : null
+    const cleared = await prisma.chatClear.findUnique({
+        where: { userId_roomId: { userId: fromUserId, roomId: info.roomId } },
+        select: { clearedUpToSeq: true },
+    })
     const afterSeq = cleared?.clearedUpToSeq ?? 0
 
     // Older page: walk backwards from the oldest message the client

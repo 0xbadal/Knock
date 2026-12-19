@@ -82,13 +82,33 @@ async function getClearedUpToSeq(userId: string, roomId: string) {
     return cleared?.clearedUpToSeq ?? 0;
 }
 
+async function hasContact(userId: string, contactId: string) {
+    const contact = await prisma.contacts.findUnique({
+        where: { userId_contactId: { userId, contactId } },
+        select: { id: true },
+    });
+    return Boolean(contact);
+}
+
+/**
+ * A user only belongs in a DM while they still have the other participant in
+ * their own contact list. Deleting a chat removes that row for the caller
+ * only, so this is what stops stale UI/API/WS calls from reaching the old
+ * conversation. The personal room (`dm:<self>`) has no contact row.
+ */
 async function isUserInRoom(roomId: string, userId: string) {
     if (!roomId || !userId) return false;
 
-    // Direct message: the roomId encodes both participants.
     if (roomId.startsWith('dm:')) {
         const parts = roomId.split(':');
-        if (parts[1] === userId || parts[2] === userId) return true;
+        if (parts.length === 2) return parts[1] === userId;
+        if (parts.length !== 3) return false;
+
+        const [, first, second] = parts;
+        if (first !== userId && second !== userId) return false;
+        const peerId = first === userId ? second : first;
+        if (!peerId || peerId === userId) return false;
+        return hasContact(userId, peerId);
     }
 
     // Group: the creator, a member row, or a plain room assignment.
@@ -97,6 +117,41 @@ async function isUserInRoom(roomId: string, userId: string) {
     }
 
     return (await getUserRoomId(userId)) === roomId;
+}
+
+/**
+ * Re-open a one-sided deleted DM for the recipient when the other participant
+ * (who still has the contact) sends a message or media. Their ChatClear cursor
+ * stays in place, so only content after the deletion is visible to them.
+ *
+ * Returns true only when a missing contact row was actually created.
+ */
+async function ensureContactForRecipient(userId: string, contactId: string, roomId: string) {
+    if (!userId || !contactId || userId === contactId) return false;
+
+    const existing = await prisma.contacts.findUnique({
+        where: { userId_contactId: { userId, contactId } },
+        select: { id: true },
+    });
+    if (existing) return false;
+
+    const sender = await prisma.user.findUnique({
+        where: { id: contactId },
+        select: { username: true },
+    });
+
+    await prisma.contacts.upsert({
+        where: { userId_contactId: { userId, contactId } },
+        create: {
+            userId,
+            contactId,
+            roomId,
+            contactName: sender?.username ?? null,
+        },
+        update: {},
+    });
+
+    return true;
 }
 
 /**
@@ -357,6 +412,7 @@ const db = {
     hasBlockBetween,
     getClearedUpToSeq,
     isUserInRoom,
+    ensureContactForRecipient,
     markRoomRead,
     getNextRoomSeq,
     insertMessage,

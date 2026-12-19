@@ -9,6 +9,7 @@ import {
     reportUserSchema,
 } from '../utils/zod_validation.ts';
 import db from '@/api/controller/utils/rooms.ts';
+import { sendToUser } from '@/api/webSockets/context.ts';
 
 const contactActionsRouter = Router();
 
@@ -240,6 +241,15 @@ contactActionsRouter.delete('/api/users/deletechat', requireAuth, async (req: Re
         });
 
         if (!outcome) return res.status(404).json({ error: 'Contact not found' });
+
+        // The caller's open chat page (and any other tabs they have open) must
+        // drop the conversation immediately. The other participant is left
+        // untouched: deleting is one-sided.
+        sendToUser(target.userId, {
+            type: 'contacts_changed',
+            roomId: target.roomId,
+            peerId: target.contactId,
+        });
 
         return res.status(200).json({ deleted: true });
     } catch (err) {

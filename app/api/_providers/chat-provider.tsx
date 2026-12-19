@@ -62,8 +62,27 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, [contactNumber, userContactInfo])
 
-  // A manual pick always wins over the deep link.
-  const activeContact = selectedContact ?? deepLinkedContact
+  // A manual pick always wins over the deep link, but only while that contact
+  // is still in the contact list. Deleting a chat removes the contact row, so
+  // this closes the conversation as soon as the refreshed list arrives (or
+  // immediately when the delete handler clears the selection).
+  const [trackedContacts, setTrackedContacts] = React.useState(userContactInfo)
+  if (userContactInfo !== trackedContacts) {
+    setTrackedContacts(userContactInfo)
+    if (
+      userContactInfo &&
+      selectedContact &&
+      !userContactInfo.some((contact) => contact.contactId === selectedContact.toUserId)
+    ) {
+      setSelectedContact(null)
+    }
+  }
+
+  const selectedStillSaved = selectedContact
+    ? !userContactInfo ||
+      userContactInfo.some((contact) => contact.contactId === selectedContact.toUserId)
+    : false
+  const activeContact = (selectedStillSaved ? selectedContact : null) ?? deepLinkedContact
 
   // The socket stays open with no conversation selected so user-scoped events
   // (invite accepted, message in another room) refresh the lists live.
