@@ -1,4 +1,5 @@
-import { ApiResult, Contacts, ContactInfo, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo, MessageContext, MessagePage, UserSidebarData, SidebarPage } from "@/components/types/interfaces";
+import { ApiResult, Contacts, ContactInfo, InviteLinkResult, joinRoomList, ProfileInfo, UserInfo, SidebarPage } from "@/components/types/interfaces";
+import { HistoryMessagesProps } from "../../_providers/message-provider";
 import { authFetch } from "../http/auth-fetch";
 
 // Reused while a request is still in flight so concurrent callers (two
@@ -9,7 +10,6 @@ let contactInfoRequest: Promise<ApiResult<ContactInfo[]>> | null = null;
 let invitelinkrequest: Promise<ApiResult<InviteLinkResult>> | null = null;
 let joinroomrequest: Promise<ApiResult<joinRoomList>> | null = null;
 let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null = null;
-let userMessagesRequest: Promise<ApiResult<MessagePage>> | null = null;
 let userSidebarDataRequest: Promise<ApiResult<SidebarPage>> | null = null;
 
 export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ exist: boolean }>> {
@@ -135,34 +135,111 @@ export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
     return contactInfoRequest;
 }
 
-export async function get_userHistoryMessages(cursor: number, limit: number, conversationId: string | null): Promise<ApiResult<MessagePage>> {
+/** One entry in the server's merged message/media timeline. */
+type HistoryItem = {
+    id: string;
+    seq: number;
+    type: 'message' | 'media';
+    text?: string;
+    createdAt: string;
+    sender?: { id: string; username: string; avatar: string | null } | null;
+    file?: { name: string; size: number; type: string; downloadUrl: string } | null;
+};
+
+/** Wire shape of GET /api/users/:conversationId/history. */
+type HistoryResponse = {
+    items: HistoryItem[];
+    pageInfo: { hasMore: boolean; nextCursor: number | null };
+};
+
+// Keyed by URL: one shared slot would hand conversation A's page to B.
+const historyRequests = new Map<string, Promise<ApiResult<HistoryMessagesProps>>>();
+
+/**
+ * @dev One page of a conversation's history, oldest-to-newest.
+ *
+ * `beforeSeq` is the server's cursor (the seq of the oldest item already
+ * loaded); pass `null` for the newest page. The server returns `items` from
+ * two tables merged into one timeline, which is mapped onto the shape the
+ * message list renders.
+ */
+export async function get_userHistoryMessages(
+    beforeSeq: number | null,
+    limit: number,
+    conversationId: string | null,
+): Promise<ApiResult<HistoryMessagesProps>> {
+    // Guard here as well as in the caller: an empty id used to produce
+    // `/api/users//history`, which Next collapsed and answered with a 404.
+    if (!conversationId) {
+        return { status: 400, ok: false, error: "No conversation selected" };
+    }
+
     const params = new URLSearchParams();
-    if (cursor) params.set('cursor', String(cursor));
+    // The handler rejects beforeSeq < 1, so "newest page" must omit it.
+    if (beforeSeq !== null && beforeSeq > 0) params.set('beforeSeq', String(beforeSeq));
     if (limit) params.set('limit', String(limit));
 
-    if (userMessagesRequest) return userMessagesRequest;
+    const url = `/api/users/${encodeURIComponent(conversationId)}/history?${params.toString()}`;
 
-    userMessagesRequest = (async () => {
+    const inFlight = historyRequests.get(url);
+    if (inFlight) return inFlight;
+
+    const request = (async (): Promise<ApiResult<HistoryMessagesProps>> => {
         try {
-            const response = await fetch(`/api/users/${conversationId}/history/${params}`, {
+            const response = await authFetch(url, {
                 method: "GET",
                 credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ cursor, limit }),
             });
 
-            const data = response.ok ? ((await response.json()) as MessagePage) : undefined;
-            return { status: response.status, ok: response.ok, data };
+            if (!response.ok) {
+                const body = await response.json().catch(() => undefined) as { error?: string } | undefined;
+                return { status: response.status, ok: false, error: body?.error };
+            }
+
+            const body = (await response.json()) as HistoryResponse;
+            const items = body.items ?? [];
+
+            return {
+                status: response.status,
+                ok: true,
+                data: {
+                    // Older pages are prepended by the caller, so each page is
+                    // returned in the order the list expects (oldest first).
+                    messages: items.map((item) => ({
+                        id: item.id,
+                        seq: item.seq,
+                        from: item.sender?.id ?? '',
+                        ...(item.type === 'media'
+                            ? {
+                                file: {
+                                    mediaId: item.id,
+                                    mimeType: item.file?.type ?? '',
+                                    size: item.file?.size ?? 0,
+                                    fileName: item.file?.name ?? '',
+                                    fileUrl: item.file?.downloadUrl ?? '',
+                                    // The content endpoint streams the file; the
+                                    // thumbnail is not part of this payload.
+                                    thumbUrl: '',
+                                },
+                            }
+                            : { text: item.text ?? '' }),
+                        createdAt: new Date(item.createdAt).toISOString(),
+                    })),
+                    nextCursor: body.pageInfo?.nextCursor ?? null,
+                },
+            };
         } catch (error) {
             throw new Error(`Something went wrong! status: ${error}`);
         } finally {
-            userMessagesRequest = null;
+            historyRequests.delete(url);
         }
     })();
 
-    return userMessagesRequest;
+    historyRequests.set(url, request);
+    return request;
 }
 
 export async function get_inviteLink(): Promise<ApiResult<InviteLinkResult>> {

@@ -15,14 +15,16 @@ function authUserId(req: Request): string | undefined {
 /**
  * @info send the metadata of file and messages in chronologically (oldest to newest) to desplay it on message card in clint side.
  */
-historyRouter.get("/api/users/:id/history", requireAuth,
+historyRouter.get("/api/users/:conversationId/history", requireAuth,
     async (req: Request, res: Response, next: NextFunction) => {
 
         try {
             const userId = authUserId(req);
-            if (!userId && typeof userId !== "string") return res.status(400).json({ error: "Invalid request" });
+            if (!userId || typeof userId !== "string") return res.status(400).json({ error: "Invalid request" });
 
-            const { toUserId } = req.params;
+            // Express 5 types a named param as `string | string[]`.
+            const toUserId = paramValue(req.params.conversationId);
+            if (!toUserId) return res.status(400).json({ error: "Invalid conversation" });
 
             // Validate pagination parameters
             const requestedLimit = Number(req.query.limit ?? 50);
@@ -47,29 +49,35 @@ historyRouter.get("/api/users/:id/history", requireAuth,
                 }
             }
 
-            const roomId = await db.getUserRoomId(userId);
-            if (!roomId) return res.status(401).json({ error: 'No room associated' });
+            // `conversationId` is the other user's id for a DM, or a room id
+            // when the caller already has one (group conversations). The
+            // requester's own `User.room` is not the conversation room.
+            const roomId =
+                toUserId.startsWith('dm:') || toUserId.startsWith('grp_') || toUserId.startsWith('group:')
+                    ? toUserId
+                    : db.getDirectRoomId(userId, toUserId);
 
-            // authorize first
-            const membership = await prisma.roomMember.findUnique({
-                where: { roomId_userId: { roomId, userId } },
-            });
-            if (!membership) return res.status(403).json({ error: "Not a member" });
-
-            // Check whether the user belongs to this room.
-            const canAccess = await db.isUserInRoom(
-                roomId,
-                userId
-            );
-
-            if (!canAccess) {
-                return res.sendStatus(403);
+            // Membership is the authorization. A RoomMember row only exists
+            // for groups, so requiring one here would 403 every DM.
+            if (!(await db.isUserInRoom(roomId, userId))) {
+                return res.status(403).json({ error: "Not a member" });
             }
 
-            // Build the sequence filter.
-            const cursorFilter = beforeSeq === undefined
-                ? {}
-                : { seq: { lt: beforeSeq } };
+            // One-sided "clear chat": rows at or below the caller's cursor stay
+            // hidden from them but remain in the room for the other user.
+            const cleared = await prisma.chatClear.findUnique({
+                where: { userId_roomId: { userId, roomId } },
+                select: { clearedUpToSeq: true },
+            });
+            const clearedUpToSeq = cleared?.clearedUpToSeq ?? 0;
+
+            // Build the sequence filter (clear cursor + pagination cursor).
+            const seqFilter: { gt?: number; lt?: number } = {};
+            if (clearedUpToSeq > 0) seqFilter.gt = clearedUpToSeq;
+            if (beforeSeq !== undefined) seqFilter.lt = beforeSeq;
+            const cursorFilter = Object.keys(seqFilter).length > 0
+                ? { seq: seqFilter }
+                : {};
 
             // Fetch both types of records.
             const [messages, media] = await Promise.all([
@@ -161,7 +169,7 @@ historyRouter.get("/api/users/:id/history", requireAuth,
                 }))
             ];
 
-            // Sort all events together.
+            // Sort all events together, descending order (newest first).
             events.sort((a, b) => b.seq - a.seq);
 
             // Determine whether older records exist.
@@ -270,3 +278,5 @@ historyRouter.get("/api/media/:mediaId/content", requireAuth,
         }
     }
 );
+
+export { historyRouter }
