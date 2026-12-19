@@ -123,7 +123,7 @@ export function handleDisconnect(ws: WebSocket) {
                             lastSeen: new Date().toISOString(),
                             connectionCount: 0,
                         })
-                        broadcastPresenceUpdate(userId)
+                        void broadcastPresenceUpdate(userId)
                     }
 
                     console.log(`User went offline: ${userId}`)

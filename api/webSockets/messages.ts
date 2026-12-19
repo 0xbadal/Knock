@@ -1,4 +1,4 @@
-import type { WebSocket } from 'ws'
+import { WebSocket } from 'ws'
 import { v4 as uuidv4 } from 'uuid'
 import db from '../controller/utils/rooms'
 import { prisma } from '../lib/prisma'
@@ -41,16 +41,47 @@ export async function handleMessage(ws: WebSocket, msg: WsMessage) {
         return
     }
 
-    // A block in either direction silences the DM. Without this the blocked
-    // user could keep writing even though the blocker's contact drawer says
-    // they are blocked.
+    // Keep a valid client-supplied id so the optimistic local bubble and the
+    // server echo dedupe; fall back to a server uuid for older clients.
+    const id = typeof msg.id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(msg.id)
+        ? msg.id
+        : uuidv4()
+    const clientTimestamp = typeof msg.timestamp === 'number'
+        && Number.isFinite(msg.timestamp)
+        && msg.timestamp > 0
+        ? Math.floor(msg.timestamp)
+        : undefined
+
+    // A block in either direction silences the DM. This check happens BEFORE
+    // any persistence, read cursor update, restore event, broadcast, MQTT
+    // publish or log. The blocked send gets the same successful shape and no
+    // indication why it was discarded; the recipient sees nothing at all.
     const peerId = db.getDirectRoomPeer(room, fromUserId)
     if (peerId && (await db.hasBlockBetween(fromUserId, peerId))) {
-        sendError(ws, 'You cannot message this contact')
+        const timestamp = clientTimestamp ?? Date.now()
+        if (ws.readyState === WebSocket.OPEN) {
+            // Sender-only synthetic echo (seq 0 marks it local-only on the
+            // client). Nothing is stored, queued or replayed.
+            ws.send(JSON.stringify({
+                type: 'message',
+                id,
+                from: fromUserId,
+                text,
+                seq: 0,
+                timestamp,
+            }))
+            ws.send(JSON.stringify({
+                type: 'inbox_updated',
+                roomId: room,
+                peerId,
+                from: fromUserId,
+                seq: 0,
+                timestamp,
+            }))
+        }
         return
     }
 
-    const id = uuidv4()
     const timestamp = Date.now()
 
     // One transaction owns both the seq allocation and the insert (see

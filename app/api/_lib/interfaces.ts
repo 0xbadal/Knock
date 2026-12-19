@@ -26,6 +26,8 @@ export type MessageProps = {
     files?: FileList | File[];
     form?: FormData;
     userId: string | null;
+    id?: string;
+    timestamp?: number;
 }
 
 export type UploadedFileProps = {
@@ -37,6 +39,8 @@ export type UploadedFileProps = {
     thumbUrl: string;
 }
 
+export type MessageStatus = "sent" | "delivered" | "read";
+
 export interface MessageContext {
   id: string;
   from: string;
@@ -45,4 +49,8 @@ export interface MessageContext {
   record?: FormData;
   seq: number;
   createdAt: string;
+  // Local-only (blocked-sender) messages stay at `sent`; nothing ever marks
+  // them delivered/read because the server discarded them.
+  status?: MessageStatus;
+  localOnly?: boolean;
 }

@@ -79,6 +79,11 @@ historyRouter.get("/api/users/:conversationId/history", requireAuth,
                 ? { seq: seqFilter }
                 : {};
 
+            // Hide the sender's avatar for anyone who blocked the requester.
+            const blockedMe = await db.getUsersBlocking(userId);
+            const senderView = <T extends { id: string; username: string; avatar: string | null } | null | undefined>(sender: T) =>
+                sender ? { ...sender, avatar: blockedMe.has(sender.id) ? null : sender.avatar } : sender;
+
             // Fetch both types of records.
             const [messages, media] = await Promise.all([
                 await prisma.message.findMany({
@@ -148,7 +153,7 @@ historyRouter.get("/api/users/:conversationId/history", requireAuth,
                     type: "message",
                     text: message.text,
                     createdAt: message.createdAt,
-                    sender: message.user
+                    sender: senderView(message.user)
                 })),
 
                 ...media.map(file => ({
@@ -156,7 +161,7 @@ historyRouter.get("/api/users/:conversationId/history", requireAuth,
                     seq: file.seq,
                     type: "media",
                     createdAt: file.createdAt,
-                    sender: file.sender,
+                    sender: senderView(file.sender),
 
                     file: {
                         name: file.fileName,

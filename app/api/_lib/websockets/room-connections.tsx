@@ -3,9 +3,18 @@
 import type { SendMessage } from '@/components/features/Message/interfaces'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { useUser } from '@/app/api/_providers/user-provider'
 import { retriveMedia, uploadMediaFile } from '../nodejs/upload-file'
 import type { MessageContext, MessageProps, RoomConnectionProps, UserRealtimeEvent } from '../interfaces'
 import { ActivityDetector } from './activity-detaction'
+import {
+    addLocalMessage,
+    clearLocalMessages,
+    createLocalMessageId,
+    mergeMessagesByTimestamp,
+    readLocalMessages,
+    removeLocalMessages,
+} from './local-messages'
 
 // Must match the page size the API returns for `type: 'history'`.
 const PAGE_SIZE = 50
@@ -54,6 +63,8 @@ type ServerFrame = {
 }
 
 export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
+    const { data: userData } = useUser()
+    const viewerId = userData?.userId ?? null
     const [messages, setMessages] = useState<MessageContext[]>([])
     const [connection, setConnection] = useState(false)
     const [loadingMore, setLoadingMore] = useState(false)
@@ -75,6 +86,8 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
     const pendingBeforeSeqRef = useRef<number | null>(null)
     // Latest target/event callback for callbacks that outlive a single render.
     const toUserIdRef = useRef<string | null>(toUserId)
+    const viewerIdRef = useRef<string | null>(viewerId)
+    viewerIdRef.current = viewerId
     const onUserEventRef = useRef(onUserEvent)
     onUserEventRef.current = onUserEvent
     // True after a join request until its matching `status` ack arrives.
@@ -154,7 +167,13 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                 for (const data of queued) {
                     if (!active || data.userId !== active) continue
                     if (data.text) {
-                        socket.send(JSON.stringify({ type: 'message', text: data.text, toUserId: active }))
+                        socket.send(JSON.stringify({
+                            type: 'message',
+                            text: data.text,
+                            toUserId: active,
+                            ...(data.id ? { id: data.id } : {}),
+                            ...(data.timestamp ? { timestamp: data.timestamp } : {}),
+                        }))
                     }
                     if (data.files?.length) {
                         void uploadMediaFile(Array.from(data.files), data.text ?? '', active)
@@ -204,16 +223,27 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                     const { id, from, text } = msg
                     const seq = Number(msg.seq) || 0
                     if (typeof id !== 'string' || typeof from !== 'string' || typeof text !== 'string') return
+                    // Synthetic echo for a blocked send: keep the optimistic
+                    // local-only copy, never advance the room cursor / mark
+                    // read, and never treat it as a delivered server row.
+                    if (seq <= 0) return
                     if (seenIdsRef.current.has(id)) return
                     seenIdsRef.current.add(id)
                     lastSeqRef.current = Math.max(lastSeqRef.current, seq)
-                    setMessages(prev => [...prev, {
+                    // The server persisted this message (normal send or a
+                    // retried local one): its local-only copy is no longer needed.
+                    removeLocalMessages(
+                        viewerIdRef.current,
+                        toUserIdRef.current,
+                        [id],
+                    )
+                    setMessages(prev => mergeMessagesByTimestamp(prev, [{
                         id,
                         seq,
                         from,
                         text,
                         createdAt: toIso(msg.timestamp),
-                    }])
+                    }]))
                     // The conversation is open, so this message is already seen.
                     send({ type: 'mark_read', toUserId: toUserIdRef.current, seq })
                     return
@@ -277,7 +307,7 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
 
                     if (next.length === 0) return
                     lastSeqRef.current = Math.max(lastSeqRef.current, seq)
-                    setMessages(prev => [...prev, ...next])
+                    setMessages(prev => mergeMessagesByTimestamp(prev, next))
                     send({ type: 'mark_read', toUserId: toUserIdRef.current, seq })
                     return
                 }
@@ -305,6 +335,13 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                         seenIdsRef.current.add(m.id)
                         lastSeqRef.current = Math.max(lastSeqRef.current, m.seq)
                     }
+                    // A history row proves the message reached the server; any
+                    // matching local-only copy is now superseded by that row.
+                    removeLocalMessages(
+                        viewerIdRef.current,
+                        toUserIdRef.current,
+                        rows.map((m) => m.id),
+                    )
 
                     if (rows.length > 0) {
                         // Rows arrive ascending, so [0] is the oldest in the page.
@@ -328,15 +365,10 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                     hasMoreRef.current = more
                     setHasMore(more)
 
-                    // Merge rather than replace: live messages can land while the
-                    // backfill is in flight. Keyed by id so a multi-file upload
-                    // (one seq, several ids) is not collapsed.
-                    setMessages(prev => {
-                        const byId = new Map<string, MessageContext>()
-                        for (const m of prev) byId.set(m.id, m)
-                        for (const m of rows) byId.set(m.id, m)
-                        return [...byId.values()].sort((a, b) => a.seq - b.seq || a.id.localeCompare(b.id))
-                    })
+                    // Merge rather than replace: live messages and local-only
+                    // blocked messages can already be on screen while the
+                    // backfill is in flight. Merge by timestamp, dedupe by id.
+                    setMessages(prev => mergeMessagesByTimestamp(prev, rows))
                     return
                 }
 
@@ -439,20 +471,68 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
         if (open) socket.send(JSON.stringify({ type: 'join', toUserId: active }))
     }, [toUserId])
 
+    // Rehydrate device-local (blocked-sender) messages for the open
+    // conversation. Merged with whatever server history/live rows arrive.
+    useEffect(() => {
+        if (!toUserId || !viewerId) return
+        const local = readLocalMessages(viewerId, toUserId)
+        if (local.length > 0) {
+            setMessages(prev => mergeMessagesByTimestamp(prev, local))
+        }
+    }, [toUserId, viewerId])
+
     const sendMessage: SendMessage = async (text, files, record) => {
         if (!text && !record && !files?.length) return;
         if (!toUserId) throw new Error('toUserId is not set');
         const ws = wsRef.current
+        const viewer = viewerIdRef.current
+
+        let localId: string | undefined
+        let localTimestamp: number | undefined
+
+        if (text) {
+            // Optimistic local copy: rendered immediately and persisted on this
+            // device. A normal server echo (seq > 0) replaces it; a blocked
+            // send's synthetic echo (seq 0) leaves it local-only at "sent".
+            localId = createLocalMessageId()
+            localTimestamp = Date.now()
+            const localMessage: MessageContext = {
+                id: localId,
+                from: viewer ?? '',
+                text,
+                seq: 0,
+                createdAt: new Date(localTimestamp).toISOString(),
+                status: 'sent',
+                localOnly: true,
+            }
+            if (viewer) {
+                addLocalMessage(viewer, toUserId, localMessage)
+                setMessages(prev => mergeMessagesByTimestamp(prev, [localMessage]))
+            }
+        }
 
         if (!ws || ws.readyState !== WebSocket.OPEN) {
             // Not connected yet; replay these once the socket opens.
-            pendingRef.current.push({ text, files, form: record, userId: toUserId })
+            pendingRef.current.push({
+                text,
+                files,
+                form: record,
+                userId: toUserId,
+                ...(localId ? { id: localId } : {}),
+                ...(localTimestamp ? { timestamp: localTimestamp } : {}),
+            })
             return
         }
 
-        if (text) {
+        if (text && localId) {
             // Sending normal text (UTF-8) messages in JSON format
-            ws.send(JSON.stringify({ type: 'message', text, toUserId }));
+            ws.send(JSON.stringify({
+                type: 'message',
+                text,
+                toUserId,
+                id: localId,
+                timestamp: localTimestamp,
+            }));
         }
 
         if (files && files.length > 0) {
@@ -498,6 +578,9 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
     // chat" / "delete chat", where the server's per-user clear cursor hides
     // everything up to the action and the next history page may be empty.
     const refreshMessages = () => {
+        // Clear/delete chat also hides this device's local-only messages for
+        // the conversation; blocking itself never calls this.
+        clearLocalMessages(viewerIdRef.current, toUserIdRef.current)
         setMessages([])
         seenIdsRef.current = new Set()
         lastSeqRef.current = 0

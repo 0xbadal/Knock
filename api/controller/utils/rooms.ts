@@ -71,6 +71,26 @@ async function hasBlockBetween(userIdA: string, userIdB: string) {
     return Boolean(block);
 }
 
+// Users `blockerId` has blocked. Used to expose `blockedByMe` and to suppress
+// the blocker's presence/updates from those users.
+async function getBlockedByUser(blockerId: string) {
+    const rows = await prisma.block.findMany({
+        where: { blockerId },
+        select: { blockedId: true },
+    });
+    return new Set(rows.map((row: { blockedId: string }) => row.blockedId));
+}
+
+// Users who have blocked `userId`. Their profile photo and presence must be
+// hidden from `userId` without telling `userId` that a block happened.
+async function getUsersBlocking(userId: string) {
+    const rows = await prisma.block.findMany({
+        where: { blockedId: userId },
+        select: { blockerId: true },
+    });
+    return new Set(rows.map((row: { blockerId: string }) => row.blockerId));
+}
+
 // Seq at which this user last cleared the room. Messages/media at or below it
 // are hidden for that user only.
 async function getClearedUpToSeq(userId: string, roomId: string) {
@@ -410,6 +430,8 @@ const db = {
     getGroupRoomId,
     getDirectRoomPeer,
     hasBlockBetween,
+    getBlockedByUser,
+    getUsersBlocking,
     getClearedUpToSeq,
     isUserInRoom,
     ensureContactForRecipient,

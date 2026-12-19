@@ -69,6 +69,10 @@ export type WsMessage = {
     // message / read cursor
     text?: string
     seq?: number
+    // Optional client-supplied id/timestamp so the optimistic local row and
+    // the server echo share one identity.
+    id?: string
+    timestamp?: number
 
     // history
     beforeSeq?: number

@@ -39,25 +39,32 @@ dataRouter.get('/api/users/userContactInfo', requireAuth, async (req: Request, r
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
-    const contacts = await prisma.contacts.findMany({
-        where: { userId },
-        select: {
-            userId: true,
-            contactId: true,
-            contactName: true,
-            contact: {
-                select: { username: true, number: true, avatar: true },
+    const [contacts, blockedByMe, blockedMe] = await Promise.all([
+        prisma.contacts.findMany({
+            where: { userId },
+            select: {
+                userId: true,
+                contactId: true,
+                contactName: true,
+                contact: {
+                    select: { username: true, number: true, avatar: true },
+                },
             },
-        },
-        orderBy: { createdAt: 'asc' },
-    });
+            orderBy: { createdAt: 'asc' },
+        }),
+        db.getBlockedByUser(userId),
+        db.getUsersBlocking(userId),
+    ]);
 
     return res.status(200).json(
         contacts.map(({ contactId, contactName, contact }) => ({
             contactId: contactId,
             username: contactName ?? contact.username,
-            avatar: contact.avatar ?? "",
+            // Hide the profile photo of a contact who blocked the caller.
+            // Never expose the reverse (`blockedMe`) flag to the caller.
+            avatar: blockedMe.has(contactId) ? "" : (contact.avatar ?? ""),
             number: contact.number,
+            blockedByMe: blockedByMe.has(contactId),
         })),
     );
 });
@@ -72,40 +79,43 @@ dataRouter.get('/api/users/userSidebarInfo', requireAuth, async (req: Request, r
     });
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    const contacts = await prisma.contacts.findMany({
-        where: { userId },
-        select: {
-            contactId: true,
-            contactName: true,
-            roomId: true,
-            createdAt: true,
-            contact: {
-                select: { username: true, avatar: true },
-            },
-            room: {
-                select: {
-                    messages: {
-                        orderBy: { seq: 'desc' },
-                        take: 1,
-                        select: { text: true, createdAt: true, seq: true },
-                    },
-                    media: {
-                        orderBy: { seq: 'desc' },
-                        take: 1,
-                        select: { fileName: true, createdAt: true, seq: true },
-                    },
-                    members: {
-                        where: { userId },
-                        select: { lastReadSeq: true },
-                    },
-                    chatClears: {
-                        where: { userId },
-                        select: { clearedUpToSeq: true },
+    const [contacts, blockedMe] = await Promise.all([
+        prisma.contacts.findMany({
+            where: { userId },
+            select: {
+                contactId: true,
+                contactName: true,
+                roomId: true,
+                createdAt: true,
+                contact: {
+                    select: { username: true, avatar: true },
+                },
+                room: {
+                    select: {
+                        messages: {
+                            orderBy: { seq: 'desc' },
+                            take: 1,
+                            select: { text: true, createdAt: true, seq: true },
+                        },
+                        media: {
+                            orderBy: { seq: 'desc' },
+                            take: 1,
+                            select: { fileName: true, createdAt: true, seq: true },
+                        },
+                        members: {
+                            where: { userId },
+                            select: { lastReadSeq: true },
+                        },
+                        chatClears: {
+                            where: { userId },
+                            select: { clearedUpToSeq: true },
+                        },
                     },
                 },
             },
-        },
-    });
+        }),
+        db.getUsersBlocking(userId),
+    ]);
 
     const rows = await Promise.all(contacts.map(async (c) => {
         const lastMessage = c.room.messages[0] ?? null;
@@ -149,7 +159,7 @@ dataRouter.get('/api/users/userSidebarInfo', requireAuth, async (req: Request, r
         return {
             toUserId: c.contactId,
             toUsername: c.contactName ?? c.contact?.username ?? 'Unknown contact',
-            toUserAvatar: c.contact?.avatar ?? "",
+            toUserAvatar: blockedMe.has(c.contactId) ? "" : (c.contact?.avatar ?? ""),
             lastMessage: last?.text ?? "",
             lastMessageAt: lastAt ? lastAt.toISOString() : null,
             unreadCount: unreadMessages + unreadMedia,

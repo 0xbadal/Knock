@@ -6,6 +6,8 @@ import { getMediaFileFromDatabase, getMediaMetadataFromDatabase, uploadFileInDat
 import { broadcast } from '../utils/ws';
 import { isUserJoinedRoom, sendToUser } from '../../webSockets/context';
 import { v4 as uuidv4 } from 'uuid';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
 import { ParsedForm } from "../file-upload/interfaces";
 import db from "../utils/rooms";
 
@@ -112,14 +114,27 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
             return res.status(401).json({ success: false, count: files.length });
         }
 
-        // Same block rule as the WebSocket message path: a blocked pair cannot
-        // keep exchanging files through the HTTP uploader.
+        // Same block rule as the WebSocket message path. Check before any DB
+        // write, read update, restore event, broadcast or inbox notification.
+        // The response is deliberately identical to a successful upload so
+        // the blocked sender gets no error/notice; nothing is persisted.
         if (await db.hasBlockBetween(fromUserId, toUserId)) {
-            return res.status(403).json({
-                success: false,
-                count: 0,
-                error: 'You cannot message this contact',
-            });
+            if (service === "DISK") {
+                // The multipart parser writes files before all fields are
+                // available; remove those discarded bytes best-effort.
+                await Promise.all(files.flatMap((file) =>
+                    [file.filePath, file.thumbPath]
+                        .filter(Boolean)
+                        .map(async (relativePath) => {
+                            try {
+                                await fsp.unlink(path.resolve('./local-s3/uploads', relativePath));
+                            } catch {
+                                /* already gone / not a disk path */
+                            }
+                        }),
+                ));
+            }
+            return res.status(200).json({ success: true, count: files.length });
         }
 
         // One database row per uploaded file, using the real metadata from the

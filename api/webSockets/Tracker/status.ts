@@ -7,7 +7,7 @@ import { broadcastPresenceUpdate } from './presence'
  * @dev Allows users to change their presence status and broadcasts the change
  * to interested parties.
  */
-export function handleSetStatus(ws: WebSocket, newStatus: unknown) {
+export async function handleSetStatus(ws: WebSocket, newStatus: unknown) {
     const vars = SocketVars.get(ws)
     if (!vars?.userId) {
         sendError(ws, 'Not authenticated')
@@ -40,7 +40,7 @@ export function handleSetStatus(ws: WebSocket, newStatus: unknown) {
         lastSeen: new Date().toISOString(),
     })
 
-    broadcastPresenceUpdate(vars.userId)
+    await broadcastPresenceUpdate(vars.userId)
 
     ws.send(JSON.stringify({
         type: 'status_updated',

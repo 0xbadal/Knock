@@ -83,8 +83,11 @@ export type Contacts = {
 export type ContactInfo = {
   contactId: string;   // the other user's id
   username: string;    // contactName ?? username
-  avatar: string;      // other user's User.avatar ("" when null)
+  avatar: string;      // other user's User.avatar ("" when null or hidden)
   number: string;      // other user's number
+  // True only when the signed-in user blocked this contact. The reverse
+  // (whether this contact blocked the signed-in user) is never exposed.
+  blockedByMe?: boolean;
 };
 
 export interface ProfileInfo {

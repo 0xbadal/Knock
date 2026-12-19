@@ -34,7 +34,7 @@ import {
 import { EditContact } from "../features/Profile/editContact";
 import ImageModal from "../features/Profile/imageViewer";
 import { MediaViewer } from "../features/Profile/media/mediaViewer";
-import { blockUser, clearUserChat, deleteUserChat, reportUser } from "@/app/api/_lib/nodejs/navbar";
+import { blockUser, clearUserChat, deleteUserChat, reportUser, unblockUser } from "@/app/api/_lib/nodejs/navbar";
 import { AlertButton } from "./alertButtons";
 import { EventMessage } from "./eventMessage";
 import { UserAvatar } from "./UserAvatar";
@@ -119,7 +119,19 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
       notify(`Couldn't block ${displayName}`, "error", result.error);
       return;
     }
+    // Refresh so the composer immediately shows the blocked notice.
+    refreshContacts();
     notify(`${displayName} blocked`, "success", "You won't see messages from this contact anymore.");
+  };
+
+  const handleUnblockUser = async () => {
+    const result = await unblockUser(displayNumber);
+    if (!result.ok) {
+      notify(`Couldn't unblock ${displayName}`, "error", result.error);
+      return;
+    }
+    refreshContacts();
+    notify(`${displayName} unblocked`, "success", "You can send messages to this contact again.");
   };
 
   // Close the deleted conversation and refresh the sidebar immediately,
@@ -272,19 +284,29 @@ export function NavbarContactInfo({ isMobile }: NavbarContactInfoProps) {
             />
           }
 
-          <ActionRow
-            tone="danger"
-            icon={<CircleOff />}
-            label={`Block ${displayName}`}
-            onClick={() => { setBlockedUser(true) }}
-          />
-          {blockedUser &&
-            <AlertButton
-              title={"Block user"}
-              open={blockedUser}
-              onOpenChange={setBlockedUser}
-              onConfirm={handleBlockUser}
-            />}
+          {selected?.blockedByMe ? (
+            <ActionRow
+              icon={<CircleOff />}
+              label={`Unblock ${displayName}`}
+              onClick={handleUnblockUser}
+            />
+          ) : (
+            <>
+              <ActionRow
+                tone="danger"
+                icon={<CircleOff />}
+                label={`Block ${displayName}`}
+                onClick={() => { setBlockedUser(true) }}
+              />
+              {blockedUser &&
+                <AlertButton
+                  title={"Block user"}
+                  open={blockedUser}
+                  onOpenChange={setBlockedUser}
+                  onConfirm={handleBlockUser}
+                />}
+            </>
+          )}
 
           <ActionRow
             tone="danger"

@@ -143,6 +143,32 @@ contactActionsRouter.post('/api/users/blockuser', requireAuth, async (req: Reque
 });
 
 /**
+ * POST|DELETE /api/users/unblockuser
+ *
+ * Lifts the caller's own block. Only the row where the caller is the blocker is
+ * removed; the other user's block (if any) stays in place. The unblocked user
+ * is not notified: blocking/unblocking is not announced to the blocked side.
+ */
+async function handleUnblock(req: Request, res: Response) {
+    try {
+        const target = await resolveContact(req, res);
+        if (!target) return;
+
+        await prisma.block.deleteMany({
+            where: { blockerId: target.userId, blockedId: target.contactId },
+        });
+
+        return res.status(200).json({ unblocked: true });
+    } catch (err) {
+        console.error('Unblocking user failed:', err);
+        return res.status(500).json({ error: 'Could not unblock this contact' });
+    }
+}
+
+contactActionsRouter.post('/api/users/unblockuser', requireAuth, handleUnblock);
+contactActionsRouter.delete('/api/users/unblockuser', requireAuth, handleUnblock);
+
+/**
  * DELETE /api/users/reportuser
  *
  * Stores a report against the contact. Repeated reports by the same user

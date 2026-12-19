@@ -54,7 +54,7 @@ export function handleAuthenticate(ws: WebSocket) {
     }))
 
     if (isNewConnection) {
-        broadcastPresenceUpdate(userId)
+        void broadcastPresenceUpdate(userId)
         console.log(`User authenticated: ${userId} (${sockets.size} connections)`)
     }
 }

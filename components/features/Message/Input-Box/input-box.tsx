@@ -13,10 +13,18 @@ import { useVoiceRecorder } from "./hooks/useVoiceRecorder";
 import useFileUpload from "./hooks/useFileUpload";
 import { FileUploadPreview } from "./file-upload-preview";
 import { ChatInputProps } from "../interfaces";
+import { useChat } from "@/app/api/_providers/chat-provider";
+import { useUserContactInfo } from "@/app/api/_providers/contact-provider";
 
 export function ChatInput(
   { onSend }
     : ChatInputProps) {
+  const { selectedContact } = useChat();
+  const { userContactInfo } = useUserContactInfo();
+  const activeContactInfo = userContactInfo?.find(
+    (contact) => contact.contactId === selectedContact?.toUserId,
+  );
+  const blockedByMe = activeContactInfo?.blockedByMe === true;
 
   const { text, setText, textareaRef, fileInputRef } = useInputBox()
   const { recording, setRecording, record, setRecord, recordBlob, setRecordBlob, recorderRef } = useVoiceRecorder()
@@ -33,6 +41,7 @@ export function ChatInput(
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (blockedByMe) return;
 
     const files = attachments.map((a) => a.file);
     if (!text && !record && files.length === 0) return; // only block if everything is empty
@@ -172,6 +181,15 @@ export function ChatInput(
           </div>
         )}
 
+        {blockedByMe && (
+          <p
+            role="status"
+            className="px-4 pt-3 text-xs font-medium text-muted-foreground"
+          >
+            You blocked this contact. Unblock to send a message.
+          </p>
+        )}
+
         {/* Textarea */}
         <div className="px-4 pt-4">
           <textarea
@@ -179,8 +197,10 @@ export function ChatInput(
             value={text ?? ""}
             name="input-field"
             rows={1}
+            disabled={blockedByMe}
             onChange={handleTextareaChange}
             onKeyDown={(e) => {
+              if (blockedByMe) return;
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 e.currentTarget.form?.requestSubmit();
@@ -196,6 +216,7 @@ export function ChatInput(
               placeholder:text-muted-foreground
               outline-none
               leading-7
+              disabled:cursor-not-allowed disabled:opacity-60
             "
           />
         </div>
@@ -204,12 +225,13 @@ export function ChatInput(
         <div className="flex items-center justify-between px-3 pb-3 pt-2">
 
           {/* Left actions, file upload option appear here */}
-          <div className="flex items-center gap-1">
+          <div className={`flex items-center gap-1 ${blockedByMe ? "pointer-events-none opacity-50" : ""}`}>
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx"
               multiple
+              disabled={blockedByMe}
               className="hidden"
               onChange={handleFileUpload}
             />
@@ -217,6 +239,7 @@ export function ChatInput(
             {/* Attach button, badge shows how many files are queued */}
             <button
               type="button"
+              disabled={blockedByMe}
               onClick={() => fileInputRef.current?.click()}
               aria-label="Attach image"
               aria-pressed={hasAttachments}
@@ -255,8 +278,22 @@ export function ChatInput(
           </div>
 
           {/* Right action, mic or submit button appear here */}
-          <div>
-            {text.trim() || record || hasAttachments ? (
+          <div className={blockedByMe ? "pointer-events-none opacity-50" : ""}>
+            {blockedByMe ? (
+              <button
+                type="button"
+                disabled
+                aria-label="Send message"
+                className="
+                  flex h-10 w-10 items-center justify-center
+                  rounded-xl
+                  bg-primary text-primary-foreground
+                  shadow-sm shadow-primary/25
+                "
+              >
+                <SendHorizontal size={19} />
+              </button>
+            ) : text.trim() || record || hasAttachments ? (
               <button
                 type="submit"
                 aria-label="Send message"

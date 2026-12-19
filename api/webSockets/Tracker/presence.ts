@@ -6,6 +6,7 @@
 
 import type { WebSocket } from 'ws'
 import { sendError, wss } from '../context'
+import db from '../../controller/utils/rooms'
 import { MessageTypes, PresenceEntry, PresenceStatus, presenceStore, SocketVars } from '../interfaces'
 
 /** Collapse a client-supplied value into a clean list of user ids. */
@@ -14,8 +15,8 @@ function cleanUserIds(userIds: unknown): string[] {
     return userIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
 }
 
-function presenceOf(userId: string): PresenceEntry {
-    return presenceStore.get(userId) ?? {
+function offlinePresenceOf(userId: string): PresenceEntry {
+    return {
         userId,
         status: PresenceStatus.OFFLINE,
         lastSeen: null,
@@ -24,7 +25,21 @@ function presenceOf(userId: string): PresenceEntry {
     }
 }
 
-export function handleSubscribe(ws: WebSocket, userIds: unknown) {
+function presenceOf(userId: string): PresenceEntry {
+    return presenceStore.get(userId) ?? offlinePresenceOf(userId)
+}
+
+/**
+ * Presence for `ids` as visible to `viewerId`: anyone who blocked the viewer
+ * is reported offline (no last seen), without announcing the block.
+ */
+async function visiblePresences(ids: string[], viewerId: string): Promise<PresenceEntry[]> {
+    if (ids.length === 0) return []
+    const blockers = await db.getUsersBlocking(viewerId)
+    return ids.map((id) => blockers.has(id) ? offlinePresenceOf(id) : presenceOf(id))
+}
+
+export async function handleSubscribe(ws: WebSocket, userIds: unknown) {
     const vars = SocketVars.get(ws)
 
     if (!vars?.userId) {
@@ -40,9 +55,10 @@ export function handleSubscribe(ws: WebSocket, userIds: unknown) {
     const ids = cleanUserIds(userIds)
     for (const userId of ids) vars.subscribedUsers.add(userId)
 
+    const presences = await visiblePresences(ids, vars.userId)
     ws.send(JSON.stringify({
         type: MessageTypes.PRESENCE_LIST,
-        presences: ids.map(presenceOf),
+        presences,
     }))
 }
 
@@ -58,7 +74,7 @@ export function handleUnsubscribe(ws: WebSocket, userIds: unknown) {
 }
 
 // Get presence for specific users without subscribing
-export function handleGetPresence(ws: WebSocket, userIds: unknown) {
+export async function handleGetPresence(ws: WebSocket, userIds: unknown) {
     const vars = SocketVars.get(ws)
 
     if (!vars?.userId) {
@@ -71,19 +87,29 @@ export function handleGetPresence(ws: WebSocket, userIds: unknown) {
         return
     }
 
+    const presences = await visiblePresences(cleanUserIds(userIds), vars.userId)
     ws.send(JSON.stringify({
         type: MessageTypes.PRESENCE_LIST,
-        presences: cleanUserIds(userIds).map(presenceOf),
+        presences,
     }))
 }
 
 /**
  * @dev When a user's presence changes, notify subscribers and the user's own
- * other tabs.
+ * other tabs. Users this user blocked must not receive the update.
  */
-export function broadcastPresenceUpdate(userId: string) {
+export async function broadcastPresenceUpdate(userId: string) {
     const presence = presenceStore.get(userId)
     if (!presence) return
+
+    let blockedViewers: Set<string>
+    try {
+        blockedViewers = await db.getBlockedByUser(userId)
+    } catch {
+        // Presence is best-effort; never leak a blocked user's update if the
+        // lookup fails.
+        return
+    }
 
     const updateStr = JSON.stringify({
         type: MessageTypes.PRESENCE_UPDATE,
@@ -95,6 +121,7 @@ export function broadcastPresenceUpdate(userId: string) {
 
         const vars = SocketVars.get(ws)
         if (!vars) continue
+        if (vars.userId !== userId && blockedViewers.has(vars.userId)) continue
 
         if (vars.subscribedUsers.has(userId) || vars.userId === userId) {
             ws.send(updateStr)
