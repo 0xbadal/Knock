@@ -66,8 +66,9 @@ export type WsMessage = {
     toUserId?: string
     roomId?: string
 
-    // message
+    // message / read cursor
     text?: string
+    seq?: number
 
     // history
     beforeSeq?: number
@@ -96,7 +97,9 @@ export type MqttPayload = {
 export const MessageTypes = {
     // Client to server
     JOIN: 'join',
+    LEAVE: 'leave',
     MESSAGE: 'message',
+    MARK_READ: 'mark_read',
     HISTORY: 'history',
     REMOVE_MEMBER: 'remove_member',
     ADD_MEMBER: 'add_member',

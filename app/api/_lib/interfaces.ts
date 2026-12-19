@@ -1,7 +1,25 @@
 /**
  * @Note From room-connections.tsx
  */
-export type RoomConnectionProps = { toUserId: string | null }
+export type UserRealtimeEvent =
+  | {
+      type: "inbox_updated"
+      roomId?: string
+      peerId?: string | null
+      from?: string
+      seq?: number
+      timestamp?: number
+    }
+  | {
+      type: "contacts_changed"
+      roomId?: string
+      peerId?: string | null
+    }
+
+export type RoomConnectionProps = {
+  toUserId: string | null
+  onUserEvent?: (event: UserRealtimeEvent) => void
+}
 
 export type MessageProps = {
     text?: string;

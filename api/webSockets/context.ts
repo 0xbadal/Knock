@@ -1,7 +1,7 @@
 import mqtt from 'mqtt'
 import { randomUUID } from 'crypto'
 import { WebSocket, WebSocketServer } from 'ws'
-import { clients, roomIdSubs } from './interfaces'
+import { clients, connections, roomIdSubs } from './interfaces'
 
 /**
  * @dev The single home for the long-lived WebSocket/MQTT objects.
@@ -60,6 +60,38 @@ export function sendError(ws: WebSocket, message: string) {
     if (ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'error', message }))
     }
+}
+
+/**
+ * @dev Send a user-scoped event to every authenticated socket that user owns,
+ * even when the socket has not joined a conversation room. This is how an idle
+ * chat page learns that an invite was accepted or a contact sent a message.
+ */
+export function sendToUser(userId: string, payload: unknown) {
+    const sockets = connections.get(userId)
+    if (!sockets?.size) return
+
+    const data = JSON.stringify(payload)
+    for (const socket of sockets) {
+        if (socket.readyState === WebSocket.OPEN) socket.send(data)
+    }
+}
+
+/**
+ * @dev Whether the user currently has an open socket joined to this room.
+ * Used to treat a message delivered into an open conversation as already read.
+ */
+export function isUserJoinedRoom(userId: string, roomId: string) {
+    for (const [socket, info] of clients) {
+        if (
+            info.fromUserId === userId &&
+            info.roomId === roomId &&
+            socket.readyState === WebSocket.OPEN
+        ) {
+            return true
+        }
+    }
+    return false
 }
 
 // --- Room fan-out ---------------------------------------------------------

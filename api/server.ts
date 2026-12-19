@@ -18,8 +18,8 @@ import { jwtSecret, requireAuth } from '@/api/controller/middleware/auth'
 import { broadcastToRoom, INSTANCE_ID, mqttClient, sendError, wss } from './webSockets/context'
 import { MqttPayload, MessageTypes, SocketVars, userIdBySocket, WsMessage } from './webSockets/interfaces'
 import { handleAuthenticate } from './webSockets/auth'
-import { handleDisconnect, handleJoin } from './webSockets/connections'
-import { handleHistory, handleMessage } from './webSockets/messages'
+import { handleDisconnect, handleJoin, handleLeave } from './webSockets/connections'
+import { handleHistory, handleMarkRead, handleMessage } from './webSockets/messages'
 import { handleAddMember, handleCreateGroup, handleRemoveMember } from './webSockets/room'
 import { handleGetPresence, handleSubscribe, handleUnsubscribe } from './webSockets/Tracker/presence'
 import { handleSetStatus } from './webSockets/Tracker/status'
@@ -171,7 +171,9 @@ type Handler = (ws: WebSocket, msg: WsMessage) => void | Promise<void>
 
 const routes: Record<string, Handler> = {
     [MessageTypes.JOIN]: (ws, msg) => handleJoin(ws, msg),
+    [MessageTypes.LEAVE]: (ws) => handleLeave(ws),
     [MessageTypes.MESSAGE]: (ws, msg) => handleMessage(ws, msg),
+    [MessageTypes.MARK_READ]: (ws, msg) => handleMarkRead(ws, msg),
     [MessageTypes.HISTORY]: (ws, msg) => handleHistory(ws, msg),
     [MessageTypes.REMOVE_MEMBER]: (ws, msg) => handleRemoveMember(ws, msg),
     [MessageTypes.ADD_MEMBER]: (ws, msg) => handleAddMember(ws, msg),

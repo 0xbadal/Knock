@@ -22,11 +22,6 @@ export interface User {
     avatar?: string;
 }
 
-export interface MessagePage {
-  messages: MessageContext[];
-  nextCursor: number | null;
-}
-
 export interface Userdata {
     username?: string;
     email: string;
@@ -39,7 +34,10 @@ export interface UserSidebarData {
   toUsername: string;
   toUserAvatar: string;
   lastMessage: string;
-  lastMessageAt: string;
+  lastMessageAt: string | null;
+  // Number of messages/media from the other participant newer than this
+  // user's read cursor (and clear cursor) in the conversation room.
+  unreadCount: number;
 }
 
 export interface SidebarPage {

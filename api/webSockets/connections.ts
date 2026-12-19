@@ -59,13 +59,39 @@ export async function handleJoin(ws: WebSocket, msg: WsMessage) {
     })
 
     // Ack the join. The client uses this to request its first history page.
-    ws.send(JSON.stringify({ type: 'status', user: fromUsername, status: 'Online' }))
+    // `toUserId` (the peer, or self for personal/group joins) lets a client
+    // ignore a stale ack from a conversation it already switched away from.
+    ws.send(JSON.stringify({
+        type: 'status',
+        user: fromUsername,
+        status: 'Online',
+        toUserId: targetUserId || fromUserId,
+    }))
 
     // Tell the rest of the room. `user-joined` is informational only.
     for (const [socket, info] of clients) {
         if (socket === ws || info.roomId !== room) continue
         if (socket.readyState !== WebSocket.OPEN) continue
         socket.send(JSON.stringify({ type: 'user-joined', fromUserId, username: fromUsername }))
+    }
+}
+
+/**
+ * @dev Stop routing room broadcasts to a socket without closing it. Used when
+ * no conversation is open so its sidebar still receives user-scoped events
+ * without treating messages in the previous room as already read.
+ */
+export function handleLeave(ws: WebSocket) {
+    const info = clients.get(ws)
+    if (!info) return
+
+    clients.delete(ws)
+    releaseRoom(info.roomId)
+
+    for (const [socket, other] of clients) {
+        if (socket === ws || other.roomId !== info.roomId) continue
+        if (socket.readyState !== WebSocket.OPEN) continue
+        socket.send(JSON.stringify({ type: 'user-left', userId: info.fromUserId }))
     }
 }
 

@@ -6,11 +6,9 @@ import { authFetch } from "../http/auth-fetch";
 // components mounting in the same tick, or React StrictMode's double effect)
 // share one network round-trip instead of stacking duplicates.
 let userdataRequest: Promise<ApiResult<UserInfo>> | null = null;
-let contactInfoRequest: Promise<ApiResult<ContactInfo[]>> | null = null;
 let invitelinkrequest: Promise<ApiResult<InviteLinkResult>> | null = null;
 let joinroomrequest: Promise<ApiResult<joinRoomList>> | null = null;
 let addcontactrequest: Promise<ApiResult<ProfileInfo>> | null = null;
-let userSidebarDataRequest: Promise<ApiResult<SidebarPage>> | null = null;
 
 export async function verify_userNumber(number: string | undefined): Promise<ApiResult<{ exist: boolean }>> {
     try {
@@ -86,53 +84,37 @@ export function get_userdata(): Promise<ApiResult<UserInfo>> {
 }
 
 export async function get_userSidbarData(): Promise<ApiResult<SidebarPage>> {
-    if (userSidebarDataRequest) return userSidebarDataRequest;
+    try {
+        const response = await authFetch('/api/users/userSidebarInfo', {
+            method: "GET",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        });
 
-    userSidebarDataRequest = (async () => {
-        try {
-            const response = await fetch('/api/users/userSidebarInfo', {
-                method: "GET",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-            });
-
-            const data = response.ok ? ((await response.json()) as SidebarPage) : undefined;
-            return { status: response.status, ok: response.ok, data };
-        } catch (error) {
-            throw new Error(`Something went wrong! status: ${error}`);
-        } finally {
-            userSidebarDataRequest = null;
-        }
-    })();
-
-    return userSidebarDataRequest;
+        const data = response.ok ? ((await response.json()) as SidebarPage) : undefined;
+        return { status: response.status, ok: response.ok, data };
+    } catch (error) {
+        throw new Error(`Something went wrong! status: ${error}`);
+    }
 }
 
 export async function get_userContactInfo(): Promise<ApiResult<ContactInfo[]>> {
-    if (contactInfoRequest) return contactInfoRequest;
+    try {
+        const response = await authFetch('/api/users/userContactInfo', {
+            method: "GET",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        });
 
-    contactInfoRequest = (async () => {
-        try {
-            const response = await fetch('/api/users/userContactInfo', {
-                method: "GET",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-            });
-
-            const data = response.ok ? ((await response.json()) as ContactInfo[]) : undefined;
-            return { status: response.status, ok: response.ok, data };
-        } catch (error) {
-            throw new Error(`Something went wrong! status: ${error}`);
-        } finally {
-            contactInfoRequest = null;
-        }
-    })();
-
-    return contactInfoRequest;
+        const data = response.ok ? ((await response.json()) as ContactInfo[]) : undefined;
+        return { status: response.status, ok: response.ok, data };
+    } catch (error) {
+        throw new Error(`Something went wrong! status: ${error}`);
+    }
 }
 
 /** One entry in the server's merged message/media timeline. */

@@ -4,7 +4,7 @@ import type { SendMessage } from '@/components/features/Message/interfaces'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { retriveMedia, uploadMediaFile } from '../nodejs/upload-file'
-import type { MessageContext, MessageProps, RoomConnectionProps } from '../interfaces'
+import type { MessageContext, MessageProps, RoomConnectionProps, UserRealtimeEvent } from '../interfaces'
 import { ActivityDetector } from './activity-detaction'
 
 // Must match the page size the API returns for `type: 'history'`.
@@ -33,6 +33,9 @@ type ServerFrame = {
     success?: boolean
     message?: string
     hasMore?: boolean
+    roomId?: string
+    toUserId?: string
+    peerId?: string | null
     files?: Array<{
         mediaId: string
         mimeType: string
@@ -50,7 +53,7 @@ type ServerFrame = {
     }>
 }
 
-export function RoomConnection({ toUserId }: RoomConnectionProps) {
+export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
     const [messages, setMessages] = useState<MessageContext[]>([])
     const [connection, setConnection] = useState(false)
     const [loadingMore, setLoadingMore] = useState(false)
@@ -70,8 +73,22 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
     const historyLoadingRef = useRef(false)
     // Cursor of the in-flight backwards request (null = initial/forward load).
     const pendingBeforeSeqRef = useRef<number | null>(null)
+    // Latest target/event callback for callbacks that outlive a single render.
+    const toUserIdRef = useRef<string | null>(toUserId)
+    const onUserEventRef = useRef(onUserEvent)
+    onUserEventRef.current = onUserEvent
+    // True after a join request until its matching `status` ack arrives.
+    // Frames from the previous room are ignored in that window.
+    const joinPendingRef = useRef(false)
+    if (toUserIdRef.current !== toUserId) {
+        toUserIdRef.current = toUserId
+        joinPendingRef.current = toUserId !== null
+    }
     const router = useRouter()
 
+    // The socket stays alive for the lifetime of the chat page (even with no
+    // conversation selected) so user-scoped events still arrive. Switching
+    // contacts only changes the joined room on the existing connection.
     useEffect(() => {
         // Next only inlines NEXT_PUBLIC_* vars into the browser bundle.
         const url = process.env.NEXT_PUBLIC_WEBSOCKET_CONNECTION
@@ -79,25 +96,6 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             console.error("NEXT_PUBLIC_WEBSOCKET_CONNECTION is not defined")
             return
         }
-
-        if (!toUserId) {
-            setMessages([])
-            setConnection(false)
-            return
-        }
-
-        setMessages([])
-        seenIdsRef.current = new Set()
-        lastSeqRef.current = 0
-        pendingRef.current = []
-        historyRequestedRef.current = false
-        oldestSeqRef.current = null
-        hasMoreRef.current = false
-        historyLoadingRef.current = false
-        pendingBeforeSeqRef.current = null
-        setHasMore(false)
-        setLoadingMore(false)
-        setConnection(false)
 
         let disposed = false
         let reconnectAttempts = 0
@@ -134,10 +132,6 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
             const socket = new WebSocket(url)
             wsRef.current = socket
 
-            // The join ack is the first `status` frame on each connection; the
-            // history request waits for it so the server has registered the room.
-            let sawJoinAck = false
-
             // Sending message from client to server
             socket.onopen = () => {
                 if (disposed || wsRef.current !== socket) return
@@ -145,17 +139,25 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                 reconnectAttempts = 0
                 setConnection(true)
 
-                socket.send(JSON.stringify({ type: 'join', toUserId }))
+                const active = toUserIdRef.current
+                if (active) {
+                    joinPendingRef.current = true
+                    socket.send(JSON.stringify({ type: 'join', toUserId: active }))
+                } else {
+                    joinPendingRef.current = false
+                }
 
-                // Replay anything the user sent while we were offline.
+                // Replay anything the user sent while we were offline, for the
+                // conversation that is still open.
                 const queued = pendingRef.current
                 pendingRef.current = []
                 for (const data of queued) {
+                    if (!active || data.userId !== active) continue
                     if (data.text) {
-                        socket.send(JSON.stringify({ type: 'message', text: data.text, toUserId }))
+                        socket.send(JSON.stringify({ type: 'message', text: data.text, toUserId: active }))
                     }
                     if (data.files?.length) {
-                        void uploadMediaFile(Array.from(data.files), data.text ?? '', toUserId)
+                        void uploadMediaFile(Array.from(data.files), data.text ?? '', active)
                     }
                 }
             }
@@ -171,7 +173,34 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                     return
                 }
 
+                // User-scoped events refresh the contact list and sidebar even
+                // when no conversation is selected or another room is open.
+                if (msg.type === 'inbox_updated') {
+                    const userEvent: UserRealtimeEvent = {
+                        type: 'inbox_updated',
+                        roomId: msg.roomId,
+                        peerId: msg.peerId,
+                        from: msg.from,
+                        seq: msg.seq,
+                        timestamp: msg.timestamp,
+                    }
+                    onUserEventRef.current?.(userEvent)
+                    return
+                }
+
+                if (msg.type === 'contacts_changed') {
+                    onUserEventRef.current?.({
+                        type: 'contacts_changed',
+                        roomId: msg.roomId,
+                        peerId: msg.peerId,
+                    })
+                    return
+                }
+
                 if (msg.type === 'message') {
+                    // Ignore frames left over from the previous room while the
+                    // new join is still being processed.
+                    if (!toUserIdRef.current || joinPendingRef.current) return
                     const { id, from, text } = msg
                     const seq = Number(msg.seq) || 0
                     if (typeof id !== 'string' || typeof from !== 'string' || typeof text !== 'string') return
@@ -185,20 +214,30 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                         text,
                         createdAt: toIso(msg.timestamp),
                     }])
+                    // The conversation is open, so this message is already seen.
+                    send({ type: 'mark_read', toUserId: toUserIdRef.current, seq })
                     return
                 }
 
                 if (msg.type === 'status') {
-                    // Ack of our own join (the first `status` on this socket).
-                    // First connection: open on the newest page. Reconnect:
-                    // fill the gap since the newest message we already have.
-                    if (!sawJoinAck) {
-                        sawJoinAck = true
+                    // Ack of our own join. Each join is answered with one status
+                    // frame; leaving it pending avoids accepting a stale ack
+                    // from a conversation the user already switched away from.
+                    if (
+                        joinPendingRef.current &&
+                        toUserIdRef.current &&
+                        msg.toUserId === toUserIdRef.current
+                    ) {
+                        joinPendingRef.current = false
+                        const active = toUserIdRef.current
+
+                        send({ type: 'mark_read', toUserId: active })
+
+                        // First connection: open on the newest page. Reconnect:
+                        // fill the gap since the newest message we already have.
                         if (historyRequestedRef.current && lastSeqRef.current > 0) {
                             requestHistory({ lastSeq: lastSeqRef.current })
                         } else {
-                            // First page, or a reconnect that happened before the
-                            // first page arrived.
                             historyRequestedRef.current = true
                             requestHistory({})
                         }
@@ -208,6 +247,7 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                 }
 
                 if (msg.type === 'media_uploaded') {
+                    if (!toUserIdRef.current || joinPendingRef.current) return
                     if (msg.success !== true || !Array.isArray(msg.files)) return
                     if (typeof msg.from !== 'string') return
 
@@ -238,10 +278,14 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                     if (next.length === 0) return
                     lastSeqRef.current = Math.max(lastSeqRef.current, seq)
                     setMessages(prev => [...prev, ...next])
+                    send({ type: 'mark_read', toUserId: toUserIdRef.current, seq })
                     return
                 }
 
                 if (msg.type === 'history') {
+                    // A response for the previous contact can still be in flight
+                    // when the user switches conversations on the same socket.
+                    if (!toUserIdRef.current || joinPendingRef.current) return
                     const rows: MessageContext[] = (msg.messages ?? []).map((m) => ({
                         id: m.id,
                         seq: m.seq,
@@ -364,7 +408,36 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
                 socket.close()
             }
         }
-    }, [toUserId, router])
+    }, [router])
+
+    // Switching conversations resets the local timeline and moves the socket
+    // to the selected room (or out of the room entirely when none is open).
+    useEffect(() => {
+        setMessages([])
+        seenIdsRef.current = new Set()
+        lastSeqRef.current = 0
+        pendingRef.current = []
+        historyRequestedRef.current = false
+        oldestSeqRef.current = null
+        hasMoreRef.current = false
+        historyLoadingRef.current = false
+        pendingBeforeSeqRef.current = null
+        setHasMore(false)
+        setLoadingMore(false)
+
+        const active = toUserId
+        const socket = wsRef.current
+        const open = socket && socket.readyState === WebSocket.OPEN
+
+        if (!active) {
+            joinPendingRef.current = false
+            if (open) socket.send(JSON.stringify({ type: 'leave' }))
+            return
+        }
+
+        joinPendingRef.current = true
+        if (open) socket.send(JSON.stringify({ type: 'join', toUserId: active }))
+    }, [toUserId])
 
     const sendMessage: SendMessage = async (text, files, record) => {
         if (!text && !record && !files?.length) return;
@@ -436,7 +509,7 @@ export function RoomConnection({ toUserId }: RoomConnectionProps) {
         setLoadingMore(false)
 
         const ws = wsRef.current
-        if (toUserId && ws && ws.readyState === WebSocket.OPEN) {
+        if (toUserIdRef.current && ws && ws.readyState === WebSocket.OPEN) {
             historyLoadingRef.current = true
             ws.send(JSON.stringify({ type: 'history' }))
         }

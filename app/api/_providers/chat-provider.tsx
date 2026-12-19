@@ -5,7 +5,14 @@ import { createContext } from "react"
 import useRoomConnection from "@/app/api/_lib/websockets/room-connections"
 import { ChatContextValue } from "@/components/types/providerTypes"
 import { UserSidebarData } from "@/components/types/interfaces"
+import type { UserRealtimeEvent } from "@/app/api/_lib/interfaces"
+import { useSidebarDataProvider } from "./sidebar-provider"
 import { useUserContactInfo } from "./contact-provider"
+
+/**
+ * @dev Helper function to connect room-Connection (websocket) to user interface (UI) 
+ * to establish websocket connection between server to client vice-versa.
+ */
 
 const ChatContext = createContext<ChatContextValue | null>(null)
 
@@ -25,7 +32,8 @@ function getContactParam() {
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [selectedContact, setSelectedContact] =
     React.useState<UserSidebarData | null>(null)
-  const { userContactInfo } = useUserContactInfo()
+  const { userContactInfo, refresh: refreshContacts } = useUserContactInfo()
+  const { refresh: refreshSidebar } = useSidebarDataProvider()
   const contactNumber = React.useSyncExternalStore(
     subscribeToLocation,
     getContactParam,
@@ -50,15 +58,30 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       toUserAvatar: match.avatar,
       lastMessage: "",
       lastMessageAt: new Date().toISOString(),
+      unreadCount: 0,
     }
   }, [contactNumber, userContactInfo])
 
   // A manual pick always wins over the deep link.
   const activeContact = selectedContact ?? deepLinkedContact
 
+  // The socket stays open with no conversation selected so user-scoped events
+  // (invite accepted, message in another room) refresh the lists live.
+  const handleUserEvent = React.useCallback((event: UserRealtimeEvent) => {
+    if (event.type === "contacts_changed") {
+      refreshContacts()
+      refreshSidebar()
+      return
+    }
+    if (event.type === "inbox_updated") {
+      refreshSidebar()
+    }
+  }, [refreshContacts, refreshSidebar])
+
   const { messages, sendMessage, connection, loadMore, refreshMessages, loadingMore, hasMore } =
     useRoomConnection({
       toUserId: activeContact?.toUserId ?? null,
+      onUserEvent: handleUserEvent,
     })
   const [historyRefreshKey, setHistoryRefreshKey] = React.useState(0)
 

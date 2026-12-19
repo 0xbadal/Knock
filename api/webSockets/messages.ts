@@ -5,8 +5,10 @@ import { prisma } from '../lib/prisma'
 import {
     broadcastToRoom,
     INSTANCE_ID,
+    isUserJoinedRoom,
     mqttClient,
     sendError,
+    sendToUser,
 } from './context'
 import { clients, SocketVars, WsMessage } from './interfaces'
 
@@ -80,10 +82,36 @@ export async function handleMessage(ws: WebSocket, msg: WsMessage) {
         timestamp: saved.createdAt.getTime(),
     }
 
+    // The sender is looking at this conversation. A recipient whose socket is
+    // already joined to this room is also viewing it, so their read cursor can
+    // advance before the sidebar notification goes out. Keeping that check on
+    // the server avoids an unread flash in the open chat.
+    await db.markRoomRead(room, fromUserId, saved.seq).catch((err) => {
+        console.error('Failed to mark sender read:', err)
+    })
+    if (peerId && isUserJoinedRoom(peerId, room)) {
+        await db.markRoomRead(room, peerId, saved.seq).catch((err) => {
+            console.error('Failed to mark recipient read:', err)
+        })
+    }
+
     // Deliver to sockets connected to this process immediately. Recipients must
     // not depend on the MQTT broker being reachable for live delivery; if it is
     // down, `publish` below only queues the packet and never echoes it back.
     broadcastToRoom(room, frame)
+
+    // User-scoped notifications also reach sockets that are not joined to this
+    // conversation yet, so their sidebar/list updates without a refresh.
+    const inboxEvent = {
+        type: 'inbox_updated',
+        roomId: room,
+        peerId: peerId ?? null,
+        from: fromUserId,
+        seq: saved.seq,
+        timestamp: saved.createdAt.getTime(),
+    }
+    sendToUser(fromUserId, inboxEvent)
+    if (peerId) sendToUser(peerId, inboxEvent)
 
     // Also publish for other server instances bridged through MQTT. The
     // wildcard subscription is `chat/<room>/+/receive`, so the middle segment
@@ -93,6 +121,48 @@ export async function handleMessage(ws: WebSocket, msg: WsMessage) {
         ...frame,
         origin: INSTANCE_ID,
     }), { qos: 1 })
+}
+
+/**
+ * @dev Advance the caller's read cursor for a conversation and refresh their
+ * other open tabs. Called after a chat is opened or a live message is seen.
+ */
+export async function handleMarkRead(ws: WebSocket, msg: WsMessage) {
+    const userId = SocketVars.get(ws)?.userId
+    if (!userId) {
+        sendError(ws, 'Not authenticated')
+        return
+    }
+
+    const targetUserId = typeof msg.toUserId === 'string' ? msg.toUserId.trim() : ''
+    let room: string | null = null
+    if (targetUserId) {
+        room = targetUserId === userId
+            ? db.getPersonalRoomId(userId)
+            : db.getDirectRoomId(userId, targetUserId)
+    } else if (msg.roomId) {
+        room = msg.roomId
+    }
+
+    if (!room || !(await db.isUserInRoom(room, userId))) {
+        sendError(ws, 'Not authorized for this room')
+        return
+    }
+
+    const requested = typeof msg.seq === 'number' && Number.isFinite(msg.seq)
+        ? msg.seq
+        : undefined
+    const result = await db.markRoomRead(room, userId, requested)
+
+    if (result.changed) {
+        sendToUser(userId, {
+            type: 'inbox_updated',
+            roomId: room,
+            peerId: targetUserId && targetUserId !== userId ? targetUserId : null,
+            seq: result.lastReadSeq,
+            timestamp: Date.now(),
+        })
+    }
 }
 
 /**

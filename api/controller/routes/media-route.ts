@@ -4,6 +4,7 @@ import { uploadSteam } from "../file-upload/upload-S3";
 import { uploadDiskSteam } from "../file-upload/upload-system";
 import { getMediaFileFromDatabase, getMediaMetadataFromDatabase, uploadFileInDatabase } from "@/api/db/fileUpload";
 import { broadcast } from '../utils/ws';
+import { isUserJoinedRoom, sendToUser } from '../../webSockets/context';
 import { v4 as uuidv4 } from 'uuid';
 import { ParsedForm } from "../file-upload/interfaces";
 import db from "../utils/rooms";
@@ -141,6 +142,17 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
 
         const seq = mediaRows.reduce((max, row) => Math.max(max, row.seq), 0)
 
+        // Mark the sender read (they are in the conversation). The recipient is
+        // only auto-read when their socket is already sitting in this room.
+        await db.markRoomRead(roomId, fromUserId, seq).catch((err) => {
+            console.error('Failed to mark media sender read:', err)
+        })
+        if (await isUserJoinedRoom(toUserId, roomId)) {
+            await db.markRoomRead(roomId, toUserId, seq).catch((err) => {
+                console.error('Failed to mark media recipient read:', err)
+            })
+        }
+
         const timestamp = Date.now()
         // Broadcast the uploaded files to the receiver via websocket. Scoped to
         // the DM room so other users never see this conversation's metadata.
@@ -157,6 +169,18 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
             timestamp,
             success: true,
         }, roomId);
+
+        // Refresh both sidebars even when their sockets are not in this room.
+        const inboxEvent = {
+            type: 'inbox_updated',
+            roomId,
+            peerId: fromUserId,
+            from: fromUserId,
+            seq,
+            timestamp,
+        };
+        sendToUser(fromUserId, inboxEvent);
+        sendToUser(toUserId, inboxEvent);
 
         return res.json({ success: true, count: files.length });
     } catch (err) {

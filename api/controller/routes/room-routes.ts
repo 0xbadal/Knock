@@ -7,6 +7,7 @@ import { joinSchema } from '../utils/zod_validation.ts';
 import { generateInviteToken } from '../utils/invites.ts';
 import { v4 as uuidv4 } from 'uuid';
 import db from '@/api/controller/utils/rooms.ts'
+import { sendToUser } from '@/api/webSockets/context.ts'
 
 const roomRouter = Router();
 
@@ -136,10 +137,23 @@ roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
             skipDuplicates: true,
         });
 
-        return { roomId };
+        return { roomId, inviterId: inviter.id };
     });
 
     if (!outcome) return res.status(410).json({ error: 'Invalid or expired invite' });
+
+    // Both sides' open chat pages now have a new contact/conversation entry.
+    sendToUser(outcome.inviterId, {
+        type: 'contacts_changed',
+        roomId: outcome.roomId,
+        peerId: joinerId,
+    });
+    sendToUser(joinerId, {
+        type: 'contacts_changed',
+        roomId: outcome.roomId,
+        peerId: outcome.inviterId,
+    });
+
     // The joiner's active room is persisted above; do not hand its id back.
     return res.json({ joined: true, alreadyJoined: false });
 });

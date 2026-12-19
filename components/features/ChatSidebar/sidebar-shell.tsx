@@ -13,12 +13,10 @@ import { useUserLink } from '@/app/api/_handlers/data-handlers'
 export function SidebarShell() {
     const { data: userData } = useUser()
     const { setOpen } = useSidebar();
-    const { selectedContact, setSelectedContact, messages, sendMessage, connection, loadMore, loadingMore } = useChat()
-    const { loading: sidebarLoading, error: SidebarError, data: userSidebarData, refresh } = useSidebarDataProvider();
+    const { selectedContact, setSelectedContact } = useChat()
+    const { loading: sidebarLoading, data: userSidebarData } = useSidebarDataProvider();
     const [activeItem, setActiveItem] = React.useState<NavItem>(sidebarIcons.navMain[0]);
     const isMobile = useIsMobile()
-    // Shows whether other users has open connection
-    const status = connection ? "Online" : "Offline"
     // Shows user connection (internet) state
     const [isConnected, setIsConnected] = useState(true);
     const [mounted, setMounted] = useState(false);
@@ -61,7 +59,6 @@ export function SidebarShell() {
                 activeItem={activeItem}
                 setActiveItem={setActiveItem}
                 setOpen={setOpen}
-                status={status}
                 isConnected={isConnected}
             />
 

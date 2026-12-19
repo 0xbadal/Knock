@@ -36,12 +36,9 @@ export function MessageSidebar({
   activeItem,
   setActiveItem,
   setOpen,
-  status,
   isConnected,
   ...props
 }: MessageSidebarProps) {
-
-  const visible = status === "Online"
 
   return (
     <Sidebar
@@ -158,19 +155,27 @@ export function MessageSidebar({
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                       <div className="flex w-full items-center gap-2">
                         <span className="truncate font-semibold text-foreground">{contact.toUsername}</span>
-                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                          {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
-                            month: 'short', day: 'numeric', year: 'numeric',
-                          })}
-                        </span>
+                        {contact.lastMessageAt && (
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            {new Date(contact.lastMessageAt).toLocaleDateString('en-US', {
+                              month: 'short', day: 'numeric', year: 'numeric',
+                            })}
+                          </span>
+                        )}
                       </div>
-                      {visible ? (
-                        <span className="self-start truncate text-xs text-muted-foreground">{status}</span>
-                      ) : (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {contact.lastMessage}
+                      <div className="flex w-full items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                          {contact.lastMessage || "No messages yet"}
                         </span>
-                      )}
+                        {contact.unreadCount > 0 && (
+                          <span
+                            className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold leading-none text-primary-foreground"
+                            aria-label={`${contact.unreadCount} unread ${contact.unreadCount === 1 ? 'message' : 'messages'}`}
+                          >
+                            {contact.unreadCount > 99 ? "99+" : contact.unreadCount}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 );

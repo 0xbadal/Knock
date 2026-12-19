@@ -99,6 +99,45 @@ async function isUserInRoom(roomId: string, userId: string) {
     return (await getUserRoomId(userId)) === roomId;
 }
 
+/**
+ * Advance a user's read cursor in a room. Read state only moves forward: a
+ * stale mark-read from another tab must not resurrect already-read messages.
+ */
+async function markRoomRead(roomId: string, userId: string, seq?: number) {
+    const room = await prisma.room.findUnique({
+        where: { id: roomId },
+        select: { lastseq: true },
+    });
+    if (!room) return { lastReadSeq: 0, changed: false };
+
+    const requested = typeof seq === 'number' && Number.isFinite(seq)
+        ? Math.floor(seq)
+        : room.lastseq;
+    const target = Math.max(0, Math.min(requested, room.lastseq));
+
+    const existing = await prisma.roomMember.findUnique({
+        where: { roomId_userId: { roomId, userId } },
+        select: { lastReadSeq: true },
+    });
+
+    if (!existing) {
+        await prisma.roomMember.create({
+            data: { roomId, userId, lastReadSeq: target },
+        });
+        return { lastReadSeq: target, changed: target > 0 };
+    }
+
+    if (target > existing.lastReadSeq) {
+        await prisma.roomMember.update({
+            where: { roomId_userId: { roomId, userId } },
+            data: { lastReadSeq: target },
+        });
+        return { lastReadSeq: target, changed: true };
+    }
+
+    return { lastReadSeq: existing.lastReadSeq, changed: false };
+}
+
 // Atomic sequence counter, one row per room. Must run inside the caller's
 // transaction so the row lock it takes covers the write that uses the seq.
 async function getNextRoomSeq(tx: Prisma.TransactionClient, roomId: string) {
@@ -318,6 +357,7 @@ const db = {
     hasBlockBetween,
     getClearedUpToSeq,
     isUserInRoom,
+    markRoomRead,
     getNextRoomSeq,
     insertMessage,
     getMessagesAfter,
