@@ -1,0 +1,320 @@
+@layer components {
+.knock-download {
+  scroll-padding-block-start:6.5rem;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.knock-download {
+  --content:68rem;
+  --caption:.8125rem;
+  --ui:.9375rem;
+  --depth:0 2px 4px #16352c0a,0 8px 24px -8px #16352c24;
+  --ink:#193d31;
+  --text-secondary:#3f544a;
+  --text-action:#33433a;
+  --surface-control:#ffffffde;
+  --surface-hover:#e5f6ef;
+  --selected-bg:var(--ink);
+  --selected-text:#e2fff0;
+  --selected-hover:#285e4c;
+  --focus-ring:#225d4b;
+  --coming-soon:#ca761d;
+  --available:#238556;
+  font-size:1rem;
+  line-height:1.5;
+}
+:where(.knock-download) #stage {
+  padding:clamp(14px,2vw,24px) 5% 0;
+  overflow:clip;
+  background:radial-gradient(ellipse at 91% 87%,#ffcfad,transparent 46%),
+    radial-gradient(ellipse at 68% 32%,#c9f5df,transparent 43%),
+    linear-gradient(120deg,#fcf9f2 15%,#f1edfc 70%);
+}
+:where(.knock-download) .knock-nav,:where(.knock-download) .footer-inner {max-width:var(--content);width:100%}
+:where(.knock-download) .knock-nav {flex-wrap:wrap;border-radius:30px;box-shadow:var(--depth);font-size:var(--ui)}
+:where(.knock-download) .knock-nav a {min-width:0;overflow-wrap:anywhere;border-radius:21px}
+:where(.knock-download) .knock-nav .brand {margin:0;margin-inline-end:auto}
+:where(.knock-download) .knock-nav strong,:where(.knock-download) .footer-name {letter-spacing:-.04em}
+:where(.knock-download) .knock-nav .sign-in {padding-inline:20px 18px}
+:where(.knock-download) .knock-nav .sign-in span {margin:0;margin-inline-start:4px}
+:where(.knock-download) .knock-footer {padding-inline:5%}
+:where(.knock-download) .knock-footer p {font-size:var(--ui);line-height:1.55}
+:where(.knock-download) .knock-footer .download-preview {text-align:center}
+:where(.knock-download) .get-knock {
+  margin-inline:auto;
+  max-width:var(--content);
+  min-height:calc(100svh - 96px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  align-items:center;
+  gap:4%;
+  padding-block:clamp(60px,8vh,100px) clamp(72px,10vh,128px);
+}
+:where(.knock-download) .download-copy {min-width:0;overflow-wrap:anywhere}
+:where(.knock-download) .get-knock svg {
+  flex:none;
+  width:1.25rem;
+  fill:none;
+  stroke:currentColor;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+:where(.knock-download) .get-knock svg > * {vector-effect:non-scaling-stroke;stroke-width:2px}
+:where(.knock-download) h1 {
+  margin-block:0 24px;
+  font:normal clamp(4rem,6.8vw,5.8rem)/1.04 Georgia,serif;
+  letter-spacing:-.048em;
+  text-wrap:balance;
+}
+:where(.knock-download) h1 em {font-style:normal;color:#315d48}
+:where(.knock-download) .download-copy p {
+  margin:0 0 32px;
+  max-width:24em;
+  font-size:clamp(1rem,1.35vw,1.125rem);
+  line-height:1.55;
+  text-wrap:pretty;
+}
+:where(.knock-download) fieldset {
+  display:flex;
+  flex-wrap:wrap;
+  width:fit-content;
+  max-width:100%;
+  min-width:0;
+  padding:4px;
+  margin:0;
+  border:1px solid transparent;
+  border-radius:27px;
+  background:var(--surface-control);
+  box-shadow:var(--depth);
+}
+:where(.knock-download) legend {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+:where(.knock-download) label {
+  flex:auto;
+  position:relative;
+  cursor:pointer;
+  min-height:44px;
+  padding:6px 18px;
+  border-radius:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--text-action);
+  font-size:var(--ui);
+  font-weight:600;
+  -webkit-tap-highlight-color:transparent;
+}
+:where(.knock-download) label input {position:absolute;opacity:0;width:1px;height:1px}
+:where(.knock-download) label:has(:checked) {background:var(--selected-bg);text-decoration:underline;text-underline-offset:.25em;color:var(--selected-text);box-shadow:0 2px 5px #16352c20}
+:where(.knock-download) label:has(:checked) svg {fill:#aff1d239}
+:where(.knock-download) label:has(:focus-visible),:where(.knock-download) a:focus-visible,:where(.knock-download) summary:focus-visible {outline:3px solid var(--focus-ring);outline-offset:3px}
+:where(.knock-download) .availability {
+  display:flex;align-items:baseline;gap:10px;
+  font-size:var(--ui);color:var(--text-secondary);margin-block:1rem 1.5rem;min-height:1.5em;text-wrap:balance;
+}
+:where(.knock-download) .availability::before {
+  content:"";flex:none;width:8px;height:8px;border-radius:50%;
+  margin-inline-start:4px;background:var(--coming-soon);box-shadow:0 0 0 4px #f7bb572e;
+}
+:where(.knock-download) [data-platform=web] .availability::before {background:var(--available);box-shadow:0 0 0 4px #47c98430}
+:where(.knock-download) .get-knock .join {
+  max-width:100%;
+  margin:0;
+  padding:14px 22px;
+  padding-inline-end:20px;
+  font-size:1rem;
+  gap:18px;
+  border:1px solid transparent;
+  box-shadow:0 2px 4px #15191416,0 10px 20px -8px #15191440;
+}
+:where(.knock-download) .get-knock .join svg {width:1.125rem}
+:where(.knock-download) .get-knock .join path {stroke-width:2.5px}
+:where(.knock-download) .device-art {
+  position:relative;
+  padding-inline:4px;
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  font-size:.875rem;
+  line-height:1.4;
+  font-weight:600;
+  min-width:0;
+}
+:where(.knock-download) .device-art img:not(.app-icon) {outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px}
+:where(.knock-download) .device {
+  --corner:36px;
+  width:min(19rem,88%);
+  min-width:0;
+  padding:6px;
+  border:1px solid transparent;
+  border-radius:calc(var(--corner) + 7px);
+  background:#151c19;
+  box-shadow:inset 0 0 0 1px #ffffff45,0 0 0 2px #75817b,0 4px 8px #102e261a,0 32px 60px -16px #21353252;
+  rotate:5deg;
+}
+:where(.knock-download) .device-bar {
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  min-height:38px;padding-inline:24px;
+  font-size:var(--caption);font-variant-numeric:tabular-nums;
+  background:white;border-radius:var(--corner) var(--corner) 0 0;
+}
+:where(.knock-download) .device-bar i {width:72px;height:20px;border-radius:24px;background:#101511}
+:where(.knock-download) .device-bar svg {width:44px;justify-self:end}
+:where(.knock-download) .device-bar svg rect {fill:currentColor}
+:where(.knock-download) .chat-screen {display:flex;overflow:hidden;border-radius:0 0 var(--corner) var(--corner);background:white;margin-block-start:-1px}
+:where(.knock-download) .chat-list {display:none}
+:where(.knock-download) .sample-chat {flex:1;min-width:0}
+:where(.knock-download) .chat-header,:where(.knock-download) .chat-list div,:where(.knock-download) .ping,:where(.knock-download) .composer {display:flex;align-items:center;gap:10px}
+:where(.knock-download) .chat-header {padding:8px 14px 14px;font-size:1rem}
+:where(.knock-download) .chat-header img,:where(.knock-download) .ping img,:where(.knock-download) .chat-list img {flex:none;width:38px;height:38px;border-radius:50%}
+:where(.knock-download) .chat-header small {display:block;font-weight:400;font-size:var(--caption);color:#52675f;margin-block-start:2px}
+:where(.knock-download) .messages {
+  background:linear-gradient(#f2f4f1d9,#f2f4f1d9),url(/light-Mode-cat.jpg) center/cover;
+  display:flex;flex-direction:column;align-items:start;gap:10px;padding:14px 12px 18px;
+  font-weight:400;
+}
+:where(.knock-download) .messages small {align-self:center;color:#50655b;font-size:var(--caption)}
+:where(.knock-download) .message,:where(.knock-download) .trip {background:white;border-radius:16px;box-shadow:0 1px 3px #0e392410,0 3px 8px #0e392408}
+:where(.knock-download) .message {padding:9px 13px;border-end-start-radius:4px}
+:where(.knock-download) .message b {display:block;font-size:var(--caption);margin-block-end:2px;color:#86511e}
+:where(.knock-download) .message:last-child b {color:#6251af}
+:where(.knock-download) .mine {background:#aff1d2;align-self:end;border-end-end-radius:4px;border-end-start-radius:16px}
+:where(.knock-download) .trip {position:relative;padding:4px;width:92%;max-width:18rem;margin-block-end:10px}
+:where(.knock-download) .trip img {display:block;aspect-ratio:2.3;height:auto;border-radius:12px}
+:where(.knock-download) .trip span {position:absolute;inset-block-end:-11px;inset-inline-start:8px;border-radius:16px;background:white;padding:3px 8px;box-shadow:var(--depth);font-size:var(--caption)}
+:where(.knock-download) .composer {padding:12px 16px 20px}
+:where(.knock-download) .composer span {flex:1;min-width:0;padding:9px 14px;border-radius:24px;background:#f2f4f1;color:#566b61;font-weight:400}
+:where(.knock-download) .composer svg:last-child {width:32px;padding:6px;border-radius:50%;background:var(--ink);color:white}
+:where(.knock-download) .app-icon,:where(.knock-download) .ping {position:absolute;box-shadow:0 3px 8px #193d3114,0 18px 30px -8px #193d3138}
+:where(.knock-download) .app-icon {width:78px;height:78px;inset-block-start:15%;inset-inline-start:calc(50% - 205px);rotate:-11deg;border-radius:24%}
+:where(.knock-download) .ping {
+  background:white;padding:12px;padding-inline-end:18px;
+  inset-block-end:12%;inset-inline-end:1%;rotate:-5deg;
+  border-radius:18px;font-weight:400;
+}
+:where(.knock-download) .ping b {display:block;margin-block-end:2px}
+:where(.knock-download) [data-platform=android] .device {rotate:-4deg;--corner:24px}
+:where(.knock-download) [data-platform=android] .device-bar i {width:12px;height:12px}
+:where(.knock-download) [data-platform=web] .device {rotate:0deg;width:100%;--corner:16px;background:#fff;box-shadow:0 4px 10px #193d3110,0 24px 60px #193d312b}
+:where(.knock-download) [data-platform=web] .device-bar {min-height:28px;padding-inline-start:52px}
+:where(.knock-download) [data-platform=web] .device-bar :is(span,svg) {display:none}
+:where(.knock-download) [data-platform=web] .device-bar i {width:9px;height:9px;background:#f39781;box-shadow:15px 0 #fbd874,30px 0 #91dcac}
+:where(.knock-download) [data-platform=web] .chat-list {display:grid;align-content:start;gap:18px;width:31%;padding:16px 10px;border-inline-end:1px solid #dfebe5}
+:where(.knock-download) .chat-list b {font-size:1.125rem}
+:where(.knock-download) .chat-list img {width:30px;height:30px}
+:where(.knock-download) [data-platform=web] .app-icon {display:none}
+:where(.knock-download) .current-chat {padding:8px 6px;margin-inline:-6px;background:var(--surface-hover);border-radius:12px;font-size:.8125rem}
+:where(.knock-download) [data-platform=web] .ping {rotate:-3deg}
+:where(.knock-download) [data-platform=web] .device-bar {display:flex;padding-inline:12px}
+:where(.knock-download) [data-platform=web] .device-bar i {margin-inline-end:36px}
+:where(.knock-download) [data-platform=web] .device-bar::after {content:"Knock";font-size:.8125rem;color:var(--text-secondary)}
+@media(max-width:36rem){
+  :where(.knock-download) .current-chat {font-size:0;gap:0;justify-content:center}
+  :where(.knock-download) .availability {min-height:3em;align-items:center;display:block;align-content:center}
+  :where(.knock-download) .availability::before {display:inline-block;margin-inline:0 10px}
+  :where(.knock-download) .download-copy .availability {font-size:.875rem}
+}
+:where(.knock-download) [data-platform=web] .ping {inset-block-end:-10%;inset-inline-end:1%}
+@media(max-width:70rem){
+  :where(.knock-download) .get-knock {padding-block-end:96px}
+  :where(.knock-download) .ping {inset-block-end:-9%;inset-inline-end:1%}
+  :where(.knock-download) .app-icon {inset-block-start:19%;inset-inline-start:0;width:64px;height:64px}
+}
+@media(max-width:58rem){
+  :where(.knock-download) .get-knock {grid-template-columns:minmax(0,1fr);gap:64px;padding-block:48px 84px}
+  :where(.knock-download) .download-copy {text-align:center}
+  :where(.knock-download) .availability {justify-content:center}
+  :where(.knock-download) .download-copy p {margin:20px auto 24px}
+  :where(.knock-download) fieldset,:where(.knock-download) .get-knock .join {margin-inline:auto}
+  :where(.knock-download) .device-art {width:min(100%,560px);margin:auto}
+  :where(.knock-download) .app-icon {inset-inline-start:max(0px,50% - 196px)}
+}
+@media(max-width:36rem){
+  :where(.knock-download) .knock-nav {font-size:.875rem;gap:0;padding:5px;border-radius:26px}
+  :where(.knock-download) .knock-nav a,:where(.knock-download) .knock-nav .brand,:where(.knock-download) .knock-nav .sign-in {padding:10px 7px}
+  :where(.knock-download) .knock-nav .brand {padding-block:6px}
+  :where(.knock-download) .knock-nav .sign-in {padding-inline:11px}
+  :where(.knock-download) .get-knock {gap:54px;padding-block:40px 94px}
+  :where(.knock-download) h1 {font-size:clamp(2.875rem,14.5vw,4.25rem);margin-block:14px 0}
+  :where(.knock-download) .download-copy p {max-width:22em}
+  :where(.knock-download) label {font-size:.875rem;padding-inline:clamp(6px,2.4vw,14px);gap:5px}
+  :where(.knock-download) label svg {width:17px}
+  :where(.knock-download) .device {rotate:3deg}
+  :where(.knock-download) .app-icon {width:54px;height:54px;inset-block-start:17%;inset-inline-start:-2%}
+  :where(.knock-download) .ping {inset-inline-end:2%;inset-block-end:-10%}
+  :where(.knock-download) [data-platform=web] .chat-list {width:17%;padding:12px 0;justify-items:center}
+  :where(.knock-download) [data-platform=web] .chat-list div {font-size:0;gap:0}
+  :where(.knock-download) [data-platform=web] .chat-list b {display:none}
+}
+@media(max-width:24rem){
+  :where(.knock-download) .knock-nav strong {font-size:0;gap:0}
+  :where(.knock-download) .device {--corner:28px}
+  :where(.knock-download) label {padding-inline:6px}
+  :where(.knock-download) .get-knock .join {font-size:.9375rem;gap:12px}
+}
+:where(.knock-download) :dir(rtl) .join svg,:where(.knock-download) :dir(rtl) .sign-in span {scale:-1 1}
+:where(.knock-download) :dir(rtl) .device-bar i {direction:ltr}
+:where(.knock-download) :dir(rtl) [data-platform=web] .device-bar i {box-shadow:-15px 0 #fbd874,-30px 0 #91dcac}
+@media(hover:hover){
+  :where(.knock-download) label:hover {background:var(--surface-hover)}
+  :where(.knock-download) label:has(:checked):hover {background:var(--selected-hover)}
+  :where(.knock-download) .get-knock .join:hover {background:black}
+}
+@media(prefers-reduced-motion:no-preference){
+  :where(.knock-download) .device {transition:rotate .35s ease-out,border-radius .35s ease-out}
+  :where(.knock-download) .device-art {animation:arrive .45s ease-out}
+  :where(.knock-download) label {transition:color .18s,background-color .18s}
+  :where(.knock-download) label:active {scale:.97}
+}
+@media(prefers-reduced-motion:reduce),(hover:none){
+  :where(.knock-download) .get-knock .join:hover {transform:none}
+}
+@media(forced-colors:active){
+  :where(.knock-download) label:has(:checked) {outline:2px solid Highlight}
+}
+
+:where(.knock-download) .device-art,:where(.knock-download) .footer-scene span {pointer-events:none}
+:where(.knock-download) .footer-scene span {animation-iteration-count:1;animation-duration:4s}
+:where(.knock-download) .knock-footer .footer-column h2 {
+  margin:4px 0 12px;
+  font:var(--caption)/1.5 monospace;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+:where(.knock-download) .footer-meta a {display:inline-flex;align-items:center;min-height:44px}
+:where(.knock-download) .knock-footer .download-preview:focus-visible {outline-color:var(--focus-ring)}
+@media(prefers-reduced-motion:reduce){
+  :where(.knock-download) .knock-footer .footer-scene span {animation:none}
+}
+@media(forced-colors:active){
+  :where(.knock-download) label:has(:focus-visible),:where(.knock-download) a:focus-visible,:where(.knock-download) summary:focus-visible {outline:3px solid CanvasText}
+  :where(.knock-download) .knock-footer .download-preview:focus-visible {outline-color:CanvasText}
+}
+}
+
+@layer components {
+  .dark .knock-download {
+    --ink:var(--foreground);
+    --text-secondary:var(--site-copy);
+    --text-action:var(--foreground);
+    --surface-control:var(--card);
+    --surface-hover:var(--accent);
+    --selected-bg:#226047;
+    --selected-hover:#23654f;
+    --available:#6ee7b7;
+    --coming-soon:#fdba74;
+  }
+  .dark .knock-download #stage {
+    background:radial-gradient(ellipse at 90% 87%,#433146,transparent 46%),
+      radial-gradient(ellipse at 68% 32%,#173a35,transparent 43%),var(--background);
+  }
+  .dark .knock-download :is(p,.chat-header small,.messages small) {color:var(--site-copy)}
+  .dark .knock-download :is(h1 em,.message b) {color:var(--site-accent)}
+  .dark .knock-download [data-platform=web] .device {background:var(--border)}
+  .dark .knock-download [data-platform=web] .chat-list {border-color:var(--border)}
+  .dark .knock-download .message:last-child b {color:#c4b5fd}
+  .dark .knock-download :is(.mine,.trip span) {color:#193d31}
+  .dark .knock-download .trip {background:var(--secondary)}
+  .dark .knock-download .composer span {background:var(--muted);color:var(--text-secondary)}
+  .dark .knock-download .composer svg:last-child {color:var(--background)}
+}

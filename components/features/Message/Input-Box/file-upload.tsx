@@ -8,7 +8,7 @@
 export const isAcceptedFile = (file: File) =>
     /^(image|video|audio)\//.test(file.type) ||
     file.type === "application/pdf" ||
-    /\.(pdf|docx?)$/i.test(file.name);
+    /\.(pdf|docx?|xlsx?|zip)$/i.test(file.name);
 
 /** Kinds we can embed with an object URL (see FileUploadPreview). */
 export const PREVIEWABLE = /^image\/|^video\/|^application\/pdf/;

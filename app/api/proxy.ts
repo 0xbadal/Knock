@@ -35,6 +35,7 @@ export async function forward(request: Request, path: string): Promise<NextRespo
       method,
       headers,
       body,
+      signal: path === "/api/users/uploadFile" ? request.signal : undefined,
       cache: "no-store",
     });
   } catch (err) {

@@ -1,0 +1,13 @@
+@layer components {
+.knock-about #stage {background:linear-gradient(145deg,#faf8f3,#dcf6ec);padding:24px 5% 5rem}
+.knock-about main {text-align:center;max-width:64rem;margin:5rem auto 0}
+.knock-about h1 {font:normal clamp(3rem,8vw,7rem)/1 Georgia,serif;letter-spacing:-.05em}
+.knock-about p {max-width:52ch;font-size:1.125rem;line-height:1.6}
+.knock-about main img {display:block;margin-top:3rem;border-radius:2rem;height:auto}
+.knock-about .knock-nav {flex-wrap:wrap}
+}
+
+@layer components {
+  .dark .knock-about #stage {background:linear-gradient(145deg,var(--background),#163932)}
+  .dark .knock-about p {color:var(--site-copy)}
+}

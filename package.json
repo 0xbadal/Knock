@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test components/features/theme/bubble-themes.test.ts",
+    "test": "node --import tsx --test components/features/theme/bubble-themes.test.ts components/features/Message/attachmentFormat.test.ts",
     "server": "tsx api/server.ts",
     "prisma:migrate": "prisma migrate dev --config api/prisma7.config.ts"
   },

@@ -15,33 +15,40 @@ const PASSTHROUGH_HEADERS = [
   "content-length",
   "content-disposition",
   "cache-control",
+  "accept-ranges",
+  "content-range",
   "x-content-type-options",
 ] as const;
 
-export async function GET(
+async function proxyMedia(
   request: Request,
   { params }: { params: Promise<{ mediaId: string }> },
 ) {
   const { mediaId } = await params;
+  const method = request.method.toUpperCase();
 
   const headers = new Headers();
   const cookie = request.headers.get("cookie");
   if (cookie) headers.set("cookie", cookie);
   const authorization = request.headers.get("authorization");
   if (authorization) headers.set("authorization", authorization);
+  // Forward the media element's byte range so Express can answer with 206.
+  const range = request.headers.get("range");
+  if (range) headers.set("range", range);
+  const ifRange = request.headers.get("if-range");
+  if (ifRange) headers.set("if-range", ifRange);
 
+  const upstreamUrl = `${expressBase()}/api/media/${encodeURIComponent(mediaId)}/content`;
+  const search = new URL(request.url).search;
   let upstream: Response;
   try {
-    upstream = await fetch(
-      `${expressBase()}/api/media/${encodeURIComponent(mediaId)}/content`,
-      {
-        method: "GET",
-        headers,
-        cache: "no-store",
-      },
-    );
+    upstream = await fetch(`${upstreamUrl}${search}`, {
+      method,
+      headers,
+      cache: "no-store",
+    });
   } catch (err) {
-    console.error(`Proxy GET /api/media/${mediaId}/content failed:`, err);
+    console.error(`Proxy ${method} /api/media/${mediaId}/content failed:`, err);
     return Response.json({ error: "Backend unreachable" }, { status: 502 });
   }
 
@@ -51,8 +58,11 @@ export async function GET(
     if (value) responseHeaders.set(name, value);
   }
 
-  return new Response(upstream.body, {
+  return new Response(method === "HEAD" ? null : upstream.body, {
     status: upstream.status,
     headers: responseHeaders,
   });
 }
+
+export const GET = proxyMedia;
+export const HEAD = proxyMedia;

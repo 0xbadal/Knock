@@ -1,0 +1,248 @@
+@layer components {
+
+.knock-landing {
+  --ink:#152b23;
+  --quiet:#43534b;
+  --site-accent:#193d31;
+  --focus:#225d4b;
+  --mint:#dcffec;
+  --surface:#fff;
+  --shadow:0 2px 5px #152b2309,0 12px 30px -10px #152b2329;
+  --body-size:clamp(1rem,1.35vw,1.125rem);
+  --control-size:.9375rem;
+  --caption-size:.8125rem;
+  scroll-padding-block-start:6.5rem;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.knock-landing {font-size:1rem}
+:where(.knock-landing) p {color:var(--quiet);text-wrap:pretty;line-height:1.55}
+:where(.knock-landing) :is(a,button,summary):focus-visible,:where(.knock-landing) .call-switch label:has(:focus-visible) {
+  outline:3px solid var(--focus);outline-offset:3px;
+  box-shadow:0 0 0 3px var(--surface);
+}
+:where(.knock-landing) .knock-nav {
+  flex-wrap:wrap;border-radius:30px;box-shadow:var(--shadow);
+  font-size:var(--control-size);
+}
+:where(.knock-landing) .knock-nav .brand {margin:0;margin-inline-end:auto}
+:where(.knock-landing) .knock-nav strong,:where(.knock-landing) .footer-name {letter-spacing:-.04em}
+:where(.knock-landing) .knock-nav a {min-height:44px;display:inline-flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+:where(.knock-landing) .knock-nav .sign-in {padding-inline-end:18px}
+:where(.knock-landing) .sign-in span {margin:0;margin-inline-start:4px}
+:where(.knock-landing) .motion-control svg {width:20px;height:20px}
+.knock-landing:not(.motion-paused) .play-icon,.knock-landing.motion-paused .pause-icon {display:none}
+.knock-landing.motion-paused :is(.contact-cloud,.footer-scene) span {animation-play-state:paused}
+.knock-landing.motion-paused .words span {animation:none}
+.knock-landing.motion-paused .words span:not(:first-child) {visibility:hidden}
+:where(.knock-landing) .circle :is(#people,#preview) {scroll-margin-top:0}
+:where(.knock-landing) .circle h1 {
+  line-height:1.03;letter-spacing:-.052em;
+  margin-block-start:clamp(36px,5vh,72px);
+}
+:where(.knock-landing) .hero-caption {font-size:var(--body-size);margin-block:20px 24px}
+:where(.knock-landing) .circle .join {
+  max-width:100%;padding-inline-end:21px;font-size:1rem;line-height:1.4;
+  border:1px solid transparent;box-shadow:0 2px 4px #15191416,0 10px 20px -8px #15191440;
+}
+:where(.knock-landing) .showcase-phone {width:clamp(244px,38%,286px)}
+:where(.knock-landing) .mobile-contacts {gap:0;margin-inline:-3px}
+:where(.knock-landing) .mobile-contacts button {width:20%;border-radius:50%;-webkit-tap-highlight-color:transparent}
+:where(.knock-landing) .mobile-contacts img {max-width:40px;margin:auto}
+:where(.knock-landing) .mobile-contacts button[aria-pressed=true] img {outline:2px solid var(--site-accent);outline-offset:1px}
+:where(.knock-landing) .mobile-contacts button:focus-visible {outline-offset:0}
+:where(.knock-landing) .mobile-contacts button:focus-visible img {outline:none}
+:where(.knock-landing) .mobile-photo b {background:linear-gradient(transparent,#101914c9 59%,#101914f5)}
+:where(.knock-landing) .mobile-photo span {font-size:var(--control-size)}
+:where(.knock-landing) .showcase-art>div[class^=float],:where(.knock-landing) .contact-cloud,:where(.knock-landing) .footer-scene span,:where(.knock-landing) .flow-line {pointer-events:none}
+:where(.knock-landing) .showcase-art>div[class^=float] {box-shadow:var(--shadow);line-height:1.4}
+:where(.knock-landing) .float-message img,:where(.knock-landing) .group-title img,:where(.knock-landing) .call-switch svg,:where(.knock-landing) .cat-logo {flex:none}
+:where(.knock-landing) .float-message {text-align:start}
+:where(.knock-landing) :is(.float-message,.float-snap,.story-shot,.group-title,.self-view,.fan,.mobile-photo) img {
+  outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px;
+}
+:where(.knock-landing) .download-preview {height:auto;min-height:46px;font-size:var(--control-size);border:1px solid transparent}
+:where(.knock-landing) .download-preview i {display:grid;place-items:center}
+:where(.knock-landing) .download-preview i::before,:where(.knock-landing) .download-preview i::after {line-height:1.45}
+:where(.knock-landing) .calls,:where(.knock-landing) .sharing {color:var(--ink);text-align:start}
+:where(.knock-landing) .calls {grid-template-columns:45% minmax(0,1fr)}
+:where(.knock-landing) .sharing {grid-template-columns:repeat(2,minmax(0,1fr))}
+:where(.knock-landing) .calls h2,:where(.knock-landing) .sharing h2 {color:var(--ink);letter-spacing:-.05em;line-height:1.09}
+:where(.knock-landing) .call-copy p,:where(.knock-landing) .sharing p {max-width:24em;font-size:var(--body-size)}
+:where(.knock-landing) .sharing a {min-height:44px;border-color:var(--site-accent)}
+:where(.knock-landing) .call-switch {
+  max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));
+  border:1px solid transparent;border-radius:27px;background:#ffffffea;
+  box-shadow:var(--shadow);
+}
+:where(.knock-landing) .call-switch label {
+  padding:8px clamp(10px,2vw,20px);border-radius:22px;overflow-wrap:anywhere;
+  font-size:var(--control-size);-webkit-tap-highlight-color:transparent;
+}
+:where(.knock-landing) .call-switch label:has(:checked) {color:var(--mint);text-decoration:underline;text-underline-offset:.25em}
+:where(.knock-landing) .call-switch svg>* {stroke-width:2px;vector-effect:non-scaling-stroke}
+:where(.knock-landing) .caller {letter-spacing:-.02em}
+:where(.knock-landing) .caller small {font-variant-numeric:tabular-nums}
+:where(.knock-landing) .group-phone {border-radius:33px;text-align:start}
+:where(.knock-landing) .group-title small,:where(.knock-landing) .reply b {font-size:var(--caption-size);line-height:1.4}
+:where(.knock-landing) .reply,:where(.knock-landing) .group-photo {max-width:100%}
+:where(.knock-landing) .reply {margin-inline:-12% 0;line-height:1.4}
+:where(.knock-landing) .group-photo {margin-inline:auto -11%}
+:where(.knock-landing) .group-photo span {left:auto;inset-inline-start:8px}
+:where(.knock-landing) .story-shot span {left:auto;inset-inline-start:-10%}
+:where(.knock-landing) .story-shot svg {right:auto;inset-inline-end:-13%}
+:where(.knock-landing) #people {letter-spacing:-.045em}
+:where(.knock-landing) .fan figcaption {
+  font-size:clamp(.875rem,1.8vw,1.5625rem);letter-spacing:-.02em;
+  background:linear-gradient(transparent,#101914c7 46%,#101914f5);
+  padding-block-start:40%;
+}
+:where(.knock-landing) .faq details p,:where(.knock-landing) .faq>p {font-size:var(--body-size)}
+:where(.knock-landing) .faq details p {margin-inline:0 24px}
+:where(.knock-landing) .faq details p a {color:var(--site-accent);text-underline-offset:3px}
+:where(.knock-landing) .faq summary {line-height:1.4}
+:where(.knock-landing) .faq summary::after {margin:0;margin-inline-end:6px}
+:where(.knock-landing) .knock-footer p {line-height:1.55}
+:where(.knock-landing) .knock-footer :is(h2,summary) {font-size:var(--caption-size)}
+:where(.knock-landing) .footer-meta a,:where(.knock-landing) .knock-footer nav a {display:inline-flex;align-items:center;min-height:44px}
+:where(.knock-landing) .footer-column {display:flex;flex-direction:column;align-items:start}
+:where(.knock-landing) .knock-footer details a {display:flex}
+:where(.knock-landing) :dir(rtl) .call-switch::before {inset-inline:4px 50%}
+:where(.knock-landing) :dir(rtl) .call-switch:has([value=voice]:checked)::before {transform:translateX(-100%)}
+:where(.knock-landing) :dir(rtl) :is(.join,.sign-in,.sharing a) span {scale:-1 1}
+:where(.knock-landing) :dir(rtl) .download-preview {direction:ltr}
+:where(.knock-landing) :dir(rtl) .download-preview i {scale:-1 1}
+@media(hover:hover){
+}
+@media(max-width:767px){
+  :where(.knock-landing) .footer-column {display:none}
+  :where(.knock-landing) .knock-footer details a {min-height:44px}
+}
+@media(max-width:740px){
+  :where(.knock-landing) .calls,:where(.knock-landing) .sharing {text-align:center}
+  :where(.knock-landing) .hero-caption {max-width:21em}
+  :where(.knock-landing) .circle h1 {font-size:clamp(2.35rem,11.8vw,4.5rem)}
+  :where(.knock-landing) .calls h2,:where(.knock-landing) .sharing h2 {font-size:clamp(2rem,10vw,3.5rem)}
+  :where(.knock-landing) .group-title {padding:12px;gap:8px}
+  :where(.knock-landing) .call-copy,:where(.knock-landing) .sharing>div:first-child {max-width:100%}
+  :where(.knock-landing) .presence {font-size:.6875rem}
+}
+@media(max-width:540px){
+  :where(.knock-landing) .knock-nav {font-size:.875rem;border-radius:26px}
+  :where(.knock-landing) .knock-nav .brand {padding:6px}
+  :where(.knock-landing) .knock-nav .sign-in {padding-inline:10px}
+  :where(.knock-landing) .fan figcaption {text-align:center;padding-inline:0 13%}
+  :where(.knock-landing) .fan figure:last-child figcaption {padding-inline:0}
+  :where(.knock-landing) .presence {font-size:.625rem}
+  :where(.knock-landing) .showcase-art>div[class^=float] {font-size:.75rem}
+  :where(.knock-landing) .float-snap {bottom:19%}
+}
+@media(max-width:380px){
+  :where(.knock-landing) .knock-nav strong {font-size:0;gap:0}
+  :where(.knock-landing) .knock-nav a,:where(.knock-landing) .knock-nav .sign-in {padding-inline:6px}
+  :where(.knock-landing) .showcase-art>div[class^=float] {font-size:.6875rem}
+}
+@media(max-width:360px){
+  :where(.knock-landing) .knock-nav {font-size:.8125rem}
+  :where(.knock-landing) .fan figcaption {font-size:.8125rem}
+  :where(.knock-landing) .presence {font-size:.5625rem}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.knock-landing) .reveal-stage {gap:24px}
+  :where(.knock-landing) .knock-footer .footer-scene span,:where(.knock-landing) .contact-cloud span {animation:none}
+}
+@media(forced-colors:active){
+  :where(.knock-landing) :is(a,button,summary):focus-visible,:where(.knock-landing) .call-switch label:has(:focus-visible) {outline:3px solid CanvasText}
+  :where(.knock-landing) .call-switch label:has(:checked),:where(.knock-landing) .mobile-contacts button[aria-pressed=true] {border:2px solid Highlight}
+}
+:where(.knock-landing) .knock-footer summary::after {
+  margin-inline-end:6px;
+  flex:none;
+  width:24px;
+  line-height:1;
+  text-align:center;
+}
+@media(min-width:381px) and (max-width:415px){
+  :where(.knock-landing) .knock-nav a,:where(.knock-landing) .knock-nav .sign-in {padding-inline:5px}
+  :where(.knock-landing) .knock-nav strong {font-size:1.0625rem}
+}
+@media(max-width:360px){
+  :where(.knock-landing) .contact-cloud {inset-inline:-3%}
+}
+:where(.knock-landing) .showcase-art::before {content:none}
+:where(.knock-landing) .reveal-stage p {letter-spacing:-.04em}
+:where(.knock-landing) .circle h1 em,:where(.knock-landing) .sharing h2 em,:where(.knock-landing) #people em,:where(.knock-landing) .reveal-stage em {font-style:normal}
+:where(.knock-landing) .showcase {margin-top:clamp(2rem,5vh,3rem)}
+:where(.knock-landing) .showcase::before {
+  content:"";position:absolute;inset:-12% -6% -6%;z-index:-2;
+  background:radial-gradient(ellipse at 32% 49%,#bcf0d9,transparent 51%),
+             radial-gradient(ellipse at 68% 55%,#ffdab8,transparent 53%);
+}
+:where(.knock-landing) .contact-cloud {max-width:74rem}
+:where(.knock-landing) .contact-cloud span:nth-child(n) {filter:none;opacity:1}
+:where(.knock-landing) .reactions {
+  position:absolute;top:24%;right:89%;display:flex;
+  padding:4px;background:white;border-radius:3rem;
+  box-shadow:var(--shadow);rotate:-7deg;
+}
+:where(.knock-landing) .reactions button {
+  display:grid;place-items:center;width:44px;height:44px;
+  font-size:1.4rem;cursor:pointer;background:transparent;
+  border:2px solid transparent;padding:0;border-radius:50%;
+}
+:where(.knock-landing) .reactions button[aria-pressed=true] {background:var(--mint);border-color:var(--site-accent)}
+:where(.knock-landing) .reaction-stamp {
+  position:absolute;bottom:26%;right:7%;font:normal 1.65rem/1.1 Arial;
+  background:white;padding:8px;border-radius:50%;box-shadow:var(--shadow);rotate:8deg;
+}
+@media(hover:hover){:where(.knock-landing) .reactions button:hover {background:#e5f6ef}}
+@media(prefers-reduced-motion:no-preference){
+  :where(.knock-landing) .reaction-stamp {animation:stamp-in .32s cubic-bezier(.2,1.6,.5,1)}
+  @keyframes stamp-in {from {scale:.45;opacity:0}}
+}
+@media(max-width:50rem){
+  :where(.knock-landing) .contact-cloud {display:none}
+  :where(.knock-landing) .reactions {top:16%;right:64%}
+}
+@media(max-width:36rem){
+  :where(.knock-landing) .reactions {position:relative;inset:auto;rotate:0deg;width:fit-content;margin:6px auto 0;padding:0}
+  :where(.knock-landing) .float-message {top:14%}
+  :where(.knock-landing) .float-snap {bottom:30%}
+}
+@media(max-width:25rem){:where(.knock-landing) .showcase-art .float-snap,:where(.knock-landing) .showcase-art .float-message {display:none}}
+}
+
+@layer components {
+  .dark .knock-landing {
+    --ink:var(--foreground);
+    --quiet:var(--site-copy);
+    --surface:var(--card);
+  }
+  .dark .knock-landing .circle {
+    background:radial-gradient(ellipse at bottom left,#12362f,transparent 52%),
+      radial-gradient(ellipse at bottom right,#352838,transparent 50%),var(--background);
+  }
+  .dark .knock-landing .showcase::before {
+    background:radial-gradient(ellipse at 32% 49%,#184039,transparent 51%),
+      radial-gradient(ellipse at 68% 55%,#44304a,transparent 53%);
+  }
+  .dark .knock-landing :is(em,.privacy-words,.reply b) {color:var(--site-accent)}
+  .dark .knock-landing .reveal-stage {background:linear-gradient(transparent,var(--background) 20%)}
+  .dark .knock-landing .reveal-stage p {color:var(--foreground)}
+  .dark .knock-landing .reveal-stage::before {
+    background:radial-gradient(ellipse 75% 100% at 50% 100%,#12362f 44%,#205348 57%,#423961 69%,#543445 80%,transparent);
+  }
+  .dark .knock-landing .reveal-track::after {background:linear-gradient(#12362f,transparent)}
+  .dark .knock-landing .showcase-phone {
+    background:linear-gradient(145deg,#193c35,var(--card) 60%,#392d3e);
+    border-color:var(--border);
+  }
+  .dark .knock-landing .reactions button:is(:hover,[aria-pressed=true]) {background:var(--accent)}
+  .dark .knock-landing .calls mark::before {opacity:.32}
+  .dark .knock-landing .call-switch::before {background:#236348}
+  .dark .knock-landing .call-switch label:hover {background:#ffffff12;color:var(--foreground)}
+  .dark .knock-landing :is(.group-title small,.faq details p) {color:var(--site-copy)}
+  .dark .knock-landing .reply:nth-child(4) b {color:#c4b5fd}
+  .dark .knock-landing .reply:last-child b {color:#fdba74}
+  .dark .knock-landing .story-shot span {background:var(--card)}
+}

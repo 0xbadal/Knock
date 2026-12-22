@@ -31,6 +31,10 @@ export type MessageProps = {
 }
 
 export type UploadedFileProps = {
+    caption?: string | null;
+    width?: number | null;
+    height?: number | null;
+    upload?: { loaded: number; failed: boolean; cancel(): void; retry(): void };
     mediaId: string;
     mimeType: string;
     size: number;

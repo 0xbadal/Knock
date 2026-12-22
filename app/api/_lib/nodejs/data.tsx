@@ -125,7 +125,16 @@ type HistoryItem = {
     text?: string;
     createdAt: string;
     sender?: { id: string; username: string; avatar: string | null } | null;
-    file?: { name: string; size: number; type: string; downloadUrl: string } | null;
+    file?: {
+        name: string;
+        size: number;
+        type: string;
+        caption?: string;
+        width?: number;
+        height?: number;
+        downloadUrl: string;
+        thumbUrl?: string;
+    } | null;
 };
 
 /** Wire shape of GET /api/users/:conversationId/history. */
@@ -193,6 +202,9 @@ export async function get_userHistoryMessages(
                     messages: items.map((item) => {
                         const mimeType = item.file?.type ?? '';
                         const downloadUrl = item.file?.downloadUrl ?? '';
+                        const thumbUrl = item.file?.thumbUrl ?? (
+                            mimeType.startsWith('image/') ? downloadUrl : ''
+                        );
                         return {
                             id: item.id,
                             seq: item.seq,
@@ -201,16 +213,12 @@ export async function get_userHistoryMessages(
                                 ? {
                                     file: {
                                         mediaId: item.id,
+                                        caption: item.file?.caption, width: item.file?.width, height: item.file?.height,
                                         mimeType,
                                         size: item.file?.size ?? 0,
                                         fileName: item.file?.name ?? '',
                                         fileUrl: downloadUrl,
-                                        // History does not include a separate
-                                        // thumbnail; images can render directly
-                                        // from the content endpoint.
-                                        thumbUrl: mimeType.startsWith('image/')
-                                            ? downloadUrl
-                                            : '',
+                                        thumbUrl,
                                     },
                                 }
                                 : { text: item.text ?? '' }),

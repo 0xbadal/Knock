@@ -12,8 +12,7 @@ export async function createUserInDatabase(
     hash: string,
 ): Promise<string> {
     const id = uuidv4();
-    await prisma.$transaction(async (tx) => {
-        await tx.user.create({
+        await prisma.user.create({
             data: {
                 id,
                 username,
@@ -25,7 +24,6 @@ export async function createUserInDatabase(
                 avatar: null,
                 createdAt: new Date(),
             },
-        });
     });
     return id;
 }

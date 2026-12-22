@@ -229,7 +229,7 @@ export function ChatInput(
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx"
+              accept="image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.zip"
               multiple
               disabled={blockedByMe}
               className="hidden"

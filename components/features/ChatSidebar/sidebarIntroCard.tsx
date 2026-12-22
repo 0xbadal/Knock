@@ -3,7 +3,7 @@
 import { Mail } from "lucide-react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useState, useSyncExternalStore } from "react"
 
 import { GlassIconReveal } from "@/components/ui/liquid-glass-logo-reveal"
 import { ShareDialog } from "./buttons/shareLink"
@@ -24,13 +24,6 @@ const subscribeToHydration = () => () => { }
 const readHydrated = () => true
 const readHydratedOnServer = () => false
 
-// Timeline of the reveal engine (`frameAt`): the droplet grows and the glass
-// holds the logo until `present` (2.4s), then it dissolves over roughly half a
-// second. The logo stays lifted while the glass is on screen so it never sits on
-// the heading, and glides back down in the last stretch of the animation the
-// glass is gone by then, so only the small badge travels.
-const GLASS_MS = 2900
-
 /**
  * @dev This component is used when user hasn't clicked on any user, it shows the component
  * That will user see before starting chat and clicking a specific user.
@@ -44,32 +37,8 @@ export function SidebarIntroCard({ user, isMobile, shareOpen, inviteUrl, setShar
   )
   const surface = hydrated && resolvedTheme === "dark" ? CARD_SURFACE.dark : CARD_SURFACE.light
 
-  // The intro starts lifted too: the droplet grows far past the tile it settles
-  // on, so the heading would sit inside the glass on first load. It rides out the
-  // reveal up there and descends once the glass has dissolved.
+  // Keep the glass clear of the heading until the renderer dissolves it.
   const [logoLifted, setLogoLifted] = useState(true)
-  const liftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const scheduleSettle = useCallback(() => {
-    if (liftTimer.current) clearTimeout(liftTimer.current)
-    liftTimer.current = setTimeout(() => setLogoLifted(false), GLASS_MS)
-  }, [])
-
-  // First reveal: the logo is already up, so only the descent has to be queued.
-  useEffect(() => {
-    if (!hydrated) return
-    scheduleSettle()
-    return () => {
-      if (liftTimer.current) clearTimeout(liftTimer.current)
-      liftTimer.current = null
-    }
-  }, [hydrated, scheduleSettle])
-
-  // A click replays the reveal: lift again, then run the same queued descent.
-  const replayReveal = useCallback(() => {
-    setLogoLifted(true)
-    scheduleSettle()
-  }, [scheduleSettle])
 
   return (
     <>
@@ -78,9 +47,12 @@ export function SidebarIntroCard({ user, isMobile, shareOpen, inviteUrl, setShar
           {/* Logo intro: the cat badge is revealed through a droplet of glass. */}
           {hydrated ? (
             <div
-              className="shrink-0 will-change-transform"
+              className="shrink-0 will-change-transform motion-reduce:!transition-none"
               style={{
-                transform: logoLifted ? "translateY(-72px)" : "translateY(0)",
+                // Offset the heading’s -mt-32 minus gap-6, plus 0.75rem of clearance.
+                // Scale from the bottom so the top stays inside the card.
+                transformOrigin: "center bottom",
+                transform: logoLifted ? "translateY(-7.25rem) scale(0.875)" : "translateY(0) scale(1)",
                 // The descent is compositor-driven so it keeps gliding smoothly
                 // while the WebGL reveal is still painting; slow at both ends so
                 // the small badge eases home instead of dropping.
@@ -102,7 +74,7 @@ export function SidebarIntroCard({ user, isMobile, shareOpen, inviteUrl, setShar
                 loop={false}
                 style={{ backgroundColor: "transparent" }}
                 className="h-[380px] w-[380px] max-h-[52vh] max-w-[80vw] shrink-0 rounded-full"
-                onClick={replayReveal}
+                onGlassChange={setLogoLifted}
               />
             </div>
           ) : (

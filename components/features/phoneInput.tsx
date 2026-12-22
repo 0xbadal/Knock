@@ -392,7 +392,7 @@ export function PhoneInputButton({ submited, value, onChange, onBlur, inputRef, 
           </span>
         ) : lookupFailed ? (
           <p className="text-destructive">
-            Couldn’t check this number, please try again.
+            Couldn't check this number, please try again.
           </p>
         ) : wrongLength ? (
           <p className="text-destructive">

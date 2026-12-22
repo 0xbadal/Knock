@@ -1314,6 +1314,9 @@ export const MediaScalarFieldEnum = {
   fileSize: 'fileSize',
   fileType: 'fileType',
   thumbnail: 'thumbnail',
+  caption: 'caption',
+  width: 'width',
+  height: 'height',
   filePath: 'filePath',
   seq: 'seq',
   createdAt: 'createdAt'

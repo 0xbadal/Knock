@@ -2,7 +2,6 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
-import { requireAuth } from '../middleware/auth.ts';
 import { joinSchema } from '../utils/zod_validation.ts';
 import { generateInviteToken } from '../utils/invites.ts';
 import { v4 as uuidv4 } from 'uuid';
@@ -18,7 +17,7 @@ function authUserId(req: Request): string | undefined {
 
 // unguessable token (e.g., 256-bit) is used to build the sharable invite URL on the client, 
 // so the link always points at whatever origin the app is actually served from.
-roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Response) => {
+roomRouter.get('/api/users/link', async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
@@ -76,7 +75,7 @@ roomRouter.get('/api/users/link', requireAuth, async (req: Request, res: Respons
 });
 
 // Accepts an invite: moves the caller into the inviter's room.
-roomRouter.post('/api/users/join', requireAuth, async (req, res) => {
+roomRouter.post('/api/users/join', async (req, res) => {
     const joinerId = authUserId(req);         // User.id from JWT
     if (!joinerId) return res.status(401).json({ error: 'Not authenticated' });
 

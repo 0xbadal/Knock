@@ -810,6 +810,8 @@ interface GlassIconRevealProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   finalScale?: number
   /** Shift of the logo's centre, in tile half sizes (y up) */
   logoOffset?: [number, number]
+  /** Reports the glass phase on initial playback and replay. */
+  onGlassChange?: (active: boolean) => void
   loop?: boolean
   /** Seconds the finished logo stays before the next loop */
   hold?: number
@@ -837,6 +839,7 @@ function GlassIconReveal({
   logoScale,
   finalScale,
   logoOffset,
+  onGlassChange,
   loop = true,
   hold,
   speed = 1,
@@ -862,19 +865,20 @@ function GlassIconReveal({
     return { ...LOOKS[look], ...set, ...(JSON.parse(tuningKey) as Partial<GlassTuning>) }
   }, [look, background, logoColor, plateColor, iconPlate, keepPlate, originalColors, tileSize, logoScale, finalScale, hold, offsetKey, tuningKey])
 
-  const live = React.useRef({ settings, loop, speed, time })
+  const live = React.useRef({ settings, loop, speed, time, onGlassChange })
 
   // Mirror the latest props into the engine's ref after commit; the render loop
   // reads it on the next frame.
   React.useEffect(() => {
-    live.current = { settings, loop, speed, time }
-  }, [settings, loop, speed, time])
+    live.current = { settings, loop, speed, time, onGlassChange }
+  }, [settings, loop, speed, time, onGlassChange])
 
   React.useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
     const engine = startEngine(wrap, live)
     if (!engine) {
+      live.current.onGlassChange?.(false)
       setFallback(true)
       return
     }
@@ -947,7 +951,7 @@ function GlassIconReveal({
 // drawn only while on screen and only when something changed.
 function startEngine(
   wrap: HTMLDivElement,
-  live: React.RefObject<{ settings: Settings; loop: boolean; speed: number; time?: number }>,
+  live: React.RefObject<{ settings: Settings; loop: boolean; speed: number; time?: number; onGlassChange?: (active: boolean) => void }>,
 ) {
   const canvas = document.createElement("canvas")
   canvas.setAttribute("aria-hidden", "true")
@@ -967,7 +971,8 @@ function startEngine(
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   let logo: LogoData | null = null
-  let time = reduceMotion ? 1.4 : 0 // a still frame with the glass on
+  let time = reduceMotion ? endOf(live.current.settings) : 0
+  let glassActive: boolean | undefined
   let playing = !reduceMotion
   let pauseLeft = 0
   let outro = 0
@@ -994,7 +999,14 @@ function startEngine(
       canvas.height = h
     }
     const tile = Math.min(P.tileSize, Math.min(cssW, cssH) / 1.75)
-    renderer.render(frameAt(Math.min(time, end), P, outro), w, h, tile * dpr)
+    const frame = frameAt(Math.min(time, end), P, outro)
+    renderer.render(frame, w, h, tile * dpr)
+    // The plate fades in from zero, then dissolves after presentation.
+    const active = time < P.present || frame.uPlateAlpha > 0.01
+    if (active !== glassActive) {
+      glassActive = active
+      live.current.onGlassChange?.(active)
+    }
     dirty = false
   }
 
@@ -1033,7 +1045,9 @@ function startEngine(
 
   function tick(now: number) {
     raf = 0
-    const dt = Math.min(0.1, (now - last) / 1000)
+    // Protect the fast droplet entrance from startup stalls without slowing the entire reveal on low-FPS devices.
+    const maxStep = time < 0.3 ? 1 / 30 : 0.1
+    const dt = last ? Math.max(0, Math.min(maxStep, (now - last) / 1000)) : 0
     last = now
     const { settings: P, loop, speed, time: fixed } = live.current
     const end = endOf(P)
@@ -1084,7 +1098,7 @@ function startEngine(
 
   function kick() {
     if (raf || !visible || lost) return
-    last = performance.now()
+    last = 0
     raf = requestAnimationFrame(tick)
   }
 
@@ -1126,6 +1140,7 @@ function startEngine(
   return {
     setLogo(data: LogoData) {
       cancelCrisp()
+      last = 0
       logo = data
       renderer?.setLogo(data)
       if (!reduceMotion) {
@@ -1145,6 +1160,8 @@ function startEngine(
       kick()
     },
     replay() {
+      if (reduceMotion) return
+      last = 0
       cancelCrisp()
       time = 0
       playing = true

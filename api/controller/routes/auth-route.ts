@@ -128,7 +128,7 @@ authRouter.post('/api/users/login', async (req: Request, res: Response) => {
 
   const dummyHash = hashPassword(crypto.randomUUID());
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email: email },
     select: { id: true, password: true, number: true },
   });
   const ok = await verifyPassword(user?.password ?? (await dummyHash), password);

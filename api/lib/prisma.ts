@@ -11,11 +11,23 @@ const adapter = new PrismaPg({
 
 // Global singleton pattern to prevent HMR issues and memory leaks
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+  prisma: PrismaClient<'query'> | undefined;
 };
 
 // Create or reuse the client
-const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+const prisma = globalForPrisma.prisma ?? new PrismaClient({ 
+  adapter,   
+  log: ["query", "info", "warn", "error"],
+});
+
+prisma.$on("query", (e) => {
+  console.log("Query: " + e.query);
+  console.log("Params: " + e.params);
+  console.log("Duration: " + e.duration + "ms");
+  if (e.duration > 200) {
+    console.warn(`[SLOW] ${e.duration}ms: ${e.query}`);
+  }
+});
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;

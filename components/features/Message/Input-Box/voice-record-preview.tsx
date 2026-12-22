@@ -1,4 +1,4 @@
-import { RecordingPreviewProps } from "@/components/features/Message/Input-Box/interface";
+import type { RecordingPreviewProps } from "../interfaces";
 import { Mic, Pause, Play, X } from "lucide-react";
 import { useVoicePreview } from "./hooks/useVoicePreview";
 

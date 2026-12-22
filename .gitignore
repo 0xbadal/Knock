@@ -49,3 +49,11 @@ dist/
 /local-s3/
 /temp/uploads/
 /api/generated/prisma/temp/
+
+# agent tooling / skills (not project code)
+/.agents/
+/.codex/
+/.components-skill-manifest.json
+
+# design prototypes and scratch mockups
+/public/prototypes/

@@ -4,6 +4,11 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 import { User, onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/config/firebase';
 
+/**
+ * @dev Auth provider is helper function to authanticate the users via firebase services.
+ * Currently used in google auth, phone verification. See firebase docs for more info.
+ */
+
 type AuthContextProps = {
     user: User | null;
 }

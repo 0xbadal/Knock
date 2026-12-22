@@ -36,6 +36,8 @@ const ALLOWED = new Set([
     "audio/opus",
 
     // ── Documents (100 MB) ──
+    "application/zip",
+    "application/x-zip-compressed",
     "application/pdf",
     "application/msword",                                            // .doc
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
@@ -62,6 +64,8 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/avif": ".avif",
   "image/heic": ".heic",
   "image/heif": ".heif",
+  "application/zip": ".zip",
+  "application/x-zip-compressed": ".zip",
   "application/pdf": ".pdf",
   "video/mp4": ".mp4",
   "video/webm": ".webm",

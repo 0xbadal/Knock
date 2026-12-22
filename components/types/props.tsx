@@ -13,11 +13,3 @@ export type MessageSidebarProps = React.ComponentProps<typeof Sidebar> & {
   setOpen: (open: boolean) => void;
   isConnected: boolean
 };
-
-export type MessageHistoryProps = {
-    // fromUsername: string | undefined;
-    // mine?: (msg: MessageContext) => boolean;
-    // prevMessages: MessagePage | undefined,
-    // loadMore: () => void,
-    loading: boolean | null,
-}

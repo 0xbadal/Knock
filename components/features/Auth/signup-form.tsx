@@ -62,7 +62,7 @@ export function SignupForm({
                   <Tooltip>
                     <TooltipTrigger render={<Button variant="link"><Info /></Button>} />
                     <TooltipContent side="right">
-                      <p>Sign in with Google for secure, password-free access as an alternative login method.</p>
+                      <p>Sign in with Google for secure, password-free access as an login method.</p>
                     </TooltipContent>
                   </Tooltip>
                   </div>

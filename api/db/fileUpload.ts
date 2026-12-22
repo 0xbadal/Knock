@@ -7,7 +7,8 @@ import db from '../controller/utils/rooms';
  */
 export async function uploadFileInDatabase(
     fromUserId: string, toUserId: string, roomId: string, fileName: string,
-    filePath: string, fileSize: number, thumbPath: string, fileType: string
+    filePath: string, fileSize: number, thumbPath: string, fileType: string,
+    caption?: string, width?: number, height?: number
 ) {
     return await prisma.$transaction(async (tx) => {
         const seq = await db.getNextRoomSeq(tx, roomId);
@@ -21,9 +22,14 @@ export async function uploadFileInDatabase(
                 fileName: fileName,
                 fileSize: fileSize,
                 thumbnail: thumbPath,
+                caption, width, height,
                 seq: seq,
                 fileType: fileType,
                 filePath: filePath,
+                // Set explicitly in UTC like Message.createdAt instead of
+                // relying on the DB default, which writes the server's local
+                // wall-clock time into a timestamp-without-timezone column.
+                createdAt: new Date(),
             },
             select: {
                 id: true,
@@ -31,6 +37,7 @@ export async function uploadFileInDatabase(
                 fileType: true,
                 filePath: true,
                 thumbnail: true,
+                caption: true, width: true, height: true,
                 fileSize: true,
                 seq: true,
                 createdAt: true,

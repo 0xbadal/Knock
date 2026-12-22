@@ -12,7 +12,6 @@ import { authRouter } from '@/api/controller/routes/auth-route.ts'
 import { dataRouter } from '@/api/controller/routes/data-route.ts'
 import { roomRouter } from '@/api/controller/routes/room-routes'
 import { mediaRouter } from '@/api/controller/routes/media-route'
-import { contactActionsRouter } from './controller/routes/contact-actions-route'
 import { jwtSecret, requireAuth } from '@/api/controller/middleware/auth'
 
 import { broadcastToRoom, INSTANCE_ID, mqttClient, sendError, wss } from './webSockets/context'
@@ -26,6 +25,7 @@ import { handleSetStatus } from './webSockets/Tracker/status'
 import { handleHeartbeat, stopHeartbeatChecker } from './webSockets/Tracker/heartbeat'
 import { prisma } from './lib/prisma'
 import { historyRouter } from './controller/routes/history-route'
+import { contactActionsRouter } from './controller/routes/contact-actions-route'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -239,22 +239,6 @@ mqttClient.on('message', (topic, payload) => {
     }
 })
 
-// --- HTTP ----------------------------------------------------------------
-app.use(authRouter)
-app.use(dataRouter)
-app.use(roomRouter)
-app.use(mediaRouter)
-app.use(historyRouter)
-app.use(contactActionsRouter)
-app.use(
-    '/local-s3/uploads', requireAuth,
-    express.static(path.resolve('./local-s3/uploads')),
-)
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    console.error(err); // full detail stays server-side
-    res.status(500).json({ error: "Something went wrong, please try again" });
-})
-
 // --- Server setup --------------------------------------------------------
 
 async function startServer() {
@@ -275,6 +259,20 @@ async function startServer() {
 }
 
 startServer();
+
+// --- HTTP ----------------------------------------------------------------
+app.use(requireAuth);
+app.use(authRouter)
+app.use(dataRouter)
+app.use(roomRouter)
+app.use(mediaRouter)
+app.use(historyRouter)
+app.use(contactActionsRouter)
+app.use('/local-s3/uploads', express.static(path.resolve('./local-s3/uploads')))
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error(err); // full detail stays server-side
+    res.status(500).json({ error: "Something went wrong, please try again" });
+})
 
 // --- Shutdown ------------------------------------------------------------
 let shuttingDown = false

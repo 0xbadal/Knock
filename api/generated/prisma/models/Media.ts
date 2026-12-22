@@ -28,11 +28,15 @@ export type AggregateMedia = {
 
 export type MediaAvgAggregateOutputType = {
   fileSize: number | null
+  width: number | null
+  height: number | null
   seq: number | null
 }
 
 export type MediaSumAggregateOutputType = {
   fileSize: number | null
+  width: number | null
+  height: number | null
   seq: number | null
 }
 
@@ -45,6 +49,9 @@ export type MediaMinAggregateOutputType = {
   fileSize: number | null
   fileType: string | null
   thumbnail: string | null
+  caption: string | null
+  width: number | null
+  height: number | null
   filePath: string | null
   seq: number | null
   createdAt: Date | null
@@ -59,6 +66,9 @@ export type MediaMaxAggregateOutputType = {
   fileSize: number | null
   fileType: string | null
   thumbnail: string | null
+  caption: string | null
+  width: number | null
+  height: number | null
   filePath: string | null
   seq: number | null
   createdAt: Date | null
@@ -73,6 +83,9 @@ export type MediaCountAggregateOutputType = {
   fileSize: number
   fileType: number
   thumbnail: number
+  caption: number
+  width: number
+  height: number
   filePath: number
   seq: number
   createdAt: number
@@ -82,11 +95,15 @@ export type MediaCountAggregateOutputType = {
 
 export type MediaAvgAggregateInputType = {
   fileSize?: true
+  width?: true
+  height?: true
   seq?: true
 }
 
 export type MediaSumAggregateInputType = {
   fileSize?: true
+  width?: true
+  height?: true
   seq?: true
 }
 
@@ -99,6 +116,9 @@ export type MediaMinAggregateInputType = {
   fileSize?: true
   fileType?: true
   thumbnail?: true
+  caption?: true
+  width?: true
+  height?: true
   filePath?: true
   seq?: true
   createdAt?: true
@@ -113,6 +133,9 @@ export type MediaMaxAggregateInputType = {
   fileSize?: true
   fileType?: true
   thumbnail?: true
+  caption?: true
+  width?: true
+  height?: true
   filePath?: true
   seq?: true
   createdAt?: true
@@ -127,6 +150,9 @@ export type MediaCountAggregateInputType = {
   fileSize?: true
   fileType?: true
   thumbnail?: true
+  caption?: true
+  width?: true
+  height?: true
   filePath?: true
   seq?: true
   createdAt?: true
@@ -228,6 +254,9 @@ export type MediaGroupByOutputType = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption: string | null
+  width: number | null
+  height: number | null
   filePath: string
   seq: number
   createdAt: Date
@@ -265,6 +294,9 @@ export type MediaWhereInput = {
   fileSize?: Prisma.IntFilter<"Media"> | number
   fileType?: Prisma.StringFilter<"Media"> | string
   thumbnail?: Prisma.StringFilter<"Media"> | string
+  caption?: Prisma.StringNullableFilter<"Media"> | string | null
+  width?: Prisma.IntNullableFilter<"Media"> | number | null
+  height?: Prisma.IntNullableFilter<"Media"> | number | null
   filePath?: Prisma.StringFilter<"Media"> | string
   seq?: Prisma.IntFilter<"Media"> | number
   createdAt?: Prisma.DateTimeFilter<"Media"> | Date | string
@@ -282,6 +314,9 @@ export type MediaOrderByWithRelationInput = {
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
+  caption?: Prisma.SortOrderInput | Prisma.SortOrder
+  width?: Prisma.SortOrderInput | Prisma.SortOrder
+  height?: Prisma.SortOrderInput | Prisma.SortOrder
   filePath?: Prisma.SortOrder
   seq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -303,6 +338,9 @@ export type MediaWhereUniqueInput = Prisma.AtLeast<{
   fileSize?: Prisma.IntFilter<"Media"> | number
   fileType?: Prisma.StringFilter<"Media"> | string
   thumbnail?: Prisma.StringFilter<"Media"> | string
+  caption?: Prisma.StringNullableFilter<"Media"> | string | null
+  width?: Prisma.IntNullableFilter<"Media"> | number | null
+  height?: Prisma.IntNullableFilter<"Media"> | number | null
   filePath?: Prisma.StringFilter<"Media"> | string
   seq?: Prisma.IntFilter<"Media"> | number
   createdAt?: Prisma.DateTimeFilter<"Media"> | Date | string
@@ -320,6 +358,9 @@ export type MediaOrderByWithAggregationInput = {
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
+  caption?: Prisma.SortOrderInput | Prisma.SortOrder
+  width?: Prisma.SortOrderInput | Prisma.SortOrder
+  height?: Prisma.SortOrderInput | Prisma.SortOrder
   filePath?: Prisma.SortOrder
   seq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -342,6 +383,9 @@ export type MediaScalarWhereWithAggregatesInput = {
   fileSize?: Prisma.IntWithAggregatesFilter<"Media"> | number
   fileType?: Prisma.StringWithAggregatesFilter<"Media"> | string
   thumbnail?: Prisma.StringWithAggregatesFilter<"Media"> | string
+  caption?: Prisma.StringNullableWithAggregatesFilter<"Media"> | string | null
+  width?: Prisma.IntNullableWithAggregatesFilter<"Media"> | number | null
+  height?: Prisma.IntNullableWithAggregatesFilter<"Media"> | number | null
   filePath?: Prisma.StringWithAggregatesFilter<"Media"> | string
   seq?: Prisma.IntWithAggregatesFilter<"Media"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Media"> | Date | string
@@ -353,6 +397,9 @@ export type MediaCreateInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -370,6 +417,9 @@ export type MediaUncheckedCreateInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -381,6 +431,9 @@ export type MediaUpdateInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,6 +451,9 @@ export type MediaUncheckedUpdateInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -412,6 +468,9 @@ export type MediaCreateManyInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -423,6 +482,9 @@ export type MediaUpdateManyMutationInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -437,6 +499,9 @@ export type MediaUncheckedUpdateManyInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -466,6 +531,9 @@ export type MediaCountOrderByAggregateInput = {
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
+  caption?: Prisma.SortOrder
+  width?: Prisma.SortOrder
+  height?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
   seq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -473,6 +541,8 @@ export type MediaCountOrderByAggregateInput = {
 
 export type MediaAvgOrderByAggregateInput = {
   fileSize?: Prisma.SortOrder
+  width?: Prisma.SortOrder
+  height?: Prisma.SortOrder
   seq?: Prisma.SortOrder
 }
 
@@ -485,6 +555,9 @@ export type MediaMaxOrderByAggregateInput = {
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
+  caption?: Prisma.SortOrder
+  width?: Prisma.SortOrder
+  height?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
   seq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -499,6 +572,9 @@ export type MediaMinOrderByAggregateInput = {
   fileSize?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
+  caption?: Prisma.SortOrder
+  width?: Prisma.SortOrder
+  height?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
   seq?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -506,6 +582,8 @@ export type MediaMinOrderByAggregateInput = {
 
 export type MediaSumOrderByAggregateInput = {
   fileSize?: Prisma.SortOrder
+  width?: Prisma.SortOrder
+  height?: Prisma.SortOrder
   seq?: Prisma.SortOrder
 }
 
@@ -593,6 +671,14 @@ export type MediaUncheckedUpdateManyWithoutRecipientNestedInput = {
   deleteMany?: Prisma.MediaScalarWhereInput | Prisma.MediaScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type MediaCreateNestedManyWithoutRoomInput = {
   create?: Prisma.XOR<Prisma.MediaCreateWithoutRoomInput, Prisma.MediaUncheckedCreateWithoutRoomInput> | Prisma.MediaCreateWithoutRoomInput[] | Prisma.MediaUncheckedCreateWithoutRoomInput[]
   connectOrCreate?: Prisma.MediaCreateOrConnectWithoutRoomInput | Prisma.MediaCreateOrConnectWithoutRoomInput[]
@@ -641,6 +727,9 @@ export type MediaCreateWithoutSenderInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -656,6 +745,9 @@ export type MediaUncheckedCreateWithoutSenderInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -677,6 +769,9 @@ export type MediaCreateWithoutRecipientInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -692,6 +787,9 @@ export type MediaUncheckedCreateWithoutRecipientInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -735,6 +833,9 @@ export type MediaScalarWhereInput = {
   fileSize?: Prisma.IntFilter<"Media"> | number
   fileType?: Prisma.StringFilter<"Media"> | string
   thumbnail?: Prisma.StringFilter<"Media"> | string
+  caption?: Prisma.StringNullableFilter<"Media"> | string | null
+  width?: Prisma.IntNullableFilter<"Media"> | number | null
+  height?: Prisma.IntNullableFilter<"Media"> | number | null
   filePath?: Prisma.StringFilter<"Media"> | string
   seq?: Prisma.IntFilter<"Media"> | number
   createdAt?: Prisma.DateTimeFilter<"Media"> | Date | string
@@ -762,6 +863,9 @@ export type MediaCreateWithoutRoomInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -777,6 +881,9 @@ export type MediaUncheckedCreateWithoutRoomInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -816,6 +923,9 @@ export type MediaCreateManySenderInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -829,6 +939,9 @@ export type MediaCreateManyRecipientInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -840,6 +953,9 @@ export type MediaUpdateWithoutSenderInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -855,6 +971,9 @@ export type MediaUncheckedUpdateWithoutSenderInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -868,6 +987,9 @@ export type MediaUncheckedUpdateManyWithoutSenderInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -879,6 +1001,9 @@ export type MediaUpdateWithoutRecipientInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -894,6 +1019,9 @@ export type MediaUncheckedUpdateWithoutRecipientInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -907,6 +1035,9 @@ export type MediaUncheckedUpdateManyWithoutRecipientInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -920,6 +1051,9 @@ export type MediaCreateManyRoomInput = {
   fileSize: number
   fileType: string
   thumbnail: string
+  caption?: string | null
+  width?: number | null
+  height?: number | null
   filePath: string
   seq?: number
   createdAt?: Date | string
@@ -931,6 +1065,9 @@ export type MediaUpdateWithoutRoomInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -946,6 +1083,9 @@ export type MediaUncheckedUpdateWithoutRoomInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -959,6 +1099,9 @@ export type MediaUncheckedUpdateManyWithoutRoomInput = {
   fileSize?: Prisma.IntFieldUpdateOperationsInput | number
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   seq?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -975,6 +1118,9 @@ export type MediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   fileSize?: boolean
   fileType?: boolean
   thumbnail?: boolean
+  caption?: boolean
+  width?: boolean
+  height?: boolean
   filePath?: boolean
   seq?: boolean
   createdAt?: boolean
@@ -992,6 +1138,9 @@ export type MediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   fileSize?: boolean
   fileType?: boolean
   thumbnail?: boolean
+  caption?: boolean
+  width?: boolean
+  height?: boolean
   filePath?: boolean
   seq?: boolean
   createdAt?: boolean
@@ -1009,6 +1158,9 @@ export type MediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   fileSize?: boolean
   fileType?: boolean
   thumbnail?: boolean
+  caption?: boolean
+  width?: boolean
+  height?: boolean
   filePath?: boolean
   seq?: boolean
   createdAt?: boolean
@@ -1026,12 +1178,15 @@ export type MediaSelectScalar = {
   fileSize?: boolean
   fileType?: boolean
   thumbnail?: boolean
+  caption?: boolean
+  width?: boolean
+  height?: boolean
   filePath?: boolean
   seq?: boolean
   createdAt?: boolean
 }
 
-export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "fromId" | "contactId" | "fileName" | "fileSize" | "fileType" | "thumbnail" | "filePath" | "seq" | "createdAt", ExtArgs["result"]["media"]>
+export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roomId" | "fromId" | "contactId" | "fileName" | "fileSize" | "fileType" | "thumbnail" | "caption" | "width" | "height" | "filePath" | "seq" | "createdAt", ExtArgs["result"]["media"]>
 export type MediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1064,6 +1219,9 @@ export type $MediaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     fileSize: number
     fileType: string
     thumbnail: string
+    caption: string | null
+    width: number | null
+    height: number | null
     filePath: string
     seq: number
     createdAt: Date
@@ -1501,6 +1659,9 @@ export interface MediaFieldRefs {
   readonly fileSize: Prisma.FieldRef<"Media", 'Int'>
   readonly fileType: Prisma.FieldRef<"Media", 'String'>
   readonly thumbnail: Prisma.FieldRef<"Media", 'String'>
+  readonly caption: Prisma.FieldRef<"Media", 'String'>
+  readonly width: Prisma.FieldRef<"Media", 'Int'>
+  readonly height: Prisma.FieldRef<"Media", 'Int'>
   readonly filePath: Prisma.FieldRef<"Media", 'String'>
   readonly seq: Prisma.FieldRef<"Media", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Media", 'DateTime'>

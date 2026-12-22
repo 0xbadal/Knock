@@ -1,13 +1,12 @@
 import "dotenv/config";
 import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 import type { Request, Response, NextFunction } from "express";
-import { randomBytes } from "node:crypto";
 
-// An empty JWT_SECRET (e.g. `JWT_SECRET=` in .env) is treated as unset: a
-// zero-length key makes SignJWT/jwtVerify throw, which 500s every login.
-// NOTE: with no configured secret the fallback changes on each boot, so
-// existing sessions are invalidated on restart.
-const secretValue = process.env.JWT_SECRET?.trim() || randomBytes(32).toString("hex");
+const secretValue = process.env.JWT_SECRET?.trim();
+if (!secretValue) {
+  throw new Error("JWT_SECRET is missing from environment variables");
+}
+
 export const jwtSecret = new TextEncoder().encode(secretValue);
 
 export const SESSION_COOKIE = "token";
@@ -91,6 +90,10 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     } catch {
         return res.status(401).json({ error: "Invalid session" });
     }
+}
+
+export function authUserId(req: Request): string | undefined {
+    return (req as Request & { userId?: string }).userId;
 }
 
 type PendingRequest = Request & { pendingUserId?: string };

@@ -165,6 +165,16 @@ export function messageTimestamp(message: MessageContext): number {
 
 export function sortMessagesByTimestamp(messages: MessageContext[]): MessageContext[] {
     return [...messages].sort((a, b) => {
+        const aPersisted = a.seq > 0
+        const bPersisted = b.seq > 0
+
+        // Persisted rows (text and media alike) share one monotonic per-room
+        // `seq`, which is the only ordering that survives clock/timezone skew
+        // between DB defaults, Node timestamps and optimistic local rows.
+        if (aPersisted && bPersisted && a.seq !== b.seq) {
+            return a.seq - b.seq
+        }
+
         const at = messageTimestamp(a)
         const bt = messageTimestamp(b)
         if (at !== bt) return at - bt

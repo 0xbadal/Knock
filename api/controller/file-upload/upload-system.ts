@@ -1,9 +1,10 @@
 import crypto from 'crypto'
 import path from 'path'
 import busboy from 'busboy'
+import { execa } from 'execa'
 import sharp from 'sharp'
 import { Request } from 'express';
-import { Readable, Transform } from 'stream';
+import { Readable } from 'stream';
 import { PassThrough } from 'stream';
 import { pipeline } from 'stream/promises';
 import { Queue } from 'bullmq'
@@ -13,6 +14,7 @@ import { checkFile, sanitizeFilename } from '../middleware/validate-upload';
 import { ParsedFile, ParsedForm } from './interfaces';
 import { generateBestThumbnail } from './thumbnail/video-thumbnail';
 import { addTitleOverlay } from './thumbnail/overlay';
+
 /**
  * @dev It's a separate redis instance (or managed service) for the video pipeline. It has nothing to do with mqtt.
  * Used for Job state (pending → active → done), retry counts, progress.
@@ -122,7 +124,7 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                     guarded.pipe(mainStream);
                     guarded.pipe(thumbStream);
 
-                    const base = `${Date.now()}-main`;
+                    const base = `${crypto.randomUUID()}-main`;
                     // `transformer` below always encodes JPEG, so the stored
                     // extension must be .jpg regardless of the source type;
                     // otherwise the static server sends the wrong Content-Type.
@@ -134,6 +136,7 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                         uploadToLocal(mainStream.pipe(transformer), mainKey),
                         uploadToLocal(thumbStream.pipe(thumbnailTransformer), thumbKey),
                     ]);
+                    const dimensions = await sharp(path.join(UPLOAD_ROOT, mainKey)).metadata();
                     const mainStat = await fsp.stat(path.join(UPLOAD_ROOT, mainKey));
 
                     // Now the thumbnail exists on disk, apply overlay. Both
@@ -159,6 +162,7 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                         filename,
                         mimeType,
                         size: mainStat.size,
+                        width: dimensions.width, height: dimensions.height,
                         filePath: mainKey,
                         thumbPath: thumbKey,
                     });
@@ -183,6 +187,15 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                     // Write the whole video first: the thumbnail generator needs
                     // the finished file on disk before it can seek into it.
                     await pipeline(guarded, createWriteStream(videoPath));
+                    const dimensions = await execa('ffprobe', [
+                        '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                        'stream=width,height:stream_side_data=rotation', '-of', 'json', videoPath,
+                    ]).then(({ stdout }) => {
+                        const stream = JSON.parse(stdout).streams[0];
+                        const rotated = stream.side_data_list?.some((s: {rotation?: number}) => Math.abs(s.rotation ?? 0) === 90);
+                        return rotated ? { width: stream.height, height: stream.width }
+                            : { width: stream.width, height: stream.height };
+                    }).catch(() => ({}));
                     const videoStat = await fsp.stat(videoPath);
 
                     const thumbnailPath = await generateBestThumbnail(videoPath, thumbDir, {
@@ -213,6 +226,7 @@ export async function uploadDiskSteam(req: Request): Promise<ParsedForm> {
                     files.push({
                         filename,
                         mimeType,
+                        ...dimensions,
                         size: videoStat.size,
                         filePath: videoKey,
                         thumbPath: thumbKey,

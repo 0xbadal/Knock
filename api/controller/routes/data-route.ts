@@ -2,19 +2,14 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
-import { requireAuth } from '../middleware/auth.ts';
 import { contactSchema, numberExistSchema } from '../utils/zod_validation.ts';
 import { checkNumberInDatabase } from '@/api/controller/utils/db_validation.ts';
 import db from '@/api/controller/utils/rooms.ts'
+import { authUserId } from '../middleware/auth.ts';
 
 const dataRouter = Router();
 
-// Set by requireAuth in api/lib/auth.ts
-function authUserId(req: Request): string | undefined {
-    return (req as Request & { userId?: string }).userId;
-}
-
-dataRouter.get('/api/users/userdata', requireAuth, async (req: Request, res: Response) => {
+dataRouter.get('/api/users/userdata', async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
@@ -35,7 +30,7 @@ dataRouter.get('/api/users/userdata', requireAuth, async (req: Request, res: Res
     });
 });
 
-dataRouter.get('/api/users/userContactInfo', requireAuth, async (req: Request, res: Response) => {
+dataRouter.get('/api/users/userContactInfo', async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
@@ -69,7 +64,7 @@ dataRouter.get('/api/users/userContactInfo', requireAuth, async (req: Request, r
     );
 });
 
-dataRouter.get('/api/users/userSidebarInfo', requireAuth, async (req: Request, res: Response) => {
+dataRouter.get('/api/users/userSidebarInfo', async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
@@ -175,7 +170,7 @@ dataRouter.get('/api/users/userSidebarInfo', requireAuth, async (req: Request, r
     });
 });
 
-dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Response) => {
+dataRouter.post('/api/users/number', async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 
@@ -193,7 +188,7 @@ dataRouter.post('/api/users/number', requireAuth, async (req: Request, res: Resp
     }
 });
 
-dataRouter.post('/api/users/addContact', requireAuth, async (req: Request, res: Response) => {
+dataRouter.post('/api/users/addContact', async (req: Request, res: Response) => {
     const userId = authUserId(req);
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
 

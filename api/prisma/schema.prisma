@@ -53,6 +53,9 @@ model Media {
   fileSize    Int
   fileType    String
   thumbnail   String
+  caption     String?
+  width       Int?
+  height      Int?
   filePath    String
   seq         Int      @default(0)
   createdAt   DateTime @default(now())

@@ -2,7 +2,6 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
-import { requireAuth } from '../middleware/auth.ts';
 import {
     contactActionSchema,
     editContactSchema,
@@ -10,13 +9,9 @@ import {
 } from '../utils/zod_validation.ts';
 import db from '@/api/controller/utils/rooms.ts';
 import { sendToUser } from '@/api/webSockets/context.ts';
+import { authUserId } from '../middleware/auth.ts';
 
 const contactActionsRouter = Router();
-
-// Set by requireAuth in api/controller/middleware/auth.ts
-function authUserId(req: Request): string | undefined {
-    return (req as Request & { userId?: string }).userId;
-}
 
 type ContactTarget = {
     userId: string;
@@ -82,7 +77,7 @@ async function resolveContact(req: Request, res: Response): Promise<ContactTarge
  * Hides the conversation up to the room's current seq for the caller only. The
  * rows are not deleted, so the other participant keeps their history.
  */
-contactActionsRouter.delete('/api/users/clearchat', requireAuth, async (req: Request, res: Response) => {
+contactActionsRouter.delete('/api/users/clearchat', async (req: Request, res: Response) => {
     try {
         const target = await resolveContact(req, res);
         if (!target) return;
@@ -116,7 +111,7 @@ contactActionsRouter.delete('/api/users/clearchat', requireAuth, async (req: Req
  * Records a block. Messaging is silenced in both directions while the row
  * exists (see handleMessage and the upload route).
  */
-contactActionsRouter.post('/api/users/blockuser', requireAuth, async (req: Request, res: Response) => {
+contactActionsRouter.post('/api/users/blockuser', async (req: Request, res: Response) => {
     try {
         const target = await resolveContact(req, res);
         if (!target) return;
@@ -165,8 +160,8 @@ async function handleUnblock(req: Request, res: Response) {
     }
 }
 
-contactActionsRouter.post('/api/users/unblockuser', requireAuth, handleUnblock);
-contactActionsRouter.delete('/api/users/unblockuser', requireAuth, handleUnblock);
+contactActionsRouter.post('/api/users/unblockuser', handleUnblock);
+contactActionsRouter.delete('/api/users/unblockuser', handleUnblock);
 
 /**
  * DELETE /api/users/reportuser
@@ -174,7 +169,7 @@ contactActionsRouter.delete('/api/users/unblockuser', requireAuth, handleUnblock
  * Stores a report against the contact. Repeated reports by the same user
  * refresh the existing row rather than inserting duplicates.
  */
-contactActionsRouter.delete('/api/users/reportuser', requireAuth, async (req: Request, res: Response) => {
+contactActionsRouter.delete('/api/users/reportuser', async (req: Request, res: Response) => {
     try {
         const userId = authUserId(req);
         if (!userId) return res.status(401).json({ error: 'Not authenticated' });
@@ -235,7 +230,7 @@ contactActionsRouter.delete('/api/users/reportuser', requireAuth, async (req: Re
  * Removes the contact from the caller's list and hides the existing history
  * for them. The other user keeps both the contact and the messages.
  */
-contactActionsRouter.delete('/api/users/deletechat', requireAuth, async (req: Request, res: Response) => {
+contactActionsRouter.delete('/api/users/deletechat', async (req: Request, res: Response) => {
     try {
         const target = await resolveContact(req, res);
         if (!target) return;
@@ -290,7 +285,7 @@ contactActionsRouter.delete('/api/users/deletechat', requireAuth, async (req: Re
  * Renames the contact for the caller only. The other user's account and the
  * phone number are never modified here.
  */
-contactActionsRouter.patch('/api/users/editContact', requireAuth, async (req: Request, res: Response) => {
+contactActionsRouter.patch('/api/users/editContact', async (req: Request, res: Response) => {
     try {
         const userId = authUserId(req);
         if (!userId) return res.status(401).json({ error: 'Not authenticated' });

@@ -1,5 +1,4 @@
-import { requireAuth } from "@/api/controller/middleware/auth";
-import { Router, type Request } from "express";
+import { Router } from "express";
 import { uploadSteam } from "../file-upload/upload-S3";
 import { uploadDiskSteam } from "../file-upload/upload-system";
 import { getMediaFileFromDatabase, getMediaMetadataFromDatabase, uploadFileInDatabase } from "@/api/db/fileUpload";
@@ -10,13 +9,9 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { ParsedForm } from "../file-upload/interfaces";
 import db from "../utils/rooms";
+import { authUserId } from "../middleware/auth";
 
 const mediaRouter = Router();
-
-// Set by requireAuth in api/controller/middleware/auth.ts
-function authUserId(req: Request): string | undefined {
-    return (req as Request & { userId?: string }).userId;
-}
 
 // Express 5 types route params as `string | string[]`; a named param is always
 // a single string at runtime, so collapse arrays to their first value.
@@ -25,19 +20,13 @@ function paramValue(value: string | string[] | undefined): string | undefined {
 }
 
 /**
- * Absolute, cookie-authenticated URL for a file stored under
- * `./local-s3/uploads`. The static route in server.ts is guarded by
- * `requireAuth`, so the browser sends the session cookie along with <img>,
- * <video> and <audio> requests.
+ * Same-origin URL served by the Next proxy in front of Express's authenticated
+ * content route. The browser's HttpOnly session cookie is sent automatically,
+ * and the file streams inline with Range support for video/audio playback.
  */
-function uploadUrl(relativePath: string): string {
-    const base = (process.env.EXPRESS_URL ?? "").replace(/\/+$/, "");
-    const encoded = relativePath
-        .split("/")
-        .filter(Boolean)
-        .map(encodeURIComponent)
-        .join("/");
-    return `${base}/local-s3/uploads/${encoded}`;
+function mediaContentUrl(mediaId: string, thumb = false): string {
+    const base = `/api/media/${encodeURIComponent(mediaId)}/content`;
+    return thumb ? `${base}?thumb=1` : base;
 }
 
 /** Group a mime type into the tabs used by the media viewer. */
@@ -66,10 +55,11 @@ type MediaRow = {
 function toMediaMetadata(row: MediaRow) {
     // Images can fall back to the main file; video/audio need a real thumbnail
     // (an <img> cannot render a media file), so they get an empty string.
+    const fileUrl = mediaContentUrl(row.id);
     const thumbUrl = row.thumbnail
-        ? uploadUrl(row.thumbnail)
+        ? mediaContentUrl(row.id, true)
         : row.fileType.startsWith("image/")
-            ? uploadUrl(row.filePath)
+            ? fileUrl
             : "";
 
     return {
@@ -78,13 +68,13 @@ function toMediaMetadata(row: MediaRow) {
         mimeType: row.fileType,
         name: row.fileName,
         size: row.fileSize,
-        fileUrl: uploadUrl(row.filePath),
+        fileUrl,
         thumbUrl,
         createdAt: row.createdAt.toISOString(),
     };
 }
 
-mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
+mediaRouter.post('/api/users/uploadFile', async (req, res) => {
     const fromUserId = authUserId(req);
     if (!fromUserId) {
         return res.status(401).json({ success: false, count: 0 });
@@ -118,7 +108,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
         // write, read update, restore event, broadcast or inbox notification.
         // The response is deliberately identical to a successful upload so
         // the blocked sender gets no error/notice; nothing is persisted.
-        if (await db.hasBlockBetween(fromUserId, toUserId)) {
+        if (res.destroyed || await db.hasBlockBetween(fromUserId, toUserId)) {
             if (service === "DISK") {
                 // The multipart parser writes files before all fields are
                 // available; remove those discarded bytes best-effort.
@@ -134,6 +124,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
                         }),
                 ));
             }
+            if (res.destroyed) return;
             return res.status(200).json({ success: true, count: files.length });
         }
 
@@ -142,6 +133,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
         // already committed its own seq, so the frame just carries the newest
         // one: the client stores it as its `lastSeq` cursor, and a lower value
         // would make a reconnect re-fetch these files.
+        if (res.destroyed) return;
         const mediaRows = await Promise.all(files.map((file) =>
             uploadFileInDatabase(
                 fromUserId,
@@ -152,6 +144,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
                 file.size,
                 file.thumbPath,
                 file.mimeType,
+                fields.captionText?.slice(0, 10000), file.width, file.height,
             )
         ));
 
@@ -188,6 +181,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
         // the DM room so other users never see this conversation's metadata.
         broadcast({
             type: 'media_uploaded',
+            uploadId: fields.uploadId,
             id: uuidv4(), // message id
             seq: seq,
             from: fromUserId,
@@ -195,6 +189,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
                 ...toMediaMetadata(row),
                 mediaId: row.id, // media id the client uses to fetch the file
                 fileName: row.fileName,
+                caption: row.caption, width: row.width, height: row.height,
             })),
             timestamp,
             success: true,
@@ -225,7 +220,7 @@ mediaRouter.post('/api/users/uploadFile', requireAuth, async (req, res) => {
  * Metadata for one media file. The client calls this when the user clicks a
  * thumbnail, then feeds `fileUrl` into an <img>, <video> or <audio> element.
  */
-mediaRouter.get('/api/users/retriveMedia/:id', requireAuth, async (req, res) => {
+mediaRouter.get('/api/users/retriveMedia/:id', async (req, res) => {
     const userId = authUserId(req);
     const fileId = paramValue(req.params.id);
 
@@ -261,7 +256,7 @@ mediaRouter.get('/api/users/retriveMedia/:id', requireAuth, async (req, res) => 
  * Thumbnails and metadata for every media file exchanged with a contact.
  * Used by the "Media, links, and docs" viewer.
  */
-mediaRouter.get('/api/users/contactMedia/:userId', requireAuth, async (req, res) => {
+mediaRouter.get('/api/users/contactMedia/:userId', async (req, res) => {
     const requesterId = authUserId(req);
     const contactId = paramValue(req.params.userId);
 

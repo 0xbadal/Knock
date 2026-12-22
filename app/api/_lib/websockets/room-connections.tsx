@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useUser } from '@/app/api/_providers/user-provider'
 import { retriveMedia, uploadMediaFile } from '../nodejs/upload-file'
-import type { MessageContext, MessageProps, RoomConnectionProps, UserRealtimeEvent } from '../interfaces'
+import type { MessageContext, UploadedFileProps, MessageProps, RoomConnectionProps, UserRealtimeEvent } from '../interfaces'
 import { ActivityDetector } from './activity-detaction'
 import {
     addLocalMessage,
@@ -28,6 +28,23 @@ function toIso(timestamp: unknown): string {
         : new Date().toISOString()
 }
 
+/**
+ * Voice recordings arrive as a `FormData` with an `audio` blob while attached
+ * files arrive as `File[]`. The upload endpoint expects files, so normalize
+ * both into one list.
+ */
+function uploadFilesFrom(
+    files?: FileList | File[],
+    form?: FormData,
+): File[] {
+    const list: File[] = files ? Array.from(files) : []
+    const recorded = form?.get('audio')
+    if (recorded instanceof File) {
+        list.push(recorded)
+    }
+    return list
+}
+
 /** One frame as produced by the server (api/webSockets). */
 type ServerFrame = {
     type: string
@@ -41,14 +58,8 @@ type ServerFrame = {
     roomId?: string
     toUserId?: string
     peerId?: string | null
-    files?: Array<{
-        mediaId: string
-        mimeType: string
-        size: number
-        fileName: string
-        fileUrl: string
-        thumbUrl: string
-    }>
+    uploadId?: string
+    files?: UploadedFileProps[]
 }
 
 export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
@@ -148,9 +159,6 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                             ...(data.id ? { id: data.id } : {}),
                             ...(data.timestamp ? { timestamp: data.timestamp } : {}),
                         }))
-                    }
-                    if (data.files?.length) {
-                        void uploadMediaFile(Array.from(data.files), data.text ?? '', active)
                     }
                 }
             }
@@ -257,6 +265,7 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                             from,
                             file: {
                                 mediaId: file.mediaId,
+                                caption: file.caption, width: file.width, height: file.height,
                                 mimeType: file.mimeType,
                                 size: file.size,
                                 fileName: file.fileName,
@@ -268,7 +277,12 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                     }
 
                     if (next.length === 0) return
-                    setMessages(prev => mergeMessagesByTimestamp(prev, next))
+                    // Replace only our own pending upload, even for identical filenames.
+                    const pendingId = from === viewerIdRef.current ? msg.uploadId : undefined
+                    setMessages(prev => mergeMessagesByTimestamp(
+                        pendingId ? prev.filter(row => row.id !== pendingId || !row.file?.upload) : prev,
+                        next,
+                    ))
                     send({ type: 'mark_read', toUserId: toUserIdRef.current, seq })
                     return
                 }
@@ -370,11 +384,50 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
         }
     }, [toUserId, viewerId])
 
+    function startUpload(file: File, caption: string, peer: string) {
+        const id = createLocalMessageId()
+        const from = viewerIdRef.current ?? ""
+        const preview = URL.createObjectURL(file)
+        const controller = new AbortController()
+        const current = () => toUserIdRef.current === peer && viewerIdRef.current === from
+        const remove = () => {
+            URL.revokeObjectURL(preview)
+            setMessages(rows => rows.filter(row => row.id !== id))
+        }
+        const upload = {
+            loaded: 0, failed: false,
+            cancel() { controller.abort(); remove() },
+            retry() { remove(); startUpload(file, caption, peer) },
+        }
+        const row: MessageContext = {
+            id, from, seq: 0, createdAt: new Date().toISOString(),
+            file: { mediaId: id, fileName: file.name, size: file.size, mimeType: file.type,
+                fileUrl: preview, thumbUrl: "", caption, upload },
+        }
+        setMessages(rows => [...rows, row])
+        function update(loaded: number, failed = false) {
+            if (!current() || controller.signal.aborted) return
+            setMessages(rows => rows.map(item => item.id === id && item.file
+                ? { ...item, file: { ...item.file, upload: { ...upload, loaded, failed } } }
+                : item))
+        }
+        void uploadMediaFile(file, caption, peer, controller.signal, update, id).then(remove).catch(() => {
+            URL.revokeObjectURL(preview)
+            update(0, true)
+        })
+    }
+
     const sendMessage: SendMessage = async (text, files, record) => {
         if (!text && !record && !files?.length) return;
         if (!toUserId) throw new Error('toUserId is not set');
         const ws = wsRef.current
         const viewer = viewerIdRef.current
+
+        const attachments = uploadFilesFrom(files, record)
+        if (attachments.length) {
+            attachments.forEach((file, i) => startUpload(file, i === 0 ? text ?? "" : "", toUserId))
+            return
+        }
 
         let localId: string | undefined
         let localTimestamp: number | undefined
@@ -404,8 +457,6 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
             // Not connected yet; replay these once the socket opens.
             pendingRef.current.push({
                 text,
-                files,
-                form: record,
                 userId: toUserId,
                 ...(localId ? { id: localId } : {}),
                 ...(localTimestamp ? { timestamp: localTimestamp } : {}),
@@ -422,21 +473,6 @@ export function RoomConnection({ toUserId, onUserEvent }: RoomConnectionProps) {
                 id: localId,
                 timestamp: localTimestamp,
             }));
-        }
-
-        if (files && files.length > 0) {
-            // Sending file such as images, videos, docs etc.
-            const THRESHOLD = 100 * 1024 * 1024;
-            const file = files[0];
-            // The sender's own bubble arrives from the server's media_uploaded
-            // broadcast, so nothing is rendered optimistically here.
-            if (file.size < THRESHOLD) {
-                const result = await uploadMediaFile(files, text ?? "", toUserId);
-                if (!result.ok) console.error('File upload failed:', result.error);
-            } else {
-                // implement later
-                // sending large file directly to S3 cloud service
-            }
         }
     }
 

@@ -1,4 +1,6 @@
 export interface ParsedFile {
+    width?: number;
+    height?: number;
     filename: string;
     mimeType: string;
     size: number;

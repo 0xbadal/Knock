@@ -18,12 +18,7 @@ export function InteractiveHoverButton({
       {...props}
     >
       <span className="flex items-center justify-center gap-2">
-        {/* The dot is the hover fill: it scales past the button and becomes the
-            black surface, so its colour and the overlay text must match. It
-            rests on `foreground` so it stays visible on a dark page too. */}
-        <span className="bg-foreground block h-2 w-2 shrink-0 rounded-full transition-all duration-300 group-hover:scale-[100.8] group-hover:bg-[#15171f] dark:group-hover:bg-[#0b0c10]" />
-        {/* inline-flex keeps icons on the same line as the label: Tailwind
-            preflight makes SVGs block-level, which stacked them in a span. */}
+        <span className="bg-foreground block h-2 w-2 shrink-0 rounded-full transition-all duration-300 group-hover:scale-[100.8] group-hover:bg-[#15171f] dark:group-hover:bg-[#f2f3f5]" />
         <span className="inline-flex items-center gap-2 whitespace-nowrap transition-all duration-300 group-hover:translate-x-6 group-hover:opacity-0">
           {children}
         </span>
@@ -33,7 +28,7 @@ export function InteractiveHoverButton({
           shifted box past it, and it settles at translate-x-0 on hover. */}
       <span
         aria-hidden
-        className="absolute inset-0 z-10 flex translate-x-3 items-center justify-center gap-2 px-4 text-white opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+        className="absolute inset-0 z-10 flex translate-x-3 items-center justify-center gap-2 px-4 text-white dark:group-hover:text-black opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
       >
         <span className="inline-flex items-center gap-2 whitespace-nowrap">{children}</span>
         <ArrowRight className="size-4 shrink-0" />

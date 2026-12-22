@@ -2,7 +2,7 @@ import { loginPathForCurrentPage } from "@/app/api/helper";
 
 let redirecting = false;
 
-function redirectToLogin() {
+export function redirectToLogin() {
   if (typeof window === "undefined" || redirecting) return;
   if (window.location.pathname === "/login") return;
 
