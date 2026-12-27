@@ -403,10 +403,6 @@ export type InviteUncheckedUpdateManyWithoutInviterNestedInput = {
   deleteMany?: Prisma.InviteScalarWhereInput | Prisma.InviteScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type InviteCreateWithoutInviterInput = {
   id?: string
   token: string

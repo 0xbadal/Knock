@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, userAgent } from "next/server";
 
 // Every Express data route is gated by `requireAuth` (api/lib/auth.ts), which
 // reads an HttpOnly `token` cookie. The browser sends that cookie to Next
@@ -16,6 +16,13 @@ export async function forward(request: Request, path: string): Promise<NextRespo
   // Preserve whatever the caller sent (JSON, multipart boundary, urlencoded, ...)
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
+
+  if (path === "/api/users/forgetPassword") {
+    const { browser, os } = userAgent(request);
+    if (browser.name && os.name) {
+      headers.set("X-Reset-Device", `${browser.name} on ${os.name}`);
+    }
+  }
 
   const authorization = request.headers.get("authorization");
   if (authorization) headers.set("authorization", authorization);

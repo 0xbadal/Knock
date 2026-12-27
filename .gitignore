@@ -54,6 +54,7 @@ dist/
 /.agents/
 /.codex/
 /.components-skill-manifest.json
+/.taste-skill/
 
 # design prototypes and scratch mockups
 /public/prototypes/

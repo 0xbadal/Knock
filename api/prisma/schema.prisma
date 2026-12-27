@@ -29,6 +29,21 @@ model User {
   blockedBy     Block[]     @relation("BlockedBy")
   reportsFiled  Report[]    @relation("ReportsFiled")
   reportsAgainst Report[]   @relation("ReportsReceived")
+  passwordResetTokens PasswordResetToken[]
+}
+
+// One row per active password-reset link. Only the sha256 of the token is
+// stored, so a database leak cannot be replayed as a reset link.
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Message {

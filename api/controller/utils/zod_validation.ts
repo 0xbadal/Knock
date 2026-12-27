@@ -73,6 +73,22 @@ const numberExistSchema = z.object({
     number: z.e164()
 });
 
+const forgetPasswordSchema = z.object({
+    email: emailSchema,
+});
+
+const resetPasswordSchema = z.object({
+    token: z.string().trim().min(32, { message: "Invalid reset link" }),
+    password: passwordSchema,
+    confirm_password: z.string(),
+}).refine(
+    async (data) => data.password === data.confirm_password,
+    {
+        message: "Passwords do not match",
+        path: ["confirm_password"],
+    }
+);
+
 const contactSchema = z.object({
     firstName: z.string().trim().min(1, { message: "First name is required" }),
     lastName: z.string().trim().optional(),
@@ -103,6 +119,8 @@ export {
     otpSchema,
     phoneNumberSchema,
     otpVerifySchema,
+    forgetPasswordSchema,
+    resetPasswordSchema,
     joinSchema,
     jwtSchema,
     numberExistSchema,

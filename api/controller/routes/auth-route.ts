@@ -1,12 +1,16 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { createHash, randomBytes } from 'node:crypto';
 import { hashPassword, verifyPassword } from '../utils/password.ts';
 import {
   signupSchema,
   loginSchema,
   phoneNumberSchema,
   otpVerifySchema,
+  forgetPasswordSchema,
+  resetPasswordSchema,
 } from '../utils/zod_validation.ts';
+import { sendPasswordResetEmail } from '../utils/send-reset-email.tsx';
 import * as z from "zod";
 import { prisma } from '../../lib/prisma.ts';
 import {
@@ -341,6 +345,154 @@ authRouter.post('/api/users/otp/verify', requirePendingAuth, async (req: Request
 authRouter.delete('/api/users/logout', async (_req: Request, res: Response) => {
   res.setHeader("Set-Cookie", [clearSessionCookie(), clearPendingCookie()]);
   res.status(200).json({ message: 'logged out' });
+});
+
+// --- Password reset -------------------------------------------------------
+const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+const RESET_MESSAGE = "If an account exists with that email, we've sent a reset link.";
+
+function hashResetToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function appUrl(): string {
+  const value = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001";
+  return value.replace(/\/+$/, "");
+}
+
+authRouter.post('/api/users/forgetPassword', async (req: Request, res: Response) => {
+  const result = await forgetPasswordSchema.safeParseAsync(req.body);
+  if (!result.success) {
+    const flat = z.flattenError(result.error);
+    const fields: Record<string, string> = {};
+    for (const [key, messages] of Object.entries(flat.fieldErrors)) {
+      if (messages?.[0]) fields[key] = messages[0];
+    }
+    return res.status(400).json({ error: "Enter a valid email address", fields });
+  }
+
+  const { email } = result.data;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, username: true, email: true },
+    });
+
+    // Always return the same response whether or not the account exists so the
+    // endpoint cannot be used to enumerate registered emails.
+    if (user) {
+      const rawToken = randomBytes(32).toString("hex");
+      const requestedAt = new Date();
+      const expiresAt = new Date(requestedAt.getTime() + RESET_TOKEN_TTL_MS);
+      await prisma.$transaction([
+        // Only the newest link stays valid.
+        prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
+        prisma.passwordResetToken.create({
+          data: {
+            userId: user.id,
+            tokenHash: hashResetToken(rawToken),
+            expiresAt,
+          },
+        }),
+      ]);
+
+      const resetUrl = `${appUrl()}/reset-password?token=${rawToken}`;
+      try {
+        await sendPasswordResetEmail({
+          to: user.email, name: user.username, resetUrl, requestedAt,
+          device: req.get("X-Reset-Device"),
+        });
+      } catch (err) {
+        // Log server-side; still answer generically so the caller learns nothing.
+        console.error("Password reset email failed:", err);
+      }
+    }
+
+    return res.status(200).json({ message: RESET_MESSAGE });
+  } catch (err) {
+    console.error("forgetPassword failed:", err);
+    return res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+});
+
+authRouter.post('/api/users/validateResetLink', async (req: Request, res: Response) => {
+  const token = req.body?.token;
+  res.set('Cache-Control', 'no-store');
+  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) {
+    return res.sendStatus(400);
+  }
+
+  try {
+    // Opening the email link must never consume the token.
+    const record = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash: hashResetToken(token) },
+      select: { usedAt: true, expiresAt: true },
+    });
+    return res.sendStatus(record && !record.usedAt && record.expiresAt > new Date() ? 204 : 400);
+  } catch {
+    return res.sendStatus(503);
+  }
+});
+
+authRouter.post('/api/users/resetPassword', async (req: Request, res: Response) => {
+  const result = await resetPasswordSchema.safeParseAsync(req.body);
+  if (!result.success) {
+    const flat = z.flattenError(result.error);
+    const fields: Record<string, string> = {};
+    for (const [key, messages] of Object.entries(flat.fieldErrors)) {
+      if (messages?.[0]) fields[key] = messages[0];
+    }
+    return res.status(400).json({ error: "Please check the required fields", fields });
+  }
+
+  const { token, password } = result.data;
+  const tokenHash = hashResetToken(token);
+
+  try {
+    const record = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: { id: true, userId: true, usedAt: true, expiresAt: true },
+    });
+
+    const now = new Date();
+    if (!record || record.usedAt || record.expiresAt <= now) {
+      return res.status(400).json({
+        error: "This reset link is invalid or has expired. Please request a new one.",
+      });
+    }
+
+    const passwordHash = await hashPassword(password);
+
+    // Claim the token atomically so two concurrent requests cannot both use it.
+    const applied = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: { id: record.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (claimed.count !== 1) return false;
+
+      await tx.user.update({
+        where: { id: record.userId },
+        data: { password: passwordHash },
+      });
+      await tx.passwordResetToken.deleteMany({
+        where: { userId: record.userId, id: { not: record.id } },
+      });
+      return true;
+    });
+
+    if (!applied) {
+      return res.status(400).json({
+        error: "This reset link is invalid or has expired. Please request a new one.",
+      });
+    }
+
+    return res.status(200).json({ message: "Password updated. You can now log in." });
+  } catch (err) {
+    console.error("resetPassword failed:", err);
+    return res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
 });
 
 export { authRouter };

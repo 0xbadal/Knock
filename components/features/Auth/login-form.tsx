@@ -24,6 +24,9 @@ import { getIdToken, getRedirectResult, signInWithPopup, signInWithRedirect } fr
 import { auth, googleProvider } from "@/config/firebase"
 import { useEffect, useState } from "react"
 import { EventMessage } from "@/components/Nav-bar/eventMessage"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Lock, MailIcon } from "lucide-react"
+
 export function LoginForm({
   className,
   ...props
@@ -63,23 +66,23 @@ export function LoginForm({
   };
 
   async function handleRedirectResult() {
-  try {
-    const result = await getRedirectResult(auth);
-    if (result) {
-      const user = result.user;
-      const tokenId = await getIdToken(user);
-      await handleLoginWithGoogle(readNextPath() ?? '/chat', tokenId);
+    try {
+      const result = await getRedirectResult(auth);
+      if (result) {
+        const user = result.user;
+        const tokenId = await getIdToken(user);
+        await handleLoginWithGoogle(readNextPath() ?? '/chat', tokenId);
+      }
+      // If result is null, no redirect sign-in happened (normal page load)
+    } catch (error) {
+      setError("Popup blocked. Please allow popups.");
     }
-    // If result is null, no redirect sign-in happened (normal page load)
-  } catch (error) {
-    setError("Popup blocked. Please allow popups.");
   }
-}
 
-// Call this once on app mount
-useEffect(() => {
-  handleRedirectResult();
-}, []);
+  // Call this once on app mount
+  useEffect(() => {
+    handleRedirectResult();
+  }, []);
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -92,8 +95,8 @@ useEffect(() => {
         </CardHeader>
         <CardContent>
           <form noValidate aria-disabled={isBusy} onSubmit={(e) => {
-              if (authLoading) return;
-              handleLoginSubmit(e, readNextPath() ?? '/chat');
+            if (authLoading) return;
+            handleLoginSubmit(e, readNextPath() ?? '/chat');
           }}>
             <FieldGroup>
               <Field>
@@ -129,35 +132,46 @@ useEffect(() => {
               </FieldSeparator>
               <Field className="has-[input:invalid]:border-destructive has-[input:focus]:border-ring">
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  name="email"
-                  placeholder="m@example.com"
-                  required
-                  autoComplete="email"
-                  aria-invalid={!!fieldErrors?.email}
-                  className={fieldErrors?.email ? "input-error" : ""}
-                />
+                <InputGroup>
+                  <InputGroupInput
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="m@example.com"
+                    required
+                    autoComplete="email"
+                    aria-invalid={!!fieldErrors?.email}
+                    className={fieldErrors?.email ? "input-error" : ""}
+                  />
+                  <InputGroupAddon>
+                    <MailIcon />
+                  </InputGroupAddon>
+                </InputGroup>
               </Field>
               <Field className="has-[input:invalid]:border-destructive has-[input:focus]:border-ring">
                 <div className="flex items-center">
                   <FieldLabel className={fieldErrors?.password ? "input-error" : ""} htmlFor="password">Password</FieldLabel>
                   <Link
-                    href="forgot-password"
+                    href="forget-password"
                     className="ml-auto text-sm underline-offset-4 hover:underline"
                   >
                     Forgot your password?
                   </Link>
                 </div>
-                <Input
+                <InputGroup>
+                <InputGroupInput
                   id="password"
                   type="password"
                   name="password"
+                  placeholder="••••••••"
                   required
                   autoComplete="current-password"
                   aria-invalid={!!fieldErrors?.password}
-                />
+                  />
+                  <InputGroupAddon>
+                  <Lock />
+                  </InputGroupAddon>
+                  </InputGroup>
                 {error && <span className="text-destructive text-xs">{error}</span>}
               </Field>
               <Field>

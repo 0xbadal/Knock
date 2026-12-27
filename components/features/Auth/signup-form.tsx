@@ -18,7 +18,8 @@ import Link from 'next/link'
 import { NextLink } from "@/components/features/next-link"
 import { useSignup, withNext } from "@/app/api/_handlers/auth-handlers"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { Info } from "lucide-react"
+import { Info, Lock, MailIcon, UserRound } from "lucide-react"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 
 export function SignupForm({
   className,
@@ -40,16 +41,21 @@ export function SignupForm({
               <Field>
                 <FieldLabel htmlFor="name">
                   Username
-                  </FieldLabel>
-                <Input
-                  id="name"
-                  name="username"
-                  type="text"
-                  placeholder="John_Doe"
-                  required
-                  autoComplete="new-username"
-                  aria-invalid={!!fieldErrors?.username}
-                />
+                </FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id="name"
+                    name="username"
+                    type="text"
+                    placeholder="John_Doe"
+                    required
+                    autoComplete="new-username"
+                    aria-invalid={!!fieldErrors?.username}
+                  />
+                  <InputGroupAddon>
+                    <UserRound />
+                  </InputGroupAddon>
+                </InputGroup>
                 {fieldErrors?.username && (
                   <span className="text-destructive text-xs">{fieldErrors.username}</span>
                 )}
@@ -59,23 +65,28 @@ export function SignupForm({
                   Email
                   {/* Tooltip Text */}
                   <div className="-translate-x-4">
-                  <Tooltip>
-                    <TooltipTrigger render={<Button variant="link"><Info /></Button>} />
-                    <TooltipContent side="right">
-                      <p>Sign in with Google for secure, password-free access as an login method.</p>
-                    </TooltipContent>
-                  </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger render={<Button variant="link"><Info /></Button>} />
+                      <TooltipContent side="right">
+                        <p>Sign in with Google for secure, password-free access as an login method.</p>
+                      </TooltipContent>
+                    </Tooltip>
                   </div>
                 </FieldLabel>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  autoComplete="new-email"
-                  aria-invalid={!!fieldErrors?.email}
-                />
+                <InputGroup>
+                  <InputGroupInput
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="m@example.com"
+                    required
+                    autoComplete="new-email"
+                    aria-invalid={!!fieldErrors?.email}
+                  />
+                  <InputGroupAddon>
+                    <MailIcon />
+                  </InputGroupAddon>
+                </InputGroup>
                 {fieldErrors?.email && (
                   <span className="text-destructive text-xs">{fieldErrors.email}</span>
                 )}
@@ -84,14 +95,20 @@ export function SignupForm({
                 <Field className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input
-                      id="password"
-                      name="password"
-                      type="password"
-                      required
-                      autoComplete="new-password"
-                      aria-invalid={!!fieldErrors?.password}
-                    />
+                    <InputGroup>
+                      <InputGroupInput
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="••••••••"
+                        required
+                        autoComplete="new-password"
+                        aria-invalid={!!fieldErrors?.password}
+                      />
+                      <InputGroupAddon>
+                        <Lock />
+                      </InputGroupAddon>
+                    </InputGroup>
                     {fieldErrors?.password && (
                       <span className="text-destructive text-xs">{fieldErrors.password}</span>
                     )}
@@ -100,14 +117,20 @@ export function SignupForm({
                     <FieldLabel htmlFor="confirm-password">
                       Confirm Password
                     </FieldLabel>
-                    <Input
-                      id="confirm-password"
-                      name="confirm_password"
-                      type="password"
-                      required
-                      autoComplete="new-password"
-                      aria-invalid={!!fieldErrors?.confirm_password}
-                    />
+                    <InputGroup>
+                      <InputGroupInput
+                        id="confirm-password"
+                        name="confirm_password"
+                        type="password"
+                        placeholder="••••••••"
+                        required
+                        autoComplete="new-password"
+                        aria-invalid={!!fieldErrors?.confirm_password}
+                      />
+                      <InputGroupAddon>
+                        <Lock />
+                      </InputGroupAddon>
+                    </InputGroup>
                     {fieldErrors?.confirm_password && (
                       <span className="text-destructive text-xs">{fieldErrors.confirm_password}</span>
                     )}

@@ -254,14 +254,36 @@ async function startServer() {
 
     } catch (error) {
         console.error("Database connection failed:", error);
-        process.exit(1);
+        
+process.exit(1);
     }
 }
 
 startServer();
 
 // --- HTTP ----------------------------------------------------------------
-app.use(requireAuth);
+
+app.disable("x-powered-by");
+// Endpoints that must be reachable before a session exists. Everything else is
+// gated by requireAuth, which sets req.userId for the routers below.
+const PUBLIC_PATHS = new Set([
+    '/api/users/signup',
+    '/api/users/login',
+    '/api/users/googleAuthSignup',
+    '/api/users/otp/status',
+    '/api/users/otp/send',
+    '/api/users/otp/verify',
+    '/api/users/logout',
+    '/api/users/forgetPassword',
+    '/api/users/resetPassword',
+    '/api/users/validateResetLink',
+]);
+
+app.use((req, res, next) => {
+    const path = req.path.replace(/\/+$/, '') || '/';
+    if (PUBLIC_PATHS.has(path)) return next();
+    return requireAuth(req, res, next);
+});
 app.use(authRouter)
 app.use(dataRouter)
 app.use(roomRouter)
@@ -273,6 +295,21 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
     console.error(err); // full detail stays server-side
     res.status(500).json({ error: "Something went wrong, please try again" });
 })
+
+// --- Maintenance ------------------------------------------------------------
+app.disable("maintenanceMode");
+
+app.use("/api", (req, res, next) => {
+    if (app.enabled("maintenanceMode")) {
+        res.status(503).json({
+            error: "Server under maintenance"
+        });
+
+        return;
+    }
+
+    next();
+});
 
 // --- Shutdown ------------------------------------------------------------
 let shuttingDown = false

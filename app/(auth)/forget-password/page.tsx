@@ -1,13 +1,7 @@
-"use client"
+import ForgetPasswordForm from "@/components/features/Auth/forget-password-form";
 
-import React, { Component } from 'react'
+export const metadata = { title: "Forgot password | Knock" };
 
-export default class ForgetPasswordPage extends Component {
-  render() {
-    return (
-      <div>
-        
-      </div>
-    )
-  }
+export default function ForgetPasswordPage() {
+  return <ForgetPasswordForm />;
 }

@@ -13,6 +13,8 @@ let otpStatusRequest: Promise<ApiResult<OtpStatusResponse>> | null = null;
 let otpSendRequest: Promise<ApiResult<AuthResponse>> | null = null;
 let otpVerifyRequest: Promise<ApiResult<AuthResponse>> | null = null;
 let logoutRequest: Promise<ApiResult<AuthResponse>> | null = null;
+let forgetPasswordRequest: Promise<ApiResult<AuthResponse>> | null = null;
+let resetPasswordRequest: Promise<ApiResult<AuthResponse>> | null = null;
 
 export async function user_signup(data: Userdata): Promise<ApiResult<AuthResponse>> {
     if (signupRequest) return signupRequest;
@@ -266,4 +268,76 @@ export async function user_logout(): Promise<ApiResult<AuthResponse>> {
     })();
 
     return logoutRequest;
+}
+
+export async function user_forgetPassword(email: string): Promise<ApiResult<AuthResponse>> {
+    if (forgetPasswordRequest) return forgetPasswordRequest;
+
+    forgetPasswordRequest = (async () => {
+        try {
+            const response = await fetch('/api/users/forgetPassword', {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email })
+            });
+
+            const payload = await readPayload(response);
+            return {
+                status: response.status,
+                ok: response.ok,
+                data: response.ok ? (payload as AuthResponse) : undefined,
+                error: response.ok
+                    ? undefined
+                    : toErrorMessage(payload, `Could not send reset link (HTTP ${response.status})`),
+                fieldErrors: readFieldErrors(payload),
+            };
+        } catch {
+            throw new Error("Something went wrong, please try again!");
+        } finally {
+            forgetPasswordRequest = null;
+        }
+    })();
+
+    return forgetPasswordRequest;
+}
+
+export async function user_resetPassword(data: {
+    token: string;
+    password: string;
+    confirm_password: string;
+}): Promise<ApiResult<AuthResponse>> {
+    if (resetPasswordRequest) return resetPasswordRequest;
+
+    resetPasswordRequest = (async () => {
+        try {
+            const response = await fetch('/api/users/resetPassword', {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const payload = await readPayload(response);
+            return {
+                status: response.status,
+                ok: response.ok,
+                data: response.ok ? (payload as AuthResponse) : undefined,
+                error: response.ok
+                    ? undefined
+                    : toErrorMessage(payload, `Could not reset password (HTTP ${response.status})`),
+                fieldErrors: readFieldErrors(payload),
+            };
+        } catch {
+            throw new Error("Something went wrong, please try again!");
+        } finally {
+            resetPasswordRequest = null;
+        }
+    })();
+
+    return resetPasswordRequest;
 }
